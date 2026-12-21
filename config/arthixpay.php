@@ -19,9 +19,9 @@ return [
     'api_base' => env('ARTHIXPAY_API_BASE', 'https://api.arthixpay.com/v1'),
 
     // Platform operators who can open /admin. Comma-separated emails in .env.
-    'admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('ARTHIXPAY_ADMIN_EMAILS', '')))))),
+    'admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('ARTHIXPAY_ADMIN_EMAILS', env('NEXPAY_ADMIN_EMAILS', ''))))))),
 
-    // Provider integrations remain disabled until official merchant APIs are approved and configured.
+    // Minutes a test payment stays open.
     'payment_expiry_minutes' => (int) env('PAYMENT_EXPIRY_MINUTES', 10),
 
     // Shows a draft notice beside the API examples. Set to false when /docs matches your real API.
@@ -40,16 +40,72 @@ return [
         ],
     ],
 
-    // Provider cards are visible in the preview, but no live provider is enabled.
-    'channels' => [
-        'fonepay' => ['name' => 'Fonepay', 'text' => 'Official merchant API integration planned', 'icon' => 'phone', 'logo' => 'fonepay', 'status' => 'soon'],
-        'dynamic_qr' => ['name' => 'Fonepay Dynamic QR', 'text' => 'Official merchant API integration planned', 'icon' => 'qr', 'logo' => 'fonebizz', 'status' => 'soon'],
-        'esewa' => ['name' => 'eSewa', 'text' => 'Official merchant API integration planned', 'icon' => 'wallet', 'logo' => 'esewa', 'status' => 'soon'],
-        'khalti' => ['name' => 'Khalti', 'text' => 'Official merchant API integration planned', 'icon' => 'wallet', 'logo' => 'khalti', 'status' => 'soon'],
-        'bank' => ['name' => 'Bank payments', 'text' => 'Bank integration planned', 'icon' => 'bank', 'status' => 'soon'],
+    'fonepay' => [
+        'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
+        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
+        'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],
 
-    // No merchant portal passwords or bank-app credentials are collected in this preview.
+    'gateway_fields' => [
+        // Fonepay connects with a FoneBiz login (username + password), no API key.
+        'fonepay' => [
+            'fonebiz_username' => ['label' => 'FoneBiz username', 'noun' => 'FoneBiz username', 'secret' => false],
+            'fonebiz_password' => ['label' => 'FoneBiz password', 'noun' => 'FoneBiz password', 'secret' => true],
+            'merchant_id' => ['label' => 'Merchant ID (optional)', 'noun' => 'merchant ID', 'secret' => false, 'optional' => true],
+        ],
+        'dynamic_qr' => [
+            'fonebiz_username' => ['label' => 'FoneBiz username', 'noun' => 'FoneBiz username', 'secret' => false],
+            'fonebiz_password' => ['label' => 'FoneBiz password', 'noun' => 'FoneBiz password', 'secret' => true],
+            'merchant_id' => ['label' => 'Merchant ID (optional)', 'noun' => 'merchant ID', 'secret' => false, 'optional' => true],
+        ],
+        'default' => [
+            'merchant_username' => ['label' => 'Merchant username', 'noun' => 'merchant username', 'secret' => false],
+            'merchant_password' => ['label' => 'Merchant password', 'noun' => 'password', 'secret' => true],
+        ],
+        'bank' => [
+            'api_key' => ['label' => 'Enter API key', 'noun' => 'API key', 'secret' => true],
+            'secret_key' => ['label' => 'Enter secret key', 'noun' => 'secret key', 'secret' => true],
+        ],
+    ],
+
+    'channels' => [
+        'fonepay' => [
+            'name' => 'Fonepay',
+            'text' => 'Pay from a bank app that supports Fonepay',
+            'icon' => 'phone',
+            'logo' => 'fonepay',
+            'status' => 'live',
+            'verify' => true, // connects with a merchant ID and password, checked automatically
+        ],
+        'dynamic_qr' => [
+            'name' => 'Fonebizz By Fonepay',
+            'text' => 'A new QR with the amount for each order',
+            'icon' => 'qr',
+            'logo' => 'fonebizz',
+            'status' => 'live',
+            'verify' => true,
+        ],
+        'esewa' => [
+            'name' => 'eSewa',
+            'text' => 'Wallet payments from eSewa users',
+            'icon' => 'wallet',
+            'logo' => 'esewa', // a file in public/img/providers, shown instead of the icon
+            'status' => 'soon',
+        ],
+        'khalti' => [
+            'name' => 'Khalti',
+            'text' => 'Wallet payments from Khalti users',
+            'icon' => 'wallet',
+            'logo' => 'khalti',
+            'status' => 'soon',
+        ],
+        'bank' => [
+            'name' => 'Bank payments',
+            'text' => 'Payments made from a bank account',
+            'icon' => 'bank',
+            'status' => 'live',
+        ],
+    ],
 
     /*
     | Wallets and banks in the moving strip under the payment channels.
@@ -91,25 +147,25 @@ return [
             'name' => 'REST API',
             'text' => 'Create and check payments',
             'icon' => 'code',
-            'status' => 'soon',
+            'status' => 'live',
         ],
         'checkout' => [
             'name' => 'Hosted & Custom Checkout',
             'text' => 'Use our payment page or your own',
             'icon' => 'window',
-            'status' => 'soon',
+            'status' => 'live',
         ],
         'webhooks' => [
             'name' => 'Webhooks',
             'text' => 'Payment results sent to your server',
             'icon' => 'webhook',
-            'status' => 'soon',
+            'status' => 'live',
         ],
         'dashboard' => [
             'name' => 'Merchant dashboard',
             'text' => 'See and search your payments',
             'icon' => 'list',
-            'status' => 'soon',
+            'status' => 'live',
         ],
     ],
 

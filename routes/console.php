@@ -137,3 +137,44 @@ Artisan::command('dashboard:sample {email : An account that has signed in once a
     $this->info('Done. Sign in to see it.');
 })->purpose('Fill one empty account with invented records, for presentations');
 
+
+Artisan::command('fonepay:sweep', function () {
+    /** @var \Illuminate\Console\Command $this */
+    $businesses = Business::whereHas('gateways', function ($q) {
+        $q->whereIn('channel', ['fonepay', 'dynamic_qr'])->where('enabled', true)->where('status', 'verified');
+    })->get();
+
+    $total = 0;
+    foreach ($businesses as $business) {
+        $pay = \App\Support\Fonepay\FonepayPayments::for($business);
+        if (! $pay) {
+            continue;
+        }
+        try {
+            $paid = $pay->sweep();
+            $total += count($paid);
+        } catch (\Throwable $e) {
+            $this->warn("Business {$business->id}: ".$e->getMessage());
+        }
+    }
+
+    $this->info("Checked Fonepay payments. {$total} newly paid.");
+})->purpose('Re-check pending Fonepay payments so paid orders still settle (run every 1-2 min by cron)');
+
+Artisan::command('fonepay:warm', function () {
+    /** @var \Illuminate\Console\Command $this */
+    $businesses = Business::whereHas('gateways', function ($q) {
+        $q->whereIn('channel', ['fonepay', 'dynamic_qr'])->where('enabled', true)->where('status', 'verified');
+    })->whereNull('suspended_at')->get();
+
+    $ok = 0;
+    foreach ($businesses as $business) {
+        try {
+            \App\Support\Fonepay\FonepayPayments::for($business)?->warm();
+            $ok++;
+        } catch (\Throwable $e) {
+            $this->warn("Business {$business->id}: ".$e->getMessage());
+        }
+    }
+    $this->info(now()->toDateTimeString()." Fonepay ready for {$ok} of {$businesses->count()} merchants.");
+})->purpose('Keep every merchant signed in to Fonepay so QRs are made in one fast call (run every 3-5 min by cron)');

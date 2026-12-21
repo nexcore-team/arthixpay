@@ -39,8 +39,8 @@ class OverviewController extends DashboardController
     public function services(): View
     {
         return view('app.services', [
-            'channels' => config('nexpay.channels'),
-            'tools' => config('nexpay.tools'),
+            'channels' => config('arthixpay.channels'),
+            'tools' => config('arthixpay.tools'),
         ]);
     }
 }

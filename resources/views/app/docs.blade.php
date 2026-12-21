@@ -30,7 +30,7 @@
 
 <section class="app-panel" aria-labelledby="calls-title">
     <header><h2 id="calls-title">API address</h2></header>
-    <p class="app-code"><code>{{ config('nexpay.api_base') }}</code><button type="button" data-copy-text="{{ config('nexpay.api_base') }}"><x-icon name="copy" /><span>Copy</span></button></p>
+    <p class="app-code"><code>{{ config('arthixpay.api_base') }}</code><button type="button" data-copy-text="{{ config('arthixpay.api_base') }}"><x-icon name="copy" /><span>Copy</span></button></p>
     <ul class="app-calls">
         @foreach ($calls as $call)
             <li><b class="is-{{ strtolower($call[0]) }}">{{ $call[0] }}</b><code>{{ $call[1] }}</code><span>{{ $call[2] }}</span></li>

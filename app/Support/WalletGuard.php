@@ -67,7 +67,7 @@ class WalletGuard
         try {
             $required = $mode === 'test' ? 0 : self::feeFor($business, $amountPaisa);
             if ($required > 0) {
-                $timeout = (int) config('nexpay.fonepay.qr_timeout_minutes', 10);
+                $timeout = (int) config('arthixpay.fonepay.qr_timeout_minutes', 10);
                 $open = Transaction::query()
                     ->where('business_id', $business->id)
                     ->where('status', 'pending')

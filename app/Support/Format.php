@@ -33,7 +33,7 @@ class Format
     /** The name of a payment channel in the dashboard. The short form, for tables, leaves out " By Fonepay". */
     public static function channel(string $key, bool $short = false): string
     {
-        $name = config('nexpay.channels.'.$key.'.name') ?? $key;
+        $name = config('arthixpay.channels.'.$key.'.name') ?? $key;
 
         return $short ? explode(' By ', $name)[0] : $name;
     }
@@ -41,7 +41,7 @@ class Format
     /** @return array<string, array{label: string, noun: string, secret: bool}> */
     public static function gatewayFields(string $channel): array
     {
-        return config('nexpay.gateway_fields.'.$channel) ?? config('nexpay.gateway_fields.default');
+        return config('arthixpay.gateway_fields.'.$channel) ?? config('arthixpay.gateway_fields.default');
     }
 
     public static function initials(string $name): string

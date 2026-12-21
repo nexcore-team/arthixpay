@@ -13,19 +13,19 @@
             <li>the website, app or system you use</li>
             <li>the payment channels your customers want</li>
         </ul>
-        @if (config('nexpay.contact.email') || config('nexpay.contact.phone') || config('nexpay.contact.whatsapp'))
+        @if (config('arthixpay.contact.email') || config('arthixpay.contact.phone') || config('arthixpay.contact.whatsapp'))
             <dl class="contact-details">
-                @if (config('nexpay.contact.email'))
+                @if (config('arthixpay.contact.email'))
                     <dt>Email</dt>
-                    <dd><a href="mailto:{{ config('nexpay.contact.email') }}">{{ config('nexpay.contact.email') }}</a></dd>
+                    <dd><a href="mailto:{{ config('arthixpay.contact.email') }}">{{ config('arthixpay.contact.email') }}</a></dd>
                 @endif
-                @if (config('nexpay.contact.phone'))
+                @if (config('arthixpay.contact.phone'))
                     <dt>Phone</dt>
-                    <dd><a href="tel:{{ config('nexpay.contact.phone') }}">{{ config('nexpay.contact.phone') }}</a></dd>
+                    <dd><a href="tel:{{ config('arthixpay.contact.phone') }}">{{ config('arthixpay.contact.phone') }}</a></dd>
                 @endif
-                @if (config('nexpay.contact.whatsapp'))
+                @if (config('arthixpay.contact.whatsapp'))
                     <dt>WhatsApp</dt>
-                    <dd><a href="https://wa.me/{{ config('nexpay.contact.whatsapp') }}">+{{ config('nexpay.contact.whatsapp') }}</a></dd>
+                    <dd><a href="https://wa.me/{{ config('arthixpay.contact.whatsapp') }}">+{{ config('arthixpay.contact.whatsapp') }}</a></dd>
                 @endif
             </dl>
         @endif

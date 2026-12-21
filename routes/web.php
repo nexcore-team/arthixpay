@@ -96,6 +96,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::name('app.')->group(function () {
             Route::get('/api-credentials', [CredentialController::class, 'index'])->name('keys');
             Route::get('/payment-gateway', [GatewayController::class, 'index'])->name('gateways');
+            Route::get('/payment-gateway/fonepay/test-status', [GatewayController::class, 'qrStatus'])->name('gateways.qr.status');
             Route::get('/wallet-ledger', [WalletController::class, 'index'])->name('wallet');
             Route::get('/wallet-ledger/export', [WalletController::class, 'export'])->name('wallet.export');
             Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions');
@@ -113,6 +114,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
                 Route::delete('/api-credentials/{key}', [CredentialController::class, 'destroy'])->whereNumber('key')->name('keys.destroy');
                 Route::put('/webhook', [CredentialController::class, 'webhook'])->name('webhook');
                 Route::post('/webhook/secret', [CredentialController::class, 'rotate'])->name('webhook.rotate');
+                Route::put('/payment-gateway/{channel}', [GatewayController::class, 'update'])->where('channel', '[a-z_]+')->name('gateways.update');
+                Route::post('/payment-gateway/{channel}/toggle', [GatewayController::class, 'toggle'])->where('channel', '[a-z_]+')->name('gateways.toggle');
+                Route::post('/payment-gateway/fonepay/test-qr', [GatewayController::class, 'qr'])->name('gateways.qr');
                 Route::put('/subscription', [SubscriptionController::class, 'update'])->name('subscription.update');
                 Route::post('/team', [TeamController::class, 'invite'])->name('team.invite');
                 Route::put('/team/{member}', [TeamController::class, 'role'])->whereNumber('member')->name('team.role');

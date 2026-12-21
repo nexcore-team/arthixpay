@@ -6,7 +6,7 @@
             {{-- The list is printed twice so the movement has no gap. Screen readers get it once. --}}
             @foreach (['false', 'true'] as $isCopy)
                 <ul aria-hidden="{{ $isCopy }}">
-                    @foreach (config('nexpay.providers') as $provider)
+                    @foreach (config('arthixpay.providers') as $provider)
                         <li>
                             <img src="{{ asset('img/providers/'.$provider['logo'].'.webp') }}" width="54" height="54" alt="" decoding="async">
                             <span>{{ $provider['name'] }}</span>
