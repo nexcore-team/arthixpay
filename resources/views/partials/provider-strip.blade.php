@@ -1,4 +1,6 @@
-{{-- Moving strip of wallets and banks. The list is "providers" in config/nexpay.php. --}}
+{{-- Moving strip of wallets and banks. Provider list is configured in config/arthixpay.php. --}}
+@php($providers = config('arthixpay.providers', []))
+@if ($providers !== [])
 <div class="provider-strip" role="region" aria-labelledby="provider-title">
     <p class="provider-title" id="provider-title">Wallets &amp; Banks Supported</p>
     <div class="provider-window" tabindex="0" role="group" aria-label="List of wallets and banks">
@@ -6,7 +8,7 @@
             {{-- The list is printed twice so the movement has no gap. Screen readers get it once. --}}
             @foreach (['false', 'true'] as $isCopy)
                 <ul aria-hidden="{{ $isCopy }}">
-                    @foreach (config('nexpay.providers') as $provider)
+                    @foreach ($providers as $provider)
                         <li>
                             <img src="{{ asset('img/providers/'.$provider['logo'].'.webp') }}" width="54" height="54" alt="" decoding="async">
                             <span>{{ $provider['name'] }}</span>
@@ -17,3 +19,4 @@
         </div>
     </div>
 </div>
+@endif
