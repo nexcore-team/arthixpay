@@ -8,7 +8,15 @@ RUN apk add --no-cache libcap \
 
 RUN install-php-extensions \
     pdo_sqlite pdo_mysql pdo_pgsql intl zip bcmath gd exif \
-    opcache xml curl mbstring fileinfo pcntl
+    opcache xml curl mbstring fileinfo pcntl \
+    && printf '%s\\n' \
+       'opcache.enable=1' \
+       'opcache.memory_consumption=128' \
+       'opcache.interned_strings_buffer=16' \
+       'opcache.max_accelerated_files=20000' \
+       'opcache.validate_timestamps=0' \
+       'opcache.save_comments=1' \
+       > /usr/local/etc/php/conf.d/99-arthixpay-opcache.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
