@@ -29,4 +29,7 @@ fi
 # Run migrations at container start. With SQLite on Vercel, preview data is per-instance and temporary.
 php artisan migrate --force --no-interaction
 
+# Build Laravel's config, route, event, and Blade caches after runtime env vars are present.
+php artisan optimize --no-interaction
+
 exec "$@"
