@@ -10,9 +10,9 @@ class GatewayController extends DashboardController
     public function index(Request $request): View
     {
         return view('app.gateways', [
-            'channels' => config('nexpay.channels'),
+            'channels' => config('arthixpay.channels', []),
             'connections' => $this->business($request)->gateways()->get()->keyBy('channel')->all(),
-            'providers' => config('nexpay.providers'),
+            'providers' => config('arthixpay.providers', []),
         ]);
     }
 }
