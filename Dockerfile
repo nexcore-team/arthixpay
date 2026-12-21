@@ -9,7 +9,7 @@ RUN apk add --no-cache libcap \
 RUN install-php-extensions \
     pdo_sqlite pdo_mysql pdo_pgsql intl zip bcmath gd exif \
     opcache xml curl mbstring fileinfo pcntl \
-    && printf '%s\\n' \
+    && printf '%s\n' \
        'opcache.enable=1' \
        'opcache.memory_consumption=128' \
        'opcache.interned_strings_buffer=16' \
