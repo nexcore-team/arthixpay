@@ -173,7 +173,7 @@
                 <a class="button button-primary" href="{{ route('docs') }}">Read the API docs</a>
                 <a class="button button-ghost" href="{{ route('contact', ['topic' => 'access']) }}">Request test keys</a>
             </div>
-            @if (config('nexpay.docs_draft'))
+            @if (config('arthixpay.docs_draft'))
                 <p class="dev-note">These examples are a draft. Names and fields can still change.</p>
             @endif
         </div>
