@@ -11,9 +11,9 @@ class PageController extends Controller
     public function home(Catalog $catalog): View
     {
         return view('pages.home', [
-            'channels' => config('nexpay.channels'),
-            'tools' => config('nexpay.tools'),
-            'useCases' => config('nexpay.use_cases'),
+            'channels' => config('arthixpay.channels'),
+            'tools' => config('arthixpay.tools'),
+            'useCases' => config('arthixpay.use_cases'),
             'plans' => \App\Support\Plans::all(),
             'faqs' => $catalog->faqs(),
             'anythingLive' => $catalog->anythingLive(),
@@ -39,7 +39,7 @@ class PageController extends Controller
     public function contact(): View
     {
         return view('pages.contact', [
-            'topics' => config('nexpay.contact.topics'),
+            'topics' => config('arthixpay.contact.topics'),
         ]);
     }
 
