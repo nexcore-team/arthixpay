@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Only ARTHIXPAY operators (NEXPAY_ADMIN_EMAILS) may open /admin. Everyone else
+ * Only ARTHIXPAY operators (ARTHIXPAY_ADMIN_EMAILS) may open /admin. Everyone else
  * gets a plain 404, so the panel's existence is not revealed.
  */
 class PlatformAdmin
