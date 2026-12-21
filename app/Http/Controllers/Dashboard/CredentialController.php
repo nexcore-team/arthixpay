@@ -37,7 +37,7 @@ class CredentialController extends DashboardController
             return back()->withErrors(['name' => 'You can have '.self::MAX_KEYS.' keys. Delete one you no longer use.']);
         }
 
-        $key = 'npk_'.$data['mode'].'_'.Str::random(40);
+        $key = 'apx_'.$data['mode'].'_'.Str::random(40);
 
         $business->apiKeys()->create([
             ...$data,
