@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Turns the feature statuses in config/nexpay.php into copy,
+ * Turns the feature statuses in config/arthixpay.php into copy,
  * so the website never says something is ready when it is not.
  */
 class Catalog
