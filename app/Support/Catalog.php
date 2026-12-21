@@ -11,7 +11,7 @@ class Catalog
     /** True when at least one payment channel or tool is live. */
     public function anythingLive(): bool
     {
-        foreach ([...config('nexpay.channels'), ...config('nexpay.tools')] as $item) {
+        foreach ([...config('arthixpay.channels'), ...config('arthixpay.tools')] as $item) {
             if ($item['status'] === 'live') {
                 return true;
             }
@@ -30,7 +30,7 @@ class Catalog
             ],
             ...array_map(
                 fn (array $faq) => $faq['answer'] === ':plan_costs' ? ['question' => $faq['question'], 'answer' => Plans::costSentence()] : $faq,
-                config('nexpay.faqs'),
+                config('arthixpay.faqs'),
             ),
         ];
     }
@@ -64,7 +64,7 @@ class Catalog
     private function channelNames(string $status): array
     {
         return array_values(array_column(
-            array_filter(config('nexpay.channels'), fn (array $channel) => $channel['status'] === $status),
+            array_filter(config('arthixpay.channels'), fn (array $channel) => $channel['status'] === $status),
             'name',
         ));
     }
