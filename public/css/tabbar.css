@@ -1,0 +1,83 @@
+/* Mobile bottom navigation: glass bar, phones only. Kept cheap: no animation loops,
+   one small blur, colour-only transitions, own compositor layer. */
+.tabbar { display: none; }
+
+@media (max-width: 700px) {
+    .tabbar {
+        position: fixed;
+        left: 10px;
+        right: 10px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        z-index: 30;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 2px;
+        padding: 6px;
+        border: 1px solid rgb(255 255 255 / .7);
+        border-radius: 24px;
+        background: rgb(255 255 255 / .94); /* solid fallback */
+        box-shadow: 0 8px 24px -10px rgb(16 23 42 / .28), inset 0 1px 0 rgb(255 255 255 / .8);
+        transform: translateZ(0);
+        contain: layout paint style;
+    }
+
+    @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+        .tabbar {
+            background: rgb(255 255 255 / .62);
+            -webkit-backdrop-filter: blur(14px) saturate(170%);
+            backdrop-filter: blur(14px) saturate(170%);
+        }
+    }
+
+    /* Solid bar where blur would cost too much or is unwanted. */
+    .tabbar-lite .tabbar { background: rgb(255 255 255 / .96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    @media (prefers-reduced-transparency: reduce) {
+        .tabbar { background: rgb(255 255 255 / .97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    }
+
+    .tabbar a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        min-height: 54px;
+        padding: 5px 2px 4px;
+        border-radius: 18px;
+        color: #5B6779;
+        font: 600 .6875rem/1.1 var(--sans);
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        transition: color .15s ease, background-color .15s ease;
+    }
+    .tabbar-icon { display: grid; place-items: center; width: 44px; height: 28px; border-radius: 99px; transition: background-color .15s ease; }
+    .tabbar .icon { width: 22px; height: 22px; }
+    .tabbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .tabbar a[aria-current] { color: #00665A; }
+    .tabbar a[aria-current] .tabbar-icon { background: var(--teal-soft); }
+    .tabbar a:active .tabbar-icon { background: rgb(0 159 139 / .14); }
+    .tabbar a:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+    /* Keep page content, the WhatsApp button and toasts clear of the bar. */
+    .app-page { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+    .app ~ .help-chat, .help-chat { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); right: 16px; }
+    .app-toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 360px) {
+    .tabbar { left: 6px; right: 6px; padding: 5px; }
+    .tabbar a { font-size: .625rem; }
+    .tabbar-icon { width: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tabbar a, .tabbar-icon { transition: none; }
+}
+
+/* The open hamburger menu scrolls clear of the bar too. */
+@media (max-width: 700px) {
+    .app-side { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+}

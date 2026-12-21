@@ -1,0 +1,218 @@
+/*
+ * ARTHIXPAY embedded checkout.
+ *
+ * On your own page:
+ *   <div id="pay"></div>
+ *   <script src="https://nexapi.gameostore.com/checkout.js"></script>
+ *   <script>
+ *     ARTHIXPAY.mount('#pay', {
+ *       payment: 'ORD...',            // the payment id your server got from POST /api/v1/payments
+ *       onPaid:    function (p) { window.location = '/thank-you'; },
+ *       onExpired: function () { alert('This payment expired, please try again.'); }
+ *     });
+ *   </script>
+ *
+ * If creating the payment failed (for example the store's ARTHIXPAY wallet is empty), show the
+ * error to the customer with the API's own message:
+ *   ARTHIXPAY.showError('#pay', apiResponse);   // or a plain message string
+ *
+ * Your SECRET API key is never used here - the browser only needs the payment id.
+ */
+(function () {
+  'use strict';
+
+  var CURRENT = document.currentScript;
+  var DEFAULT_BASE = (function () {
+    try { return new URL(CURRENT.src).origin; } catch (e) { return ''; }
+  })();
+
+  function injectStyles() {
+    if (document.getElementById('nexpay-css')) return;
+    var css = document.createElement('style');
+    css.id = 'nexpay-css';
+    css.textContent =
+      '.nexpay-card{font-family:Inter,system-ui,-apple-system,sans-serif;max-width:380px;margin:0 auto;background:#fff;border:1px solid #E5EAF0;border-radius:16px;padding:24px;text-align:center;color:#10172A;box-shadow:0 8px 30px rgba(16,23,42,.06)}' +
+      '.nexpay-m{font-size:13px;color:#64748B}.nexpay-a{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0}' +
+      '.nexpay-o{font-size:12px;color:#64748B}.nexpay-qr{display:inline-block;background:#fff;border:1px solid #E5EAF0;border-radius:12px;padding:14px;margin:18px auto 8px;line-height:0}' +
+      '.nexpay-h{font-size:13px;color:#64748B}.nexpay-s{margin-top:14px;padding:10px;border-radius:10px;font-weight:600;font-size:13px;background:#fef7e0;color:#a16207}' +
+      '.nexpay-s.ok{background:#DDF5EF;color:#0f766e}.nexpay-s.off{background:#f1f5f9;color:#64748B}' +
+      '.nexpay-sim{margin-top:12px;width:100%;padding:10px;border:1px dashed #E5EAF0;background:#fff;border-radius:10px;color:#64748B;font:inherit;font-weight:600;cursor:pointer}' +
+      '.nexpay-sim:hover{border-color:#009F8B;color:#009F8B}.nexpay-b{margin-top:16px;font-size:11px;color:#64748B}.nexpay-b b{color:#009F8B}' +
+      '.nexpay-big{font-size:44px;line-height:1}' +
+      '.nexpay-s.err{background:#fdecec;color:#b42318;font-size:14px;line-height:1.4;padding:14px}';
+    document.head.appendChild(css);
+  }
+
+  // The QR library is fetched once, as early as possible, and shared by every mount.
+  var qrWaiting = [];
+  var qrState = window.QRCode ? 'ready' : 'idle';
+  function preloadQr() {
+    if (qrState !== 'idle') return;
+    qrState = 'loading';
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+    s.async = true;
+    s.onload = s.onerror = function () {
+      qrState = 'ready';
+      var list = qrWaiting; qrWaiting = [];
+      for (var i = 0; i < list.length; i++) list[i]();
+    };
+    document.head.appendChild(s);
+  }
+  function loadQr(cb) {
+    if (window.QRCode || qrState === 'ready') return cb();
+    qrWaiting.push(cb);
+    preloadQr();
+  }
+  // Start right away: by the time the payment details arrive, the library is usually ready.
+  preloadQr();
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  var WALLET_MSG = 'Please Refill Your Nexpayapi Wallet To Generate QR';
+
+  // Accepts an API error body, an error object, or a string, and returns the message to show.
+  function messageOf(err) {
+    if (!err) return WALLET_MSG;
+    if (typeof err === 'string') return err;
+    if (err.error && typeof err.error === 'object' && err.error.message) return String(err.error.message);
+    if (typeof err.error === 'string') return err.error;
+    if (err.message) return String(err.message);
+    return WALLET_MSG;
+  }
+
+  function errorCard(node, message) {
+    node.innerHTML = '';
+    var c = el('div', 'nexpay-card');
+    c.appendChild(el('div', 'nexpay-big', '\u26A0\uFE0F'));
+    var box = el('div', 'nexpay-s err', message);
+    box.setAttribute('role', 'alert');
+    c.appendChild(box);
+    var brand = el('div', 'nexpay-b'); brand.innerHTML = 'Secured by <b>ARTHIXPAY</b>';
+    c.appendChild(brand);
+    node.appendChild(c);
+  }
+
+  /** Show a ARTHIXPAY error (such as the empty-wallet message) where the QR would go. */
+  function showError(target, err) {
+    var node = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!node) { console.error('[ARTHIXPAY] target not found:', target); return; }
+    injectStyles();
+    errorCard(node, messageOf(err));
+  }
+
+  function mount(target, opts) {
+    opts = opts || {};
+    var node = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!node) { console.error('[ARTHIXPAY] mount target not found:', target); return; }
+    if (opts.error) { showError(node, opts.error); return; }
+    var ref = opts.payment || opts.reference;
+    if (!ref) { console.error('[ARTHIXPAY] a "payment" id is required'); return; }
+    var base = opts.baseUrl || DEFAULT_BASE;
+    if (base.charAt(base.length - 1) === '/') base = base.slice(0, -1);
+    injectStyles();
+
+    var state = { done: false };
+
+    function render(info) {
+      if (info && info.error) {
+        // The ARTHIXPAY server refused to show a QR (for example the store's wallet is empty).
+        state.blocked = true;
+        errorCard(node, messageOf(info));
+        if (typeof opts.onError === 'function') opts.onError({ code: info.error.code, message: messageOf(info) });
+        return;
+      }
+      node.innerHTML = '';
+      var card = el('div', 'nexpay-card');
+      card.appendChild(el('div', 'nexpay-m', 'Pay ' + (info.business_name || '')));
+      card.appendChild(el('div', 'nexpay-a', 'Rs ' + Number(info.amount).toFixed(2)));
+      card.appendChild(el('div', 'nexpay-o', 'Order ' + info.order_id + (info.mode === 'test' ? ' - test mode' : '')));
+      if (info.remarks) card.appendChild(el('div', 'nexpay-o', 'Remarks: ' + info.remarks));
+
+      if (info.status === 'paid') {
+        card.appendChild(el('div', 'nexpay-s ok', 'Payment successful'));
+      } else if (info.status === 'expired' || info.status === 'failed') {
+        card.appendChild(el('div', 'nexpay-s off', 'This payment can no longer be completed.'));
+      } else {
+        var qr = el('div', 'nexpay-qr'); qr.id = 'nexpay-qr-' + ref;
+        card.appendChild(qr);
+        card.appendChild(el('div', 'nexpay-h', 'Scan with any Fonepay-enabled bank or wallet app.'));
+        var s = el('div', 'nexpay-s', 'Waiting for payment...'); s.id = 'nexpay-state-' + ref;
+        card.appendChild(s);
+        if (info.mode === 'test') {
+          var b = el('button', 'nexpay-sim', 'Simulate payment (test only)');
+          b.type = 'button';
+          b.onclick = function () {
+            b.disabled = true;
+            fetch(base + '/pay/' + ref + '/simulate', { method: 'POST', headers: { Accept: 'application/json' } })
+              .then(function () { poll(); }).catch(function () { b.disabled = false; });
+          };
+          card.appendChild(b);
+        }
+      }
+      var brand = el('div', 'nexpay-b'); brand.innerHTML = 'Secured by <b>ARTHIXPAY</b>';
+      card.appendChild(brand);
+      node.appendChild(card);
+
+      if (info.status === 'pending' && info.qr_text) {
+        loadQr(function () {
+          var box = document.getElementById('nexpay-qr-' + ref);
+          if (box && window.QRCode) new window.QRCode(box, { text: info.qr_text, width: 210, height: 210, correctLevel: window.QRCode.CorrectLevel.M });
+          else if (box) box.textContent = info.qr_text;
+        });
+      }
+    }
+
+    function finish(status, info) {
+      if (state.done) return;
+      state.done = true;
+      if (status === 'paid' && typeof opts.onPaid === 'function') opts.onPaid(info);
+      if (status === 'expired' && typeof opts.onExpired === 'function') opts.onExpired(info);
+      if ((status === 'failed') && typeof opts.onExpired === 'function') opts.onExpired(info);
+    }
+
+    function poll() {
+      fetch(base + '/pay/' + ref + '/status', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.status === 'paid') { refresh(); finish('paid', d); return; }
+          if (d.status === 'expired' || d.status === 'failed') { refresh(); finish(d.status, d); return; }
+          setTimeout(poll, 4000);
+        })
+        .catch(function () { setTimeout(poll, 5000); });
+    }
+
+    function refresh() {
+      fetch(base + '/pay/' + ref + '/info', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(render)
+        .catch(function (e) { if (typeof opts.onError === 'function') opts.onError(e); });
+    }
+
+    fetch(base + '/pay/' + ref + '/info', { headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error('payment not found'); return r.json(); })
+      .then(function (info) {
+        render(info);
+        if (state.blocked) return;
+        if (info.status === 'paid') finish('paid', info);
+        else if (info.status === 'pending') setTimeout(poll, 4000);
+      })
+      .catch(function (e) {
+        node.innerHTML = '';
+        var c = el('div', 'nexpay-card');
+        c.appendChild(el('div', 'nexpay-s off', 'Could not load this payment.'));
+        node.appendChild(c);
+        if (typeof opts.onError === 'function') opts.onError(e);
+      });
+  }
+
+  window.ARTHIXPAY = window.ARTHIXPAY || {};
+  window.ARTHIXPAY.mount = mount;
+  window.ARTHIXPAY.showError = showError;
+  window.ARTHIXPAY.WALLET_MESSAGE = WALLET_MSG;
+})();

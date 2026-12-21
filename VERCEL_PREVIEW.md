@@ -1,0 +1,37 @@
+# ARTHIXPAY — Vercel preview deployment
+
+This is a Laravel 13 application served by FrankenPHP inside Vercel's Container Runtime. Vercel currently documents this runtime as Beta. This package is intended for preview/testing, not live payment processing.
+
+## Deploy
+
+1. Upload this project to a private GitHub repository (recommended) or use Vercel's Git import. Do not upload an `.env` file.
+2. In Vercel, set the project Framework Preset to **Other** only if needed; `vercel.json` sets `framework: container`.
+3. In Project Settings → Environment Variables, add:
+   - `APP_KEY` — generate with `php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"`; paste the complete `base64:...` value.
+   - `APP_ENV=production`
+   - `APP_DEBUG=false`
+   - `APP_URL=https://YOUR-PROJECT.vercel.app`
+   - `APP_TIMEZONE=Asia/Kathmandu`
+   - `SESSION_SECURE_COOKIE=true`
+   - `DB_CONNECTION=sqlite`
+   - `DB_DATABASE=/tmp/arthixpay.sqlite`
+   - `MAIL_MAILER=log`
+   - `MAIL_LOG_CHANNEL=stderr` (verification codes and reset links appear in Vercel logs during preview only)
+   - `NEXPAY_ADMIN_EMAILS=your-admin-email@example.com` (replace with the address you control)
+4. Redeploy. The container runs Laravel migrations on startup and serves `public/` through FrankenPHP.
+5. Open `/up` to check Laravel's health route. Then test `/`, `/faq`, `/terms`, `/privacy`, `/contact`, `/docs`, `/login`, `/register`, and the dashboard after signing in.
+
+## Important preview limitations
+
+- Vercel Container Runtime is Beta and may have plan/usage limits.
+- SQLite, sessions, cache, logs, and uploaded documents in `/tmp` are temporary and local to each container instance. Data may disappear after a restart and may differ between instances. This is acceptable only for UI and route smoke testing.
+- For shared test accounts and persistent test data, configure a managed PostgreSQL database with `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_SSLMODE=require` in Vercel. Do not use SQLite for multi-instance testing.
+- Uploaded verification documents and avatars need durable object storage before real use.
+- Email uses the log driver by default. Configure a trusted SMTP provider before testing email delivery.
+- Google login remains hidden until OAuth credentials and the exact callback URL are configured.
+- Live payment processing is deliberately disabled. Test API keys can create simulated test checkouts; live API requests return `503` until approved official merchant APIs are integrated. Never collect a merchant's bank-app or FoneBiz login password.
+- Do not enter real customer data, identity documents, banking details, or production payment credentials in this preview.
+
+## Move to Hostinger later
+
+The same Laravel source can be deployed to Hostinger with PHP 8.3+, Composer, MySQL, a document root pointed at the `public/` directory, writable `storage/` and `bootstrap/cache/`, HTTPS, and the same environment variables. Replace the temporary SQLite configuration with MySQL and set a durable private storage disk before moving real data.
