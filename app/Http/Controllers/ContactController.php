@@ -20,7 +20,7 @@ class ContactController extends Controller
 
         $message = ContactMessage::create($request->validated());
 
-        if ($inbox = config('nexpay.contact.inbox')) {
+        if ($inbox = config('arthixpay.contact.inbox')) {
             try {
                 Mail::to($inbox)->send(new ContactMessageReceived($message));
             } catch (Throwable $exception) {
