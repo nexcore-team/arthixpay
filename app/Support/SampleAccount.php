@@ -45,7 +45,7 @@ class SampleAccount
             'name' => 'Himal Threads',
             'description' => 'Handmade wool shawls, sweaters and caps from Lalitpur, sold online and in our shop in Jawalakhel.',
             'plan' => 'growth',
-            'webhook_url' => 'https://himalthreads.example/nexpay/webhook',
+            'webhook_url' => 'https://himalthreads.example/arthixpay/webhook',
             'verification' => 'approved',
             'legal_name' => 'Himal Threads Pvt. Ltd.',
             'business_type' => 'Private limited company',
