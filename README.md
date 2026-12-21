@@ -17,9 +17,11 @@ php artisan serve
 
 Open `http://127.0.0.1:8000`.
 
-## Vercel preview
+## Deployment
 
-The project includes a Dockerfile, FrankenPHP Caddy configuration, startup migration script, and `vercel.json` for Vercel's Container Runtime. Follow [VERCEL_PREVIEW.md](VERCEL_PREVIEW.md) exactly. The Container Runtime is currently Beta.
+The Dockerfile uses FrankenPHP and includes PostgreSQL support. For persistent test data, deploy with a managed PostgreSQL database such as Neon. See [RENDER_NEON.md](RENDER_NEON.md) for the Render + Neon environment setup and deployment checklist.
+
+The Vercel Container Runtime instructions in [VERCEL_PREVIEW.md](VERCEL_PREVIEW.md) are for preview only. Its `/tmp` SQLite database is temporary and must not be used for persistent merchant or transaction data.
 
 ## Included pages
 
@@ -35,8 +37,10 @@ The project includes a Dockerfile, FrankenPHP Caddy configuration, startup migra
 
 ## Payment status
 
-This preview does not process real payments. Test API keys can create simulated test checkouts. Live API requests return `503` until official merchant APIs are integrated, verified, and security-reviewed. FoneBiz portal login automation and merchant portal password collection have been removed from this preview. See `docs/FONEPAY.md`.
+This repository does not process real Fonepay, FoneBiz, eSewa, Khalti, or bank payments. Test API keys can create simulated test checkouts. Live API requests remain unavailable until provider-approved merchant APIs are integrated, verified, and security-reviewed. FoneBiz portal login automation and merchant portal password collection are not part of this safe preview. See [docs/FONEPAY.md](docs/FONEPAY.md).
+
+A bank API key field or a saved gateway configuration does not, by itself, verify a bank transfer or make a payment integration live. Do not mark a transaction paid without an authoritative provider confirmation and reconciliation.
 
 ## Production readiness
 
-Before real launch, configure a persistent database, durable private object storage, SMTP, backups, monitoring, provider-approved merchant API integrations, signed callbacks, reconciliation, idempotency, fraud controls, and independent security/legal reviews. The legal pages and API docs are drafts and must be reviewed against the final service.
+Before accepting real payments, configure persistent PostgreSQL, durable private object storage, SMTP, backups, monitoring, provider-approved merchant API integrations, signed callbacks, reconciliation, idempotency, fraud controls, and independent security/legal reviews. The legal pages and API docs are drafts and must be reviewed against the final service.
