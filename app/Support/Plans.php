@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
- * ARTHIXPAY subscription plans. Defaults live in config/nexpay.php; anything an
+ * ARTHIXPAY subscription plans. Defaults live in config/arthixpay.php; anything an
  * admin edits in /admin/plans is stored in platform_settings and wins.
  * Plan ids never change, because businesses store them.
  */
