@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Authenticates a public API request with a ARTHIXPAY secret key.
  *
- * The key is sent as `Authorization: Bearer npk_...` (or the `X-API-Key`
+ * The key is sent as `Authorization: Bearer apx_...` (or the `X-API-Key`
  * header). Only the SHA-256 hash is stored, so the key itself is never kept.
  * On success the request carries the business, the key and its mode.
  */
