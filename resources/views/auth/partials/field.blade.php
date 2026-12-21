@@ -1,5 +1,4 @@
-{{-- One labelled input. Needs: id, name, label, type, autocomplete.
-     Optional: value, hint, forgot (adds the "Forgot password?" link), active (false hides server errors). --}}
+{{-- One labelled input. Needs: id, name, label, type, autocomplete. Optional: value, hint, active. --}}
 @php
     $failed = ($active ?? true) && $errors->has($name);
     $isPassword = $type === 'password';
@@ -7,9 +6,6 @@
 <div class="auth-field" data-field>
     <div class="auth-label">
         <label for="{{ $id }}">{{ $label }}</label>
-        @if ($forgot ?? false)
-            <a href="{{ route('password.request') }}">Forgot password?</a>
-        @endif
     </div>
     <div class="auth-input">
         <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" value="{{ $value ?? '' }}" autocomplete="{{ $autocomplete }}" maxlength="{{ $isPassword ? 72 : ($type === 'email' ? 150 : 100) }}" @if ($type === 'email') autocapitalize="none" spellcheck="false" @endif @if ($failed) aria-invalid="true" @endif aria-describedby="{{ $id }}-note" required>
