@@ -38,8 +38,8 @@
 
         <section id="authentication">
             <h2>Authentication</h2>
-            <p>Send your secret key in the <code>Authorization</code> header. Test keys start with <code>npk_test_</code> and live keys start with <code>npk_live_</code>. A test key can only create test payments.</p>
-<pre><code data-highlight>Authorization: Bearer npk_test_your_key</code></pre>
+            <p>Send your secret key in the <code>Authorization</code> header. Test keys start with <code>apx_test_</code> and live keys start with <code>apx_live_</code>. A test key can only create test payments.</p>
+<pre><code data-highlight>Authorization: Bearer apx_test_your_key</code></pre>
             <p>Use the key only on your server. Do not put it in a web page or a mobile app.</p>
         </section>
 
