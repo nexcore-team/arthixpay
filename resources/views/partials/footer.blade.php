@@ -38,11 +38,11 @@
                 <ul>
                     <li><a href="{{ route('contact') }}">Contact us</a></li>
                     <li><a href="{{ route('home') }}#questions">Questions</a></li>
-                    @if (config('nexpay.contact.email'))
-                        <li><a href="mailto:{{ config('nexpay.contact.email') }}">{{ config('nexpay.contact.email') }}</a></li>
+                    @if (config('arthixpay.contact.email'))
+                        <li><a href="mailto:{{ config('arthixpay.contact.email') }}">{{ config('arthixpay.contact.email') }}</a></li>
                     @endif
-                    @if (config('nexpay.contact.whatsapp'))
-                        <li><a href="https://wa.me/{{ config('nexpay.contact.whatsapp') }}">WhatsApp</a></li>
+                    @if (config('arthixpay.contact.whatsapp'))
+                        <li><a href="https://wa.me/{{ config('arthixpay.contact.whatsapp') }}">WhatsApp</a></li>
                     @endif
                 </ul>
             </div>
