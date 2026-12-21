@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Auth;
+namespace App\\Http\\Controllers\\Auth;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\RegisterRequest;
-use App\Support\EmailCodes;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\View\View;
+use App\\Http\\Controllers\\Controller;
+use App\\Http\\Requests\\Auth\\RegisterRequest;
+use App\\Models\\User;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Support\\Facades\\Auth;
+use Illuminate\\View\\View;
 
 class RegisterController extends Controller
 {
@@ -16,22 +16,20 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-    /**
-     * Nothing is saved to the users table yet. The details wait in the session
-     * until the person enters the code sent to their email address.
-     */
-    public function store(RegisterRequest $request, EmailCodes $codes): RedirectResponse
+    public function store(RegisterRequest $request): RedirectResponse
     {
         $details = $request->validated();
 
-        $codes->send($details['email'], 'register');
-
-        $request->session()->put('registration', [
+        $user = User::query()->create([
             'name' => $details['name'],
             'email' => $details['email'],
-            'password' => Hash::make($details['password']),
+            'password' => $details['password'],
+            'email_verified_at' => null,
         ]);
 
-        return redirect()->route('login.code');
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('dashboard'));
     }
 }
