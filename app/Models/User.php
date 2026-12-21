@@ -33,10 +33,10 @@ class User extends Authenticatable
         return in_array('*', $areas, true) || in_array($area, $areas, true);
     }
 
-    /** A ARTHIXPAY operator, listed in NEXPAY_ADMIN_EMAILS, who can open the admin panel. */
+    /** A ARTHIXPAY operator, listed in ARTHIXPAY_ADMIN_EMAILS, who can open the admin panel. */
     public function isPlatformAdmin(): bool
     {
-        return in_array(strtolower((string) $this->email), config('nexpay.admin_emails', []), true);
+        return in_array(strtolower((string) $this->email), config('arthixpay.admin_emails', []), true);
     }
 
     public function business(): BelongsTo
