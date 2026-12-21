@@ -28,7 +28,7 @@
                 </div>
                 <div class="dash-providers">
                     @foreach ($providers as $key => $name)
-                        @php $status = config('nexpay.channels.'.$key.'.status'); @endphp
+                        @php $status = config('arthixpay.channels.'.$key.'.status'); @endphp
                         <span class="{{ $status === 'live' ? 'is-live' : '' }}">{{ $name }} <b>{{ ucfirst($status) }}</b></span>
                     @endforeach
                 </div>

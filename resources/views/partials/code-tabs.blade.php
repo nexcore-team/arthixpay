@@ -9,7 +9,7 @@
     </div>
     <div role="tabpanel" id="code-curl" aria-labelledby="tab-curl" tabindex="0">
 <pre><code data-highlight># create a payment
-curl {{ config('nexpay.api_base') }}/payments \
+curl {{ config('arthixpay.api_base') }}/payments \
   -H "Authorization: Bearer $NEXPAY_KEY" \
   -H "Idempotency-Key: order-1042" \
   -H "Content-Type: application/json" \
@@ -27,7 +27,7 @@ curl {{ config('nexpay.api_base') }}/payments \
 <pre><code data-highlight>// create a payment
 $payment = Http::withToken(config('services.nexpay.key'))
     ->withHeaders(['Idempotency-Key' => 'order-1042'])
-    ->post('{{ config('nexpay.api_base') }}/payments', [
+    ->post('{{ config('arthixpay.api_base') }}/payments', [
         'amount' => 1250,
         'currency' => 'NPR',
         'order_id' => '1042',
@@ -42,7 +42,7 @@ return redirect()->away($payment['checkout_url']);</code></pre>
     </div>
     <div role="tabpanel" id="code-node" aria-labelledby="tab-node" tabindex="0" hidden>
 <pre><code data-highlight>// create a payment
-const response = await fetch('{{ config('nexpay.api_base') }}/payments', {
+const response = await fetch('{{ config('arthixpay.api_base') }}/payments', {
   method: 'POST',
   headers: {
     'Authorization': `Bearer ${process.env.NEXPAY_KEY}`,

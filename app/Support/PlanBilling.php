@@ -70,7 +70,7 @@ class PlanBilling
         $paid = (int) Transaction::query()->where('business_id', $business->id)->where('status', 'paid')
             ->where($live)->where('created_at', '>=', now()->startOfMonth())->sum('amount');
         $open = (int) Transaction::query()->where('business_id', $business->id)->where('status', 'pending')
-            ->where($live)->where('created_at', '>', now()->subMinutes((int) config('nexpay.fonepay.qr_timeout_minutes', 10)))
+            ->where($live)->where('created_at', '>', now()->subMinutes((int) config('arthixpay.fonepay.qr_timeout_minutes', 10)))
             ->when($existingId, fn ($q) => $q->where('id', '!=', $existingId))->sum('amount');
 
         if ($paid + $open + $amountPaisa > $limit) {

@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Pay {{ $business->name }} — Rs {{ $amount }}</title>
+    @if ($tx->status === 'pending' && ! ($walletError ?? null))
+        {{-- Start fetching the QR library at once, in parallel with the page. --}}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+        <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin>
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -43,20 +48,16 @@
         @if ($tx->status === 'pending' && ($walletError ?? null))
             <div class="big">⚠️</div>
             <div class="state blocked" role="alert">{{ $walletError }}</div>
-            <p class="hint">Live payment processing is not enabled in this preview.</p>
+            <p class="hint">The store can't take payments right now. Please try again later or contact the store.</p>
         @elseif ($tx->status === 'pending')
+            <div class="qr" id="qr"></div>
+            <p class="hint">Scan with any Fonepay-enabled bank or wallet app.</p>
+            <div class="state" id="state"><span class="dot"></span> Waiting for payment…</div>
             @if ($tx->mode === 'test')
-                <div class="big">🧪</div>
-                <div class="state" id="state"><span class="dot"></span> Test payment awaiting simulation</div>
-                <p class="hint">No money will move. This is a test checkout only.</p>
                 <form class="sim" method="POST" action="{{ route('checkout.simulate', $tx->reference) }}">
                     @csrf
-                    <button type="submit">Simulate successful test payment</button>
+                    <button type="submit">Simulate payment (test only)</button>
                 </form>
-            @else
-                <div class="big">⏳</div>
-                <div class="state blocked">Payment provider is not connected</div>
-                <p class="hint">Please return to the merchant. Live payments are not available in this preview.</p>
             @endif
         @elseif ($tx->status === 'paid')
             <div class="big">✅</div>
@@ -70,15 +71,24 @@
         <p class="brand">Secured by <b>ARTHIXPAY</b></p>
     </div>
 
-    @if ($tx->status === 'pending' && $tx->mode === 'test')
+    @if ($tx->status === 'pending' && ! ($walletError ?? null))
+        <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin></script>
         <script>
             const card = document.querySelector('.card');
+            const qrText = @json($tx->qr_text);
+            if (qrText && window.QRCode) new QRCode(document.getElementById('qr'), { text: qrText, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
             const poll = () => fetch(card.dataset.poll, { headers: { Accept: 'application/json' }, cache: 'no-store' })
-                .then(r => r.json()).then(d => {
-                    if (d.status === 'paid') { if (d.return_url) location.href = d.return_url; else location.reload(); return; }
-                    setTimeout(poll, 3000);
-                }).catch(() => setTimeout(poll, 5000));
-            setTimeout(poll, 3000);
+                .then(r => r.json())
+                .then(d => {
+                    if (d.status === 'paid') {
+                        if (d.return_url) { location.href = d.return_url; } else { location.reload(); }
+                        return;
+                    }
+                    if (d.status === 'expired') { location.reload(); return; }
+                    setTimeout(poll, 4000);
+                })
+                .catch(() => setTimeout(poll, 5000));
+            setTimeout(poll, 4000);
         </script>
     @elseif ($tx->status === 'paid' && $tx->return_url)
         <script>setTimeout(() => { location.href = @json($tx->return_url); }, 2000);</script>

@@ -20,7 +20,7 @@ class ContactRequest extends FormRequest
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]+$/'],
             'business' => ['nullable', 'string', 'max:150'],
-            'topic' => ['required', Rule::in(array_keys(config('nexpay.contact.topics')))],
+            'topic' => ['required', Rule::in(array_keys(config('arthixpay.contact.topics')))],
             'message' => ['required', 'string', 'min:10', 'max:3000'],
         ];
     }

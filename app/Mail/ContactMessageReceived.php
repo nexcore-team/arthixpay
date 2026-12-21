@@ -21,7 +21,7 @@ class ContactMessageReceived extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Website message: '.config('nexpay.contact.topics.'.$this->contact->topic),
+            subject: 'Website message: '.config('arthixpay.contact.topics.'.$this->contact->topic),
             replyTo: [new Address($this->contact->email)],
         );
     }

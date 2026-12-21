@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Support\Fonepay\FonepayPayments;
 use App\Support\WalletGuard;
 use App\Support\Webhook;
 use Illuminate\Http\JsonResponse;
@@ -11,8 +12,9 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * The hosted checkout page. In preview, only test-mode payments can be simulated;
- * live provider processing is deliberately disabled until official integrations exist.
+ * The hosted payment page a customer is sent to (checkout_url). It shows the
+ * Fonepay QR, checks the payment, and on success returns the customer to the
+ * merchant's return_url.
  */
 class CheckoutController extends Controller
 {
@@ -35,7 +37,7 @@ class CheckoutController extends Controller
     public function info(string $reference): JsonResponse
     {
         $tx = $this->find($reference);
-        $walletError = $tx->mode === 'test' ? null : $this->walletError($tx);
+        $walletError = $this->walletError($tx);
 
         return response()->json([
             'id' => $tx->reference,
@@ -56,6 +58,18 @@ class CheckoutController extends Controller
     public function status(string $reference): JsonResponse
     {
         $tx = $this->find($reference);
+
+        if ($tx->status === 'pending') {
+            $pay = FonepayPayments::for($tx->business);
+            if ($pay) {
+                try {
+                    $pay->check($reference);
+                    $tx->refresh();
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+        }
 
         return response()->json([
             'status' => $tx->status,
@@ -95,11 +109,7 @@ class CheckoutController extends Controller
             return null;
         }
 
-        if ($tx->mode === 'test') {
-            return null;
-        }
-
-        return 'Live payment processing is not enabled in this preview.';
+        return WalletGuard::blocked($tx->business, (int) $tx->amount, (string) ($tx->mode ?? 'live'), $tx->id)?->getMessage();
     }
 
     private function errorCode(string $message): string

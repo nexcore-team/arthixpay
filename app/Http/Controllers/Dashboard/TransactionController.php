@@ -20,7 +20,7 @@ class TransactionController extends DashboardController
 
         return view('app.transactions', [
             'payments' => $this->search($request)->latest('created_at')->latest('id')->paginate(20)->withQueryString(),
-            'channels' => config('nexpay.channels'),
+            'channels' => config('arthixpay.channels'),
             'filters' => [
                 'q' => (string) $request->string('q'),
                 'status' => (string) $request->string('status'),
@@ -81,6 +81,6 @@ class TransactionController extends DashboardController
             ->when($from, fn ($query) => $query->where('created_at', '>=', $stored($from)))
             ->when($to, fn ($query) => $query->where('created_at', '<', $stored($to->modify('+1 day'))))
             ->when(in_array($status, Transaction::STATUSES, true), fn ($query) => $query->where('status', $status))
-            ->when(array_key_exists($channel, config('nexpay.channels')), fn ($query) => $query->where('channel', $channel));
+            ->when(array_key_exists($channel, config('arthixpay.channels')), fn ($query) => $query->where('channel', $channel));
     }
 }
