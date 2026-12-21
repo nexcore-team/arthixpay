@@ -8,7 +8,7 @@
     <div class="wrap">
         <h1>API docs</h1>
         <p class="lead">Create a payment, send the customer to pay, and receive the result on your server.</p>
-        @if (config('nexpay.docs_draft'))
+        @if (config('arthixpay.docs_draft'))
             <p class="notice"><b>Draft.</b> Field names and addresses on this page can still change. Contact us before you build on them.</p>
         @endif
     </div>
@@ -33,7 +33,7 @@
         <section id="basics">
             <h2>Basics</h2>
             <p>All requests go to the address below, over HTTPS. Send and receive JSON. Times are in UTC and amounts are in Nepalese rupees.</p>
-<pre><code data-highlight>{{ config('nexpay.api_base') }}</code></pre>
+<pre><code data-highlight>{{ config('arthixpay.api_base') }}</code></pre>
         </section>
 
         <section id="authentication">
@@ -86,7 +86,7 @@ return redirect()-&gt;away($payment['checkout_url']);</code></pre>
             <h3>Option 2 — Custom checkout (on your own domain)</h3>
             <p>Keep the customer on your own page. Pass the payment <code>id</code> to your front-end and drop in our script — the QR, the live status and the result all appear inside your page, no redirect. Your secret key stays on your server; the browser only ever sees the payment <code>id</code>.</p>
 <pre><code data-highlight>&lt;div id="pay"&gt;&lt;/div&gt;
-&lt;script src="{{ rtrim(preg_replace('#/api/v1$#', '', config('nexpay.api_base')), '/') }}/checkout.js"&gt;&lt;/script&gt;
+&lt;script src="{{ rtrim(preg_replace('#/api/v1$#', '', config('arthixpay.api_base')), '/') }}/checkout.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   ARTHIXPAY.mount('#pay', {
     payment: 'ORD...',                 // the id from POST /payments
@@ -103,8 +103,8 @@ return redirect()-&gt;away($payment['checkout_url']);</code></pre>
         <section id="get-payment">
             <h2>Check a payment</h2>
             <p class="endpoint"><b>GET</b> <code>/payments/{id}</code></p>
-<pre><code data-highlight>curl {{ config('nexpay.api_base') }}/payments/pay_sample_1042 \
-  -H "Authorization: Bearer $NEXPAY_KEY"</code></pre>
+<pre><code data-highlight>curl {{ config('arthixpay.api_base') }}/payments/pay_sample_1042 \
+  -H "Authorization: Bearer $ARTHIXPAY_KEY"</code></pre>
             <p>The response has the same fields as above, with the latest status.</p>
         </section>
 
@@ -154,13 +154,11 @@ abort_unless(hash_equals($expected, $received), 401);</code></pre>
             <h2>Plugins</h2>
             <h3>WordPress and WooCommerce</h3>
             <p>Add Test checkout simulation payments to a WooCommerce store without writing code. It works with the classic checkout and the newer block checkout. Your secret key stays on your server, and orders are marked paid only after ARTHIXPAY confirms the payment.</p>
-            <p><a class="button button-primary button-small" href="{{ asset('downloads/nexpay-for-woocommerce.zip') }}" download>Download the WooCommerce plugin (.zip)</a> <small>Version 1.0.0 · needs WordPress 6.0+, WooCommerce 7.0+, PHP 7.4+, and the store currency set to NPR.</small></p>
+            <p>The ARTHIXPAY WooCommerce plugin package is being prepared. Until it is released, connect your store through the REST API from your server. Do not install third-party packages claiming to be an official ARTHIXPAY plugin.</p>
             <ol>
-                <li>In WordPress, go to <b>Plugins → Add New → Upload Plugin</b>, choose the .zip file, then click <b>Install Now</b> and <b>Activate</b>.</li>
-                <li>Go to <b>WooCommerce → Settings → Payments → ARTHIXPAY (Test checkout simulation)</b>.</li>
-                <li>Paste your secret API key from <b>API Credentials</b>. Start with a <code>npk_test_</code> key, place a test order, then switch to your live key.</li>
-                <li>Choose where customers pay: on ARTHIXPAY's payment page, or on your own store's "Pay for order" page.</li>
-                <li>Recommended: on <b>API Credentials</b>, set your webhook address to <code>https://your-store.com/?wc-api=nexpay</code>. Then paste the signing secret into the plugin, so orders are marked paid even if the customer closes the page.</li>
+                <li>Use your server to create a payment through the ARTHIXPAY REST API.</li>
+                <li>Redirect the customer to the returned hosted checkout URL.</li>
+                <li>Verify the signed webhook on your server before marking the WooCommerce order as paid.</li>
             </ol>
             <p>If ARTHIXPAY refuses a payment, for example when your wallet is empty, the customer sees ARTHIXPAY's message at checkout and no order is marked paid.</p>
 
@@ -193,7 +191,7 @@ abort_unless(hash_equals($expected, $received), 401);</code></pre>
 }</code></pre>
             <p><b>Show this message to your customer.</b> Pass <code>error.message</code> from your server to your checkout page, exactly as written, where the QR would go:</p>
 <pre><code data-highlight>// PHP, on your server
-$res = $http-&gt;post('{{ config('nexpay.api_base') }}/payments', $body);
+$res = $http-&gt;post('{{ config('arthixpay.api_base') }}/payments', $body);
 if ($res-&gt;status() === 402) {
     return view('checkout', ['payError' =&gt; $res-&gt;json('error.message')]);
 }
