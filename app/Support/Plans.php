@@ -21,7 +21,7 @@ class Plans
     /** @return array<int, array<string, mixed>> */
     public static function all(): array
     {
-        $defaults = config('nexpay.plans', []);
+        $defaults = config('arthixpay.plans', []);
         $saved = self::$saved ??= (function (): array {
             try {
                 if (! Schema::hasTable('platform_settings')) {
@@ -118,7 +118,7 @@ class Plans
     /** @return array<int, string> */
     public static function ids(): array
     {
-        return array_column(config('nexpay.plans', []), 'id');
+        return array_column(config('arthixpay.plans', []), 'id');
     }
 
     /** @param array<string, array<string, mixed>> $overrides keyed by plan id */
