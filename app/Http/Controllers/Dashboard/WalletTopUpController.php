@@ -1,15 +1,15 @@
 <?php
 
-namespace App\\Http\\Controllers\\Dashboard;
+namespace App\Http\Controllers\Dashboard;
 
-use App\\Models\\WalletTopUp;
-use App\\Support\\Fonepay\\FonepayPortal;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Crypt;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\View\\View;
+use App\Models\WalletTopUp;
+use App\Support\Fonepay\FonepayPortal;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
 
