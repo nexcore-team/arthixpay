@@ -4,6 +4,7 @@
 @section('lead', 'Provider integrations are disabled in this preview until official APIs are configured.')
 
 @section('content')
+<p><a class="app-button is-main" href="{{ route('admin.fonepay-wallet') }}">Configure central Fonepay Biz for wallet top-ups</a></p>
 @php
     $channels = ['fonepay' => 'Fonepay (planned official API)', 'dynamic_qr' => 'Fonepay Dynamic QR (planned)'];
     $states = ['verified' => ['Connected', 'is-paid'], 'failed' => ['Not connected', 'is-failed'], 'pending' => ['Pending', 'is-pending']];
