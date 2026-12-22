@@ -89,6 +89,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::get('/plans', [AdminController::class, 'plans'])->name('plans');
         Route::post('/plans', [AdminController::class, 'savePlans'])->name('plans.save');
         Route::get('/providers', [AdminController::class, 'providers'])->name('providers');\n        Route::get('/fonepay-wallet', [FonepayWalletSettingsController::class, 'edit'])->name('fonepay-wallet');\n        Route::post('/fonepay-wallet', [FonepayWalletSettingsController::class, 'save'])->name('fonepay-wallet.save');
+        Route::post('/fonepay-wallet/activate', [FonepayWalletSettingsController::class, 'activate'])->name('fonepay-wallet.activate');
         Route::get('/users', [AdminController::class, 'users'])->name('users');
     });
 
