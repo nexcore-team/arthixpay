@@ -17,7 +17,8 @@ class FonepayWalletSettingsController extends Controller
     public function edit(): View
     {
         $configured = DB::table('platform_settings')->where('key', self::KEY)->exists();
-        $enabled = DB::table('platform_settings')->where('key', self::ENABLED)->value('value') === '1';
+        $enabledValue = DB::table('platform_settings')->where('key', self::ENABLED)->value('value');
+        $enabled = $enabledValue !== null && json_decode((string) $enabledValue, true) === true;
 
         return view('admin.fonepay-wallet', compact('configured', 'enabled'));
     }
@@ -25,7 +26,7 @@ class FonepayWalletSettingsController extends Controller
     public function activate(): RedirectResponse
     {
         abort_unless(DB::table('platform_settings')->where('key', self::KEY)->exists(), 422);
-        DB::table('platform_settings')->updateOrInsert(['key' => self::ENABLED], ['value' => '1', 'updated_at' => now(), 'created_at' => now()]);
+        DB::table('platform_settings')->updateOrInsert(['key' => self::ENABLED], ['value' => json_encode(true, JSON_THROW_ON_ERROR), 'updated_at' => now(), 'created_at' => now()]);
 
         return back()->with('status', 'Central Fonepay wallet loading activated by admin. Monitor the first transactions closely.');
     }
@@ -46,10 +47,10 @@ class FonepayWalletSettingsController extends Controller
 
         DB::table('platform_settings')->updateOrInsert(
             ['key' => self::KEY],
-            ['value' => $encrypted, 'updated_at' => now(), 'created_at' => now()],
+            ['value' => json_encode($encrypted, JSON_THROW_ON_ERROR), 'updated_at' => now(), 'created_at' => now()],
         );
 
-        DB::table('platform_settings')->updateOrInsert(['key' => self::ENABLED], ['value' => '0', 'updated_at' => now(), 'created_at' => now()]);
+        DB::table('platform_settings')->updateOrInsert(['key' => self::ENABLED], ['value' => json_encode(false, JSON_THROW_ON_ERROR), 'updated_at' => now(), 'created_at' => now()]);
 
         return back()->with('status', 'Credentials saved encrypted. Wallet loading is off until explicitly activated after testing.');
     }
