@@ -6,7 +6,7 @@
 @section('content')
 <section class="app-panel" aria-labelledby="topup-title">
     <header><h2 id="topup-title">Fonepay Biz payment</h2><span class="app-state is-pending" id="topup-status">{{ ucfirst($topup->status) }}</span></header>
-    <p><b>Amount:</b> {{ \\App\\Support\\Format::rupees($topup->amount) }}</p>
+    <p><b>Amount:</b> {{ \App\Support\Format::rupees($topup->amount) }}</p>
     <p><b>Reference:</b> <code>{{ $topup->reference }}</code></p>
     @if ($topup->status === 'pending' && $topup->expires_at->isFuture())
         <div id="topup-qr" style="width:260px;max-width:100%;margin:1.5rem auto"></div>
