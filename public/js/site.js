@@ -370,4 +370,28 @@
             button.textContent = 'Send message';
         });
     }
+
+    
+    /* Warm likely same-origin page navigations without delaying clicks. */
+    const prefetchedPages = new Set();
+    const warmPage = (anchor) => {
+        if (!anchor || anchor.hasAttribute('data-no-prefetch') || anchor.hasAttribute('download')
+            || (anchor.target && anchor.target !== '_self') || anchor.closest('form')
+            || navigator.connection?.saveData
+            || /(^|-)2g$/.test(navigator.connection?.effectiveType || '')) return;
+        let url;
+        try { url = new URL(anchor.href, location.href); } catch { return; }
+        if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol)
+            || (url.pathname === location.pathname && url.search === location.search)
+            || url.pathname === '/logout' || url.pathname.startsWith('/pay/')
+            || prefetchedPages.has(url.href) || prefetchedPages.size >= 12) return;
+        const hint = document.createElement('link');
+        hint.rel = 'prefetch';
+        hint.as = 'document';
+        hint.href = url.href;
+        document.head.append(hint);
+        prefetchedPages.add(url.href);
+    };
+    document.addEventListener('pointerover', (event) => warmPage(event.target.closest('a[href]')), { passive: true });
+    document.addEventListener('focusin', (event) => warmPage(event.target.closest('a[href]')));
 })();

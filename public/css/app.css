@@ -700,3 +700,197 @@
 @media (prefers-reduced-motion: reduce) {
     .app *, .app *::before, .app *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* ARTHIXPAY merchant workspace refresh ----------------------------------- */
+.app {
+    --night: #19162F;
+    --forest: #5142B8;
+    --mint: #C7BEFF;
+    --edge: #E6E2F2;
+    grid-template-columns: 260px minmax(0, 1fr);
+    background: #F8F7FC;
+}
+.app-side {
+    padding: 28px 16px 18px;
+    background: linear-gradient(180deg, #19162F 0%, #211C43 100%);
+    border-right: 1px solid rgb(255 255 255 / .06);
+}
+.app-logo { gap: 11px; font-size: 1.42rem; letter-spacing: .015em; }
+.app-logo span {
+    border-radius: 13px;
+    background: linear-gradient(145deg, #9485FF, #5B4ACB);
+    box-shadow: 0 8px 22px rgb(117 100 232 / .3);
+}
+.app-logo span img { filter: brightness(0) invert(1); }
+.app-side nav { gap: 0; margin: 22px 0 20px; }
+.app-nav-group + .app-nav-group { margin-top: 19px; }
+.app-nav-label {
+    padding: 0 12px 8px;
+    color: #8F89AD;
+    font: 700 .66rem/1.4 var(--sans);
+    letter-spacing: .13em;
+}
+.app-side nav a, .app-side form button {
+    min-height: 44px;
+    margin: 2px 0;
+    border-radius: 11px;
+    color: #BDB8D3;
+    font-size: .875rem;
+}
+.app-side nav a:hover, .app-side form button:hover {
+    background: rgb(255 255 255 / .075);
+    color: #fff;
+}
+.app-side nav a[aria-current] {
+    background: linear-gradient(105deg, #7868E8, #5D4BC9);
+    color: #fff;
+    box-shadow: 0 7px 18px rgb(64 48 155 / .28);
+}
+.app-side nav a[aria-current] .icon { color: #fff; }
+.app-side-foot { border-color: rgb(255 255 255 / .1); }
+.app-side :focus-visible { outline-color: var(--mint); }
+
+.app-page {
+    max-width: none;
+    padding: 0 clamp(18px, 3vw, 42px) 92px;
+    background: #F8F7FC;
+}
+.app-top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin: 0 calc(clamp(18px, 3vw, 42px) * -1);
+    padding: 20px clamp(18px, 3vw, 42px);
+    border-bottom: 1px solid #ECE9F5;
+    background: rgb(248 247 252 / .94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+.app-top h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -.035em; }
+.app-top p { margin-top: 3px; font-size: .875rem; }
+.app-who {
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    border-color: #E9E5F3;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgb(39 29 80 / .035);
+}
+.app-who i { background: linear-gradient(145deg, #8171F0, #5142B8); }
+.app-who small { font-size: .75rem; }
+
+.app main { gap: 18px; padding-top: 24px; }
+.app-setup {
+    border-color: #EAE6F3;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgb(39 29 80 / .035);
+}
+.app-hero {
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, .9fr);
+    gap: 18px;
+}
+.app-volume {
+    padding: 24px 26px 18px;
+    border: 1px solid #EAE6F3;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--body);
+    box-shadow: 0 5px 20px rgb(39 29 80 / .045);
+}
+.app-volume h2 { color: var(--muted); }
+.app-volume strong {
+    margin-top: 7px;
+    color: var(--navy);
+    font: 700 2.9rem/1.12 var(--display);
+}
+.app-volume header p { padding-bottom: 5px; }
+.app-volume header b {
+    padding: 5px 9px;
+    border-radius: 99px;
+    background: #EEEAFE;
+    color: #5B4ACB;
+}
+.app-chart { height: 190px; }
+.chart-grid span::after { background: #F0EDF7; }
+.chart-bars li i { max-width: 16px; background: #7564E8; }
+.chart-bars li:hover i, .chart-bars li:focus-visible i { background: #A99EFF; }
+.chart-bars li .is-failed { background: #E87991; }
+.chart-bars li:is(:hover, :focus-visible) .is-failed { background: #F2A3B4; }
+.chart-key span::before { background: #7564E8; }
+.chart-key .is-failed::before { background: #E87991; }
+
+.app-card-art {
+    border: 1px solid rgb(255 255 255 / .12);
+    border-radius: 20px;
+    background: linear-gradient(145deg, #6555D8 0%, #40327F 55%, #29204F 100%);
+    box-shadow: 0 8px 24px rgb(55 40 130 / .16);
+}
+.app-card-art > svg { opacity: .13; filter: hue-rotate(175deg) saturate(.65); }
+.app-card-art h2 { color: #DCD6FF; }
+.app-card-art strong { font-size: 2.65rem; }
+.app-card-art p { color: #fff; }
+.app-card-art p span { color: #DCD6FF; }
+.app-card-art a { border-radius: 10px; color: #4D3FB0; }
+.app-card-art a:hover { background: #F0EDFF; }
+
+.app-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    border: 0;
+    background: transparent;
+}
+.app-strip div {
+    min-width: 0;
+    padding: 17px 18px;
+    border: 1px solid #EAE6F3;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgb(39 29 80 / .035);
+}
+.app-strip div + div { border-left: 1px solid #EAE6F3; }
+.app-strip dt { font-size: .78rem; }
+.app-strip dd { margin-top: 4px; font-size: 1.65rem; }
+
+.app-panel {
+    border-color: #EAE6F3;
+    border-radius: 18px;
+    box-shadow: 0 4px 18px rgb(39 29 80 / .04);
+}
+.app-panel > header { padding: 19px 22px 14px; }
+.app-panel > header h2 { font-size: 1rem; font-weight: 700; }
+.app-panel > header > a:not(.app-button) { color: #5B4ACB; }
+.app-table th { background: #F7F5FC; }
+.app-table tr:has([data-receipt]):hover td { background: #FAF9FE; }
+.app-button.is-main { background: #5B4ACB; }
+.app-button.is-main:hover { background: #4D3FB0; }
+.app-link { color: #5B4ACB; }
+.app-state.is-paid, .app-state.is-completed { background: #E5F7EE; color: #18734C; }
+
+@media (max-width: 1160px) {
+    .app-hero { grid-template-columns: minmax(0, 1fr); }
+    .app-card-art { min-height: 210px; }
+}
+@media (max-width: 960px) {
+    .app-side { background: #19162F; }
+    .app-side nav a, .app-side form button { font-size: .95rem; }
+    .app-top { position: static; margin: 0 -16px; padding: 18px 16px; }
+}
+@media (max-width: 700px) {
+    .app-page { padding: 0 16px calc(110px + env(safe-area-inset-bottom, 0px)); }
+    .app main { padding-top: 18px; }
+    .app-top { flex-direction: column; align-items: stretch; gap: 12px; }
+    .app-who { align-self: flex-start; }
+    .app-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .app-strip div { padding: 14px; }
+    .app-strip dd { font-size: 1.35rem; }
+    .app-volume { padding: 20px 18px 16px; }
+    .app-volume strong { font-size: 2.45rem; }
+    .app-chart { height: 170px; padding-left: 60px; }
+    .app-panel > header { padding-inline: 18px; }
+}
+@media (max-width: 380px) {
+    .app-strip { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-side nav a, .app-button { transition: none; }
+}
