@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [SecurityHeaders::class]);
         $middleware->redirectUsersTo('/dashboard');
         $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation', 'merchant_password', 'api_key', 'secret_key']);
-        $middleware->alias(['nexpay.apikey' => \App\Http\Middleware\ApiKeyAuth::class]);
+        $middleware->alias(['arthixpay.apikey' => \App\Http\Middleware\ApiKeyAuth::class]);
         // The embedded checkout can confirm a test payment cross-origin (test mode only, reference-guarded).
         $middleware->validateCsrfTokens(except: ['pay/*/simulate']);
     })

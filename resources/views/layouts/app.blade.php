@@ -11,11 +11,12 @@
     <meta property="og:title" content="@yield('title', 'ARTHIXPAY')">
     <meta property="og:description" content="@yield('description', 'Payment infrastructure and API integration for businesses in Nepal.')">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta name="theme-color" content="#F8F7FF">
+    <meta name="theme-color" content="#F7F9FC">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
-
-    <link rel="preload" href="{{ asset('fonts/big-shoulders-bold.woff') }}" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/figtree.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/bricolage.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/ui.css') }}?v={{ filemtime(public_path('css/ui.css')) }}">
     <script src="{{ asset('js/site.js') }}?v={{ filemtime(public_path('js/site.js')) }}" defer></script>
 </head>
 <body>

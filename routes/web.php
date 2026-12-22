@@ -71,7 +71,7 @@ Route::redirect('/operator', '/admin')->name('operator');
 Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
-    // Platform admin panel for ARTHIXPAY operators (NEXPAY_ADMIN_EMAILS). Others get 404.
+    // Platform admin panel for ARTHIXPAY operators (ARTHIXPAY_ADMIN_EMAILS). Others get 404.
     Route::middleware(PlatformAdmin::class)->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('overview');
         Route::get('/approvals', [AdminController::class, 'approvals'])->name('approvals');
@@ -117,6 +117,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
                 Route::put('/payment-gateway/{channel}', [GatewayController::class, 'update'])->where('channel', '[a-z_]+')->name('gateways.update');
                 Route::post('/payment-gateway/{channel}/toggle', [GatewayController::class, 'toggle'])->where('channel', '[a-z_]+')->name('gateways.toggle');
                 Route::post('/payment-gateway/fonepay/test-qr', [GatewayController::class, 'qr'])->name('gateways.qr');
+                Route::post('/payment-gateway/fonepay/warm', [GatewayController::class, 'warm'])->name('gateways.warm');
                 Route::put('/subscription', [SubscriptionController::class, 'update'])->name('subscription.update');
                 Route::post('/team', [TeamController::class, 'invite'])->name('team.invite');
                 Route::put('/team/{member}', [TeamController::class, 'role'])->whereNumber('member')->name('team.role');

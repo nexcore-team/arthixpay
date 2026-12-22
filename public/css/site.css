@@ -2,30 +2,38 @@
    Palette: light ground, midnight navy, one teal. Gold is kept for "not ready yet" labels only. */
 
 @font-face {
-    font-family: "Big Shoulders"; src: url("../fonts/big-shoulders-bold.woff") format("woff");
-    font-weight: 700 900; font-style: normal; font-display: swap;
+    font-family: "Bricolage Grotesque"; src: url("../fonts/bricolage.woff2") format("woff2");
+    font-weight: 200 800; font-style: normal; font-display: swap;
+}
+@font-face {
+    font-family: "Figtree"; src: url("../fonts/figtree.woff2") format("woff2");
+    font-weight: 300 900; font-style: normal; font-display: swap;
+}
+@font-face {
+    font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono.woff2") format("woff2");
+    font-weight: 100 800; font-style: normal; font-display: swap;
 }
 
 :root {
     color-scheme: light; /* the site has one look, also on devices in dark mode */
-    --ground: #F8F7FF;
-    --navy: #211B3B;
-    --charcoal: #211B3B; /* text and button on the teal panel */
-    --teal: #7564E8;
-    --teal-soft: #EEEAFE;
-    --teal-text: #5B4ACB; /* teal, darkened so small text stays readable */
-    --muted: #77728B;
-    --body: #49445D;
-    --line: #E9E5F5;
+    --ground: #f4f6fb;
+    --navy: #0b1b3f;
+    --charcoal: #0b1b3f; /* text and button on the teal panel */
+    --teal: #2554ff;
+    --teal-soft: #e9efff;
+    --teal-text: #1b45d9; /* teal, darkened so small text stays readable */
+    --muted: #66758c;
+    --body: #33425b;
+    --line: #e2e8f2;
     --gold: #F3B544;
     --white: #FFFFFF;
 
-    --display: "Big Shoulders", "Roboto Condensed", "Arial Narrow", sans-serif;
-    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --script: "Dancing Script", "Snell Roundhand", "Segoe Script", cursive;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+    --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --script: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
-    --radius: 24px;
+    --radius: 20px;
     --radius-small: 14px;
     --gap: 20px;
     --section: clamp(80px, 9vw, 152px);
@@ -71,14 +79,14 @@ svg { display: block; flex: none; }
 h1, h2 {
     color: var(--navy);
     font-family: var(--display);
-    font-weight: 800;
-    letter-spacing: -.012em;
-    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: -.025em;
+    text-transform: none;
     text-wrap: balance;
     overflow-wrap: break-word;
 }
-h1 { font-size: clamp(3.75rem, 8vw, 9rem); line-height: .91; }
-h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
+h1 { font-size: clamp(2.5rem, 5.4vw, 4.75rem); line-height: 1.04; }
+h2 { font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.1; }
 
 .lead { font-size: clamp(1.125rem, 1.45vw, 1.5rem); line-height: 1.6; max-width: 36em; text-wrap: pretty; }
 
@@ -104,7 +112,7 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 /* White on teal needs large, bold text to stay readable, so small buttons only lose padding. */
 .button-small { min-height: 50px; padding: 10px 24px; }
 .button-primary { background: var(--teal); color: var(--white); }
-.button-primary:hover { background: #00877A; }
+.button-primary:hover { background: #1b45d9; }
 .button-outline { background: var(--white); border-color: #CFD8E3; color: var(--navy); }
 .button-outline:hover { border-color: var(--navy); }
 .button-dark { background: var(--navy); color: var(--white); }
@@ -127,7 +135,7 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 .logo {
     display: inline-flex; align-items: center; gap: 12px; flex: none;
     color: var(--navy); text-decoration: none;
-    font: 800 2rem/1 var(--display); letter-spacing: -.005em; white-space: nowrap;
+    font: 700 1.6rem/1 var(--display); letter-spacing: -.02em; white-space: nowrap;
 }
 .logo-mark {
     display: grid; place-items: center; width: 50px; height: 50px;
@@ -177,7 +185,7 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 .sample-amount {
     display: flex; align-items: baseline; gap: 10px; width: 100%; margin: 10px 0 14px;
     border-bottom: 2px solid var(--line);
-    color: var(--navy); font: 800 4.25rem/1.05 var(--display);
+    color: var(--navy); font: 700 3.25rem/1.1 var(--display);
     transition: border-color .18s ease;
 }
 .sample-amount:hover { border-color: #B9C4D2; }
@@ -220,7 +228,7 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 
 .c-comment { color: #8B98B0; }
 .c-string { color: #7FDCCB; }
-.c-accent { color: #35C9B4; }
+.c-accent { color: #6aa2ff; }
 
 .channel-strip {
     display: flex; align-items: center; flex-wrap: wrap; gap: 18px 28px;
@@ -285,7 +293,7 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 }
 .card h3:not(.label), .rule h3, .steps h3 {
     margin-bottom: 8px; color: var(--navy);
-    font: 700 1.8125rem/1.1 var(--display); text-transform: uppercase;
+    font: 700 1.5rem/1.15 var(--display); text-transform: none;
 }
 .card > p { margin-bottom: 20px; }
 #solutions .card > p { margin-bottom: 0; }
@@ -341,16 +349,16 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 }
 .ticks { display: grid; gap: 16px; margin: 36px 0 40px; font-size: 1.125rem; }
 .ticks li { display: flex; gap: 14px; }
-.ticks .icon { margin-top: 3px; color: #35C9B4; }
+.ticks .icon { margin-top: 3px; color: #6aa2ff; }
 .dev-note { margin-top: 22px; color: #C3CCDC; font-size: 1rem; }
 
 .code-window {
-    min-width: 0; border: 1px solid #2B3650; border-radius: var(--radius);
+    min-width: 0; border: 1px solid #2a3f7a; border-radius: var(--radius);
     background: #0A0F1E; color: #E6ECF5; overflow: hidden;
 }
 .code-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 12px 16px; border-bottom: 1px solid #2B3650;
+    padding: 12px 16px; border-bottom: 1px solid #2a3f7a;
 }
 .code-bar [role="tablist"] { display: flex; gap: 4px; }
 .code-bar button {
@@ -408,7 +416,7 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 
 .plan-featured { border-color: var(--teal); background: linear-gradient(#EAF8F4, var(--white) 60%); }
 .plan-featured .label { color: var(--teal-text); }
-.card > .price { margin: 10px 0 6px; color: var(--navy); font: 800 4rem/1 var(--display); }
+.card > .price { margin: 10px 0 6px; color: var(--navy); font: 700 3.25rem/1.05 var(--display); }
 .card > .price-unit { margin-bottom: 24px; color: var(--muted); }
 @media (min-width: 1241px) { .card > .price-unit { min-height: 3.3em; } } /* keeps the four lists level */
 .plan ul { display: grid; gap: 12px; margin-bottom: 32px; }
@@ -678,12 +686,12 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 }
 .demo button { cursor: pointer; }
 
-.demo-order { display: flex; flex-direction: column; padding: 40px; background: #EAF4F2; }
+.demo-order { display: flex; flex-direction: column; padding: 40px; background: #eef3ff; }
 .demo-shop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--navy); font-weight: 600; }
 .demo-mode { padding: 3px 12px; border-radius: 99px; background: #FBE8BF; color: #6B4600; font-size: .875rem; }
 .demo-amount {
     display: flex; align-items: baseline; gap: 14px; margin-top: 14px; border-bottom: 2px solid #BBD5CF;
-    color: var(--navy); font: 800 clamp(3.5rem, 6vw, 5rem)/1.15 var(--display);
+    color: var(--navy); font: 700 clamp(2.5rem, 4.6vw, 3.75rem)/1.12 var(--display);
 }
 .demo-amount:focus-within { border-color: var(--teal); }
 .demo-amount input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; }
@@ -723,7 +731,7 @@ h2 { font-size: clamp(3rem, 5.8vw, 6.5rem); line-height: .92; }
 .demo-test button { min-height: 48px; padding: 8px 20px; border: 1px solid #DCCBA3; border-radius: 99px; background: var(--white); color: var(--navy); font-weight: 600; }
 .demo-test button:hover { border-color: var(--navy); }
 .demo-test button:first-child { border-color: transparent; background: var(--teal); color: var(--white); font-size: 1.1875rem; font-weight: 700; }
-.demo-test button:first-child:hover { background: #00877A; }
+.demo-test button:first-child:hover { background: #1b45d9; }
 .demo-test button:disabled { opacity: .5; cursor: progress; }
 
 .demo-result { display: grid; align-content: center; justify-items: center; text-align: center; animation: demo-in .3s ease-out; }

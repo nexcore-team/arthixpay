@@ -25,7 +25,7 @@
             @foreach ($keys as $key)
                 <li>
                     <i class="key-art is-{{ $key->mode }}" aria-hidden="true"><x-icon name="key" /></i>
-                    <div><b>{{ $key->name }}</b><code>npk_{{ $key->mode }}_••••••••{{ $key->last_four }}</code></div>
+                    <div><b>{{ $key->name }}</b><code>apx_{{ $key->mode }}_••••••••{{ $key->last_four }}</code></div>
                     <span class="app-mode is-{{ $key->mode }}">{{ $key->mode === 'live' ? 'Live' : 'Test' }}</span>
                     <dl>
                         <div><dt>Last used</dt><dd>{{ $key->last_used_at ? \App\Support\Format::date($key->last_used_at, 'j M, g:i a') : 'Never' }}</dd></div>
@@ -52,7 +52,7 @@
         <form class="app-form" method="post" action="{{ route('app.webhook') }}">
             @csrf
             @method('PUT')
-            @include('app.partials.input', ['id' => 'webhook-url', 'name' => 'webhook_url', 'label' => 'Address on your server', 'type' => 'url', 'value' => old('webhook_url', $business->webhook_url), 'hint' => 'We send a message here each time a payment changes.', 'attrs' => 'placeholder="https://yourshop.com/nexpay/webhook" required'.($may ? '' : ' readonly')])
+            @include('app.partials.input', ['id' => 'webhook-url', 'name' => 'webhook_url', 'label' => 'Address on your server', 'type' => 'url', 'value' => old('webhook_url', $business->webhook_url), 'hint' => 'We send a message here each time a payment changes.', 'attrs' => 'placeholder="https://yourshop.com/arthixpay/webhook" required'.($may ? '' : ' readonly')])
             @if ($may)
                 <button class="app-button is-main" type="submit">Save address</button>
             @endif

@@ -56,10 +56,10 @@
     .tabbar .icon { width: 22px; height: 22px; }
     .tabbar-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .tabbar a[aria-current] { color: #5B4ACB; }
-    .tabbar a[aria-current] .tabbar-icon { background: #EEEAFE; }
-    .tabbar a:active .tabbar-icon { background: rgb(117 100 232 / .14); }
-    .tabbar a:focus-visible { outline: 2px solid #7564E8; outline-offset: -2px; }
+    .tabbar a[aria-current] { color: #1b45d9; }
+    .tabbar a[aria-current] .tabbar-icon { background: var(--teal-soft); }
+    .tabbar a:active .tabbar-icon { background: rgb(0 159 139 / .14); }
+    .tabbar a:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 
     /* Keep page content, the WhatsApp button and toasts clear of the bar. */
     .app-page { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }

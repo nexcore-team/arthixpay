@@ -179,7 +179,7 @@
                 <ul class="adm-list">
                     @foreach ($client->apiKeys as $k)
                         <li class="adm-item">
-                            <div><span class="adm-name">{{ $k->name }}</span><small class="adm-mono">npk_{{ $k->mode }}_…{{ $k->last_four }}</small><small>Made {{ \App\Support\Format::date($k->created_at, 'j M Y') }} · {{ $k->last_used_at ? 'last used '.$k->last_used_at->diffForHumans() : 'never used' }}</small></div>
+                            <div><span class="adm-name">{{ $k->name }}</span><small class="adm-mono">apx_{{ $k->mode }}_…{{ $k->last_four }}</small><small>Made {{ \App\Support\Format::date($k->created_at, 'j M Y') }} · {{ $k->last_used_at ? 'last used '.$k->last_used_at->diffForHumans() : 'never used' }}</small></div>
                             <span class="app-mode @if ($k->mode === 'live') is-live @endif">{{ ucfirst($k->mode) }}</span>
                         </li>
                     @endforeach

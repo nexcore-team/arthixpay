@@ -61,11 +61,14 @@
     </section>
 
     <section class="app-card-art" aria-labelledby="balance-title">
-        <svg viewBox="0 0 400 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-            <rect width="400" height="260" fill="#052B2A"/>
-            <g transform="translate(212 30) scale(.31)"><path fill="#009F8B" d="M23 7.500H333C370 7.500 400 22.500 423 45.500L491 114.500C504 130.500 523 130.500 536 117.500L626 26.500C660-7.500 720 14.500 720 60.500V588.500C720 621.500 678 640.500 650 613.500L103 79.500C87 62.500 69 52.500 45 52.500H23A22.500 22.500 0 0 1 23 7.500Z"/><path fill="#08C559" transform="rotate(180 360 360)" opacity=".92" d="M23 7.500H333C370 7.500 400 22.500 423 45.500L491 114.500C504 130.500 523 130.500 536 117.500L626 26.500C660-7.500 720 14.500 720 60.500V588.500C720 621.500 678 640.500 650 613.500L103 79.500C87 62.500 69 52.500 45 52.500H23A22.500 22.500 0 0 1 23 7.500Z"/></g>
-            <rect width="400" height="260" fill="url(#card-shade)"/>
-            <defs><linearGradient id="card-shade" x2="1"><stop offset=".34" stop-color="#052B2A"/><stop offset=".5" stop-color="#052B2A" stop-opacity=".93"/><stop offset=".66" stop-color="#052B2A" stop-opacity=".66"/><stop offset=".82" stop-color="#052B2A" stop-opacity=".26"/><stop offset="1" stop-color="#052B2A" stop-opacity="0"/></linearGradient></defs>
+        <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+                <linearGradient id="wc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2554ff"/><stop offset="1" stop-color="#0b1737"/></linearGradient>
+                <radialGradient id="wg" cx=".88" cy=".08" r=".75"><stop offset="0" stop-color="#38bdf8" stop-opacity=".6"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+            </defs>
+            <rect width="400" height="260" fill="url(#wc)"/>
+            <rect width="400" height="260" fill="url(#wg)"/>
+            <g fill="none" stroke="#fff" stroke-opacity=".13"><circle cx="340" cy="30" r="50"/><circle cx="340" cy="30" r="95"/><circle cx="340" cy="30" r="140"/><circle cx="340" cy="30" r="185"/></g>
         </svg>
         <h2 id="balance-title">Wallet balance</h2>
         <strong>{{ \App\Support\Format::rupees($balance) }}</strong>

@@ -19,7 +19,7 @@ return [
     'api_base' => env('ARTHIXPAY_API_BASE', 'https://api.arthixpay.com/v1'),
 
     // Platform operators who can open /admin. Comma-separated emails in .env.
-    'admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('ARTHIXPAY_ADMIN_EMAILS', env('NEXPAY_ADMIN_EMAILS', ''))))))),
+    'admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('ARTHIXPAY_ADMIN_EMAILS', '')))))),
 
     // Minutes a test payment stays open.
     'payment_expiry_minutes' => (int) env('PAYMENT_EXPIRY_MINUTES', 10),

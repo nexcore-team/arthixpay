@@ -1,8 +1,8 @@
-# NexPay app folder. Only the nexapi.gameostore.com subdomain (docroot: public/) may be served.
-# Blocks gameostore.com/nexapi/... so .env, storage, scripts and zips are never downloadable.
+# ARTHIXPAY app folder. Only the arthixpay.onrender.com subdomain (docroot: public/) may be served.
+# Blocks arthixpay.onrender.com/arthixpay/... so .env, storage, scripts and zips are never downloadable.
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{HTTP_HOST} !^nexapi\.gameostore\.com$ [NC]
+    RewriteCond %{HTTP_HOST} !^arthixpay\.onrender\.com$ [NC]
     RewriteRule ^ - [F,L]
 </IfModule>

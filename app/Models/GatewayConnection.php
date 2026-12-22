@@ -9,7 +9,7 @@ class GatewayConnection extends Model
 {
     protected $fillable = ['channel', 'enabled', 'credentials', 'status', 'verify_note', 'verified_at', 'merchant_name', 'merchant_city', 'merchant_ref'];
 
-    protected $hidden = ['credentials'];
+    protected $hidden = ['credentials', 'session_state'];
 
     /** @return array<string, string> */
     protected function casts(): array
@@ -17,6 +17,7 @@ class GatewayConnection extends Model
         return [
             'enabled' => 'boolean',
             'credentials' => 'encrypted:array',
+            'session_state' => 'encrypted:array',
             'verified_at' => 'datetime',
         ];
     }

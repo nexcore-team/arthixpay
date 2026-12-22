@@ -6,16 +6,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Pay {{ $business->name }} — Rs {{ $amount }}</title>
     @if ($tx->status === 'pending' && ! ($walletError ?? null))
-        {{-- Start fetching the QR library at once, in parallel with the page. --}}
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-        <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin>
+        {{-- The QR library comes from this same server, so it starts at once and needs no extra connection. --}}
+        <link rel="preload" as="script" href="{{ asset('js/qrcode.min.js') }}">
     @endif
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="{{ asset('fonts/figtree.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/bricolage.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <style>@font-face{font-family:"Figtree";src:url("{{ asset('fonts/figtree.woff2') }}") format("woff2");font-weight:300 900;font-display:swap}@font-face{font-family:"Bricolage Grotesque";src:url("{{ asset('fonts/bricolage.woff2') }}") format("woff2");font-weight:200 800;font-display:swap}</style>
     <style>
-        :root { --ink:#10172A; --muted:#64748B; --line:#E5EAF0; --teal:#009F8B; --mint:#DDF5EF; --bg:#F7F9FC; }
+        :root { --ink:#0b1b3f; --muted:#64748B; --line:#E5EAF0; --teal:#2554ff; --mint:#e9efff; --bg:#F7F9FC; }
         * { box-sizing:border-box; margin:0; padding:0; }
-        body { font-family:Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+        body { font-family:Figtree,system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
         .card { background:#fff; border:1px solid var(--line); border-radius:18px; max-width:420px; width:100%; padding:28px; text-align:center; box-shadow:0 10px 40px rgba(16,23,42,.06); }
         .merchant { font-size:14px; color:var(--muted); margin-bottom:4px; }
         .amount { font-size:34px; font-weight:700; letter-spacing:-.02em; }
@@ -23,7 +23,7 @@
         .qr { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; display:inline-block; margin:22px auto 10px; line-height:0; }
         .hint { color:var(--muted); font-size:14px; margin-top:6px; }
         .state { margin-top:18px; padding:12px; border-radius:12px; font-weight:600; font-size:14px; background:#fef7e0; color:#a16207; display:flex; align-items:center; justify-content:center; gap:8px; }
-        .state.paid { background:var(--mint); color:#0f766e; }
+        .state.paid { background:var(--mint); color:#1b45d9; }
         .state.expired { background:#f1f5f9; color:var(--muted); }
         .state.blocked { background:#fdecec; color:#b42318; font-size:15px; line-height:1.4; padding:16px; }
         .dot { width:8px; height:8px; border-radius:50%; background:currentColor; animation:pulse 1.2s infinite; }
@@ -72,7 +72,7 @@
     </div>
 
     @if ($tx->status === 'pending' && ! ($walletError ?? null))
-        <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" crossorigin></script>
+        <script src="{{ asset('js/qrcode.min.js') }}"></script>
         <script>
             const card = document.querySelector('.card');
             const qrText = @json($tx->qr_text);

@@ -20,7 +20,7 @@ use Throwable;
  */
 class WalletGuard
 {
-    public const MESSAGE = 'Please Refill Your Nexpayapi Wallet To Generate QR';
+    public const MESSAGE = 'Please Refill Your ARTHIXPAY Wallet To Generate QR';
 
     /** Fee on one successful live payment under the business's plan, in paisa. */
     public static function feeFor(Business $business, int $amountPaisa): int

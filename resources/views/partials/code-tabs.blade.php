@@ -10,7 +10,7 @@
     <div role="tabpanel" id="code-curl" aria-labelledby="tab-curl" tabindex="0">
 <pre><code data-highlight># create a payment
 curl {{ config('arthixpay.api_base') }}/payments \
-  -H "Authorization: Bearer $NEXPAY_KEY" \
+  -H "Authorization: Bearer $ARTHIXPAY_KEY" \
   -H "Idempotency-Key: order-1042" \
   -H "Content-Type: application/json" \
   -d '{
@@ -25,7 +25,7 @@ curl {{ config('arthixpay.api_base') }}/payments \
     </div>
     <div role="tabpanel" id="code-php" aria-labelledby="tab-php" tabindex="0" hidden>
 <pre><code data-highlight>// create a payment
-$payment = Http::withToken(config('services.nexpay.key'))
+$payment = Http::withToken(config('services.arthixpay.key'))
     ->withHeaders(['Idempotency-Key' => 'order-1042'])
     ->post('{{ config('arthixpay.api_base') }}/payments', [
         'amount' => 1250,
@@ -45,7 +45,7 @@ return redirect()->away($payment['checkout_url']);</code></pre>
 const response = await fetch('{{ config('arthixpay.api_base') }}/payments', {
   method: 'POST',
   headers: {
-    'Authorization': `Bearer ${process.env.NEXPAY_KEY}`,
+    'Authorization': `Bearer ${process.env.ARTHIXPAY_KEY}`,
     'Idempotency-Key': 'order-1042',
     'Content-Type': 'application/json',
   },

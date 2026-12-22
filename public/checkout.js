@@ -3,7 +3,7 @@
  *
  * On your own page:
  *   <div id="pay"></div>
- *   <script src="https://nexapi.gameostore.com/checkout.js"></script>
+ *   <script src="https://arthixpay.onrender.com/checkout.js"></script>
  *   <script>
  *     ARTHIXPAY.mount('#pay', {
  *       payment: 'ORD...',            // the payment id your server got from POST /api/v1/payments
@@ -27,21 +27,26 @@
   })();
 
   function injectStyles() {
-    if (document.getElementById('nexpay-css')) return;
+    if (document.getElementById('arthixpay-css')) return;
     var css = document.createElement('style');
-    css.id = 'nexpay-css';
+    css.id = 'arthixpay-css';
     css.textContent =
-      '.nexpay-card{font-family:Inter,system-ui,-apple-system,sans-serif;max-width:380px;margin:0 auto;background:#fff;border:1px solid #E5EAF0;border-radius:16px;padding:24px;text-align:center;color:#10172A;box-shadow:0 8px 30px rgba(16,23,42,.06)}' +
-      '.nexpay-m{font-size:13px;color:#64748B}.nexpay-a{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0}' +
-      '.nexpay-o{font-size:12px;color:#64748B}.nexpay-qr{display:inline-block;background:#fff;border:1px solid #E5EAF0;border-radius:12px;padding:14px;margin:18px auto 8px;line-height:0}' +
-      '.nexpay-h{font-size:13px;color:#64748B}.nexpay-s{margin-top:14px;padding:10px;border-radius:10px;font-weight:600;font-size:13px;background:#fef7e0;color:#a16207}' +
-      '.nexpay-s.ok{background:#DDF5EF;color:#0f766e}.nexpay-s.off{background:#f1f5f9;color:#64748B}' +
-      '.nexpay-sim{margin-top:12px;width:100%;padding:10px;border:1px dashed #E5EAF0;background:#fff;border-radius:10px;color:#64748B;font:inherit;font-weight:600;cursor:pointer}' +
-      '.nexpay-sim:hover{border-color:#009F8B;color:#009F8B}.nexpay-b{margin-top:16px;font-size:11px;color:#64748B}.nexpay-b b{color:#009F8B}' +
-      '.nexpay-big{font-size:44px;line-height:1}' +
-      '.nexpay-s.err{background:#fdecec;color:#b42318;font-size:14px;line-height:1.4;padding:14px}';
+      '.arthixpay-card{font-family:Figtree,system-ui,-apple-system,sans-serif;max-width:380px;margin:0 auto;background:#fff;border:1px solid #E5EAF0;border-radius:16px;padding:24px;text-align:center;color:#0b1b3f;box-shadow:0 8px 30px rgba(16,23,42,.06)}' +
+      '.arthixpay-m{font-size:13px;color:#64748B}.arthixpay-a{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0}' +
+      '.arthixpay-o{font-size:12px;color:#64748B}.arthixpay-qr{display:inline-block;background:#fff;border:1px solid #E5EAF0;border-radius:12px;padding:14px;margin:18px auto 8px;line-height:0}' +
+      '.arthixpay-h{font-size:13px;color:#64748B}.arthixpay-s{margin-top:14px;padding:10px;border-radius:10px;font-weight:600;font-size:13px;background:#fef7e0;color:#a16207}' +
+      '.arthixpay-s.ok{background:#e9efff;color:#1b45d9}.arthixpay-s.off{background:#f1f5f9;color:#64748B}' +
+      '.arthixpay-sim{margin-top:12px;width:100%;padding:10px;border:1px dashed #E5EAF0;background:#fff;border-radius:10px;color:#64748B;font:inherit;font-weight:600;cursor:pointer}' +
+      '.arthixpay-sim:hover{border-color:#2554ff;color:#2554ff}.arthixpay-b{margin-top:16px;font-size:11px;color:#64748B}.arthixpay-b b{color:#2554ff}' +
+      '.arthixpay-big{font-size:44px;line-height:1}' +
+      '.arthixpay-s.err{background:#fdecec;color:#b42318;font-size:14px;line-height:1.4;padding:14px}';
     document.head.appendChild(css);
   }
+
+  // The QR library is served from the same place as this file (no third-party CDN).
+  var SELF = (document.currentScript && document.currentScript.src)
+    ? document.currentScript.src.replace(/checkout\.js.*$/, '')
+    : 'https://arthixpay.onrender.com/';
 
   // The QR library is fetched once, as early as possible, and shared by every mount.
   var qrWaiting = [];
@@ -50,7 +55,7 @@
     if (qrState !== 'idle') return;
     qrState = 'loading';
     var s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+    s.src = SELF + 'js/qrcode.min.js';
     s.async = true;
     s.onload = s.onerror = function () {
       qrState = 'ready';
@@ -74,7 +79,7 @@
     return e;
   }
 
-  var WALLET_MSG = 'Please Refill Your Nexpayapi Wallet To Generate QR';
+  var WALLET_MSG = 'Please Refill Your ARTHIXPAY Wallet To Generate QR';
 
   // Accepts an API error body, an error object, or a string, and returns the message to show.
   function messageOf(err) {
@@ -88,12 +93,12 @@
 
   function errorCard(node, message) {
     node.innerHTML = '';
-    var c = el('div', 'nexpay-card');
-    c.appendChild(el('div', 'nexpay-big', '\u26A0\uFE0F'));
-    var box = el('div', 'nexpay-s err', message);
+    var c = el('div', 'arthixpay-card');
+    c.appendChild(el('div', 'arthixpay-big', '\u26A0\uFE0F'));
+    var box = el('div', 'arthixpay-s err', message);
     box.setAttribute('role', 'alert');
     c.appendChild(box);
-    var brand = el('div', 'nexpay-b'); brand.innerHTML = 'Secured by <b>ARTHIXPAY</b>';
+    var brand = el('div', 'arthixpay-b'); brand.innerHTML = 'Secured by <b>ARTHIXPAY</b>';
     c.appendChild(brand);
     node.appendChild(c);
   }
@@ -128,24 +133,24 @@
         return;
       }
       node.innerHTML = '';
-      var card = el('div', 'nexpay-card');
-      card.appendChild(el('div', 'nexpay-m', 'Pay ' + (info.business_name || '')));
-      card.appendChild(el('div', 'nexpay-a', 'Rs ' + Number(info.amount).toFixed(2)));
-      card.appendChild(el('div', 'nexpay-o', 'Order ' + info.order_id + (info.mode === 'test' ? ' - test mode' : '')));
-      if (info.remarks) card.appendChild(el('div', 'nexpay-o', 'Remarks: ' + info.remarks));
+      var card = el('div', 'arthixpay-card');
+      card.appendChild(el('div', 'arthixpay-m', 'Pay ' + (info.business_name || '')));
+      card.appendChild(el('div', 'arthixpay-a', 'Rs ' + Number(info.amount).toFixed(2)));
+      card.appendChild(el('div', 'arthixpay-o', 'Order ' + info.order_id + (info.mode === 'test' ? ' - test mode' : '')));
+      if (info.remarks) card.appendChild(el('div', 'arthixpay-o', 'Remarks: ' + info.remarks));
 
       if (info.status === 'paid') {
-        card.appendChild(el('div', 'nexpay-s ok', 'Payment successful'));
+        card.appendChild(el('div', 'arthixpay-s ok', 'Payment successful'));
       } else if (info.status === 'expired' || info.status === 'failed') {
-        card.appendChild(el('div', 'nexpay-s off', 'This payment can no longer be completed.'));
+        card.appendChild(el('div', 'arthixpay-s off', 'This payment can no longer be completed.'));
       } else {
-        var qr = el('div', 'nexpay-qr'); qr.id = 'nexpay-qr-' + ref;
+        var qr = el('div', 'arthixpay-qr'); qr.id = 'arthixpay-qr-' + ref;
         card.appendChild(qr);
-        card.appendChild(el('div', 'nexpay-h', 'Scan with any Fonepay-enabled bank or wallet app.'));
-        var s = el('div', 'nexpay-s', 'Waiting for payment...'); s.id = 'nexpay-state-' + ref;
+        card.appendChild(el('div', 'arthixpay-h', 'Scan with any Fonepay-enabled bank or wallet app.'));
+        var s = el('div', 'arthixpay-s', 'Waiting for payment...'); s.id = 'arthixpay-state-' + ref;
         card.appendChild(s);
         if (info.mode === 'test') {
-          var b = el('button', 'nexpay-sim', 'Simulate payment (test only)');
+          var b = el('button', 'arthixpay-sim', 'Simulate payment (test only)');
           b.type = 'button';
           b.onclick = function () {
             b.disabled = true;
@@ -155,13 +160,13 @@
           card.appendChild(b);
         }
       }
-      var brand = el('div', 'nexpay-b'); brand.innerHTML = 'Secured by <b>ARTHIXPAY</b>';
+      var brand = el('div', 'arthixpay-b'); brand.innerHTML = 'Secured by <b>ARTHIXPAY</b>';
       card.appendChild(brand);
       node.appendChild(card);
 
       if (info.status === 'pending' && info.qr_text) {
         loadQr(function () {
-          var box = document.getElementById('nexpay-qr-' + ref);
+          var box = document.getElementById('arthixpay-qr-' + ref);
           if (box && window.QRCode) new window.QRCode(box, { text: info.qr_text, width: 210, height: 210, correctLevel: window.QRCode.CorrectLevel.M });
           else if (box) box.textContent = info.qr_text;
         });
@@ -204,8 +209,8 @@
       })
       .catch(function (e) {
         node.innerHTML = '';
-        var c = el('div', 'nexpay-card');
-        c.appendChild(el('div', 'nexpay-s off', 'Could not load this payment.'));
+        var c = el('div', 'arthixpay-card');
+        c.appendChild(el('div', 'arthixpay-s off', 'Could not load this payment.'));
         node.appendChild(c);
         if (typeof opts.onError === 'function') opts.onError(e);
       });

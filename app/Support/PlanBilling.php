@@ -52,6 +52,7 @@ class PlanBilling
         });
 
         $business->refresh();
+        $business->forgetBalance();
     }
 
     /** Refuse a live QR that would take this month's payments past the plan limit. */

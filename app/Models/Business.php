@@ -59,12 +59,12 @@ class Business extends Model
         });
     }
 
-    /** A free profile number such as "nexpay-54245". It gets longer if most five-digit numbers are taken. */
+    /** A free profile number such as "arthixpay-54245". It gets longer if most five-digit numbers are taken. */
     private static function newCode(): string
     {
         for ($try = 0; ; $try++) {
             $digits = 5 + intdiv($try, 20);
-            $code = 'nexpay-'.random_int(10 ** ($digits - 1), 10 ** $digits - 1);
+            $code = 'arthixpay-'.random_int(10 ** ($digits - 1), 10 ** $digits - 1);
 
             if (self::query()->where('code', $code)->doesntExist()) {
                 return $code;
@@ -80,8 +80,9 @@ class Business extends Model
     {
         return DB::transaction(function () use ($type, $description, $amount, $status, $method): LedgerEntry {
             self::query()->lockForUpdate()->findOrFail($this->id);
+            $this->forgetBalance();
 
-            return $this->ledger()->create([
+            $entry = $this->ledger()->create([
                 'type' => $type,
                 'description' => $description,
                 'amount' => $amount,
@@ -89,6 +90,9 @@ class Business extends Model
                 'status' => $status,
                 'method' => $method,
             ]);
+            $this->forgetBalance();
+
+            return $entry;
         });
     }
 
@@ -98,9 +102,18 @@ class Business extends Model
         return $this->suspended_at !== null;
     }
 
+    /** Read once per request: the page layout and the page itself both ask for it. */
+    private ?int $balanceNow = null;
+
     public function balance(): int
     {
-        return (int) $this->ledger()->latest('id')->value('balance_after');
+        return $this->balanceNow ??= (int) $this->ledger()->latest('id')->value('balance_after');
+    }
+
+    /** Call after writing to the ledger, so the next balance() reads the new figure. */
+    public function forgetBalance(): void
+    {
+        $this->balanceNow = null;
     }
 
     public function members(): HasMany

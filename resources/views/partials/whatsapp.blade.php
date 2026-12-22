@@ -1,4 +1,4 @@
-{{-- Floating help button. It opens a WhatsApp chat with the number in NEXPAY_WHATSAPP. Leave that empty to hide the button.
+{{-- Floating help button. It opens a WhatsApp chat with the number in ARTHIXPAY_WHATSAPP. Leave that empty to hide the button.
      Save WhatsApp's official logo as public/img/whatsapp.svg to show it instead of the chat icon. --}}
 @if (config('arthixpay.contact.whatsapp'))
     <a class="help-chat" href="https://wa.me/{{ config('arthixpay.contact.whatsapp') }}?text={{ rawurlencode('Hello ARTHIXPAY, I need help.') }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp (opens WhatsApp)">

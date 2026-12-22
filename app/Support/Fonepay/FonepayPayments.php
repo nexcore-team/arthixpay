@@ -40,6 +40,7 @@ class FonepayPayments
         }
 
         $credentials = $gateway->credentials ?? [];
+        FonepayState::restore($gateway, FonepayConnector::storageDir($business->id, $gateway->channel));
         $portal = new FonepayPortal(
             (string) ($credentials['fonebiz_username'] ?? ''),
             (string) ($credentials['fonebiz_password'] ?? ''),
@@ -61,6 +62,24 @@ class FonepayPayments
      * @return array{reference:string,qr:string,amount:int}
      */
     public function start(string $orderId, int $amountPaisa, ?string $customer = null, array $attributes = []): array
+    {
+        try {
+            return $this->startQr($orderId, $amountPaisa, $customer, $attributes);
+        } finally {
+            $this->saveState();
+        }
+    }
+
+    /** Save the Fonepay sign-in to the database if it changed during this request. */
+    private function saveState(): void
+    {
+        if ($this->gateway) {
+            FonepayState::persist($this->gateway, FonepayConnector::storageDir($this->business->id, $this->gateway->channel));
+        }
+    }
+
+    /** @return array{reference:string,qr:string,amount:int} */
+    private function startQr(string $orderId, int $amountPaisa, ?string $customer, array $attributes): array
     {
         if ($amountPaisa < 100) {
             throw new InvalidArgumentException('Amount must be at least Rs 1.');
@@ -118,6 +137,16 @@ class FonepayPayments
      */
     public function check(string $reference): array
     {
+        try {
+            return $this->checkPayment($reference);
+        } finally {
+            $this->saveState();
+        }
+    }
+
+    /** @return array{status:string,order_id?:string,fonepay_txn_id?:string,warning?:string} */
+    private function checkPayment(string $reference): array
+    {
         $tx = $this->business->transactions()->where('reference', $reference)->first();
         if (! $tx) {
             return ['status' => 'not_found'];
@@ -128,22 +157,10 @@ class FonepayPayments
 
         $expired = $tx->created_at->lt(now()->subMinutes($this->timeoutMin));
 
-        // Atomically claim the polling window. A read-then-save check allows
-        // concurrent requests to all reach Fonepay before any one saves the timestamp.
-        $claimed = $this->business->transactions()
-            ->where('id', $tx->id)
-            ->where('status', 'pending')
-            ->where(function ($query) {
-                $query->whereNull('last_check_at')
-                    ->orWhere('last_check_at', '<=', now()->subSeconds(4));
-            })
-            ->update(['last_check_at' => now()]);
-
-        if (! $claimed) {
+        if (! $expired && $tx->last_check_at && $tx->last_check_at->gt(now()->subSeconds(4))) {
             return ['status' => 'pending', 'order_id' => $tx->order_id];
         }
-
-        $tx->refresh();
+        $tx->forceFill(['last_check_at' => now()])->save();
 
         $used = $tx->remarks
             ? $this->business->transactions()->whereNotNull('fonepay_txn_id')->where('created_at', '>', now()->subDays(3))->pluck('fonepay_txn_id')->all()
@@ -194,7 +211,11 @@ class FonepayPayments
     /** Keep the Fonepay sign-in and merchant ids ready, so the next QR is instant. */
     public function warm(): void
     {
-        $this->portal->warm();
+        try {
+            $this->portal->warm();
+        } finally {
+            $this->saveState();
+        }
     }
 
     /**

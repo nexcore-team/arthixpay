@@ -6,6 +6,7 @@ use App\Support\WalletBlocked;
 use App\Support\WalletGuard;
 use App\Support\Fonepay\FonepayConnector;
 use App\Support\Fonepay\FonepayPayments;
+use App\Support\Fonepay\FonepayState;
 use App\Support\Format;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -49,6 +50,8 @@ class GatewayController extends DashboardController
         // Fonepay signs in to FoneBiz to check the details before it is connected.
         if ($settings['verify'] ?? false) {
             $gateway->save(); // need an id and business_id for the per-connection token store
+            $dir = FonepayConnector::storageDir($gateway->business_id, $channel);
+            FonepayState::forget($gateway, $dir); // new details: sign in fresh
             $result = (new FonepayConnector)->verify($gateway->business_id, $channel, $credentials);
             $gateway->recordVerification($result['status'], $result['note']);
             if (isset($result['merchant'])) {
@@ -56,6 +59,9 @@ class GatewayController extends DashboardController
             }
             $gateway->enabled = $result['status'] === 'verified';
             $gateway->save();
+            if ($result['status'] === 'verified') {
+                FonepayState::persist($gateway, $dir); // the next QR reuses this sign-in
+            }
 
             return redirect()->route('app.gateways')->with('status', $result['note']);
         }
@@ -98,6 +104,22 @@ class GatewayController extends DashboardController
         }
 
         return response()->json(['reference' => $result['reference'], 'qr' => $result['qr'], 'remarks' => $remarks ?? $result['reference'], 'ms' => (int) round((hrtime(true) - $started) / 1e6)]);
+    }
+
+    /** Sign in to Fonepay in the background while the merchant looks at the page, so the QR is fast. */
+    public function warm(Request $request): JsonResponse
+    {
+        $this->authorizeArea($request, 'gateways');
+
+        try {
+            FonepayPayments::for($this->business($request))?->warm();
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['ok' => false]);
+        }
+
+        return response()->json(['ok' => true]);
     }
 
     /** Poll whether a test QR has been paid. */

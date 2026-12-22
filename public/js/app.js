@@ -410,3 +410,32 @@
 
     window.ARTHIXPAYDashboard = { toast };
 })();
+
+/* Speed helpers ------------------------------------------------------------------ */
+(function () {
+    // 1. Sign in to Fonepay in the background as soon as the gateway page opens,
+    //    so pressing "Create QR" is one quick call instead of a full login.
+    const make = document.getElementById('fp-make');
+    const token = document.querySelector('meta[name="csrf-token"]');
+    if (make && token && make.dataset.qrUrl) {
+        const url = make.dataset.qrUrl.replace(/test-qr$/, 'warm');
+        setTimeout(() => {
+            fetch(url, { method: 'POST', headers: { 'X-CSRF-TOKEN': token.content, 'Accept': 'application/json' }, credentials: 'same-origin', keepalive: true }).catch(() => {});
+        }, 150);
+    }
+
+    // 2. Show that something is happening the moment a link is pressed, so pages feel instant.
+    const bar = document.createElement('div');
+    bar.className = 'nav-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (a.target && a.target !== '_self') return;
+        const u = new URL(a.href, location.href);
+        if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search) || a.hasAttribute('download')) return;
+        document.documentElement.classList.add('is-navigating');
+    });
+    window.addEventListener('pageshow', () => document.documentElement.classList.remove('is-navigating'));
+})();

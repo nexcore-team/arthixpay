@@ -17,7 +17,7 @@ This is a Laravel 13 application served by FrankenPHP inside Vercel's Container 
    - `DB_DATABASE=/tmp/arthixpay.sqlite`
    - `MAIL_MAILER=log`
    - `MAIL_LOG_CHANNEL=stderr` (verification codes and reset links appear in Vercel logs during preview only)
-   - `NEXPAY_ADMIN_EMAILS=your-admin-email@example.com` (replace with the address you control)
+   - `ARTHIXPAY_ADMIN_EMAILS=your-admin-email@example.com` (replace with the address you control)
 4. Redeploy. The container runs Laravel migrations on startup and serves `public/` through FrankenPHP.
 5. Open `/up` to check Laravel's health route. Then test `/`, `/faq`, `/terms`, `/privacy`, `/contact`, `/docs`, `/login`, `/register`, and the dashboard after signing in.
 

@@ -8,44 +8,75 @@
     $may = $me->mayManage('gateways');
 @endphp
 
-<ul class="app-gateways">
-    @foreach ($channels as $key => $channel)
-        @php $link = $connections[$key] ?? null; $soon = $channel['status'] === 'soon'; @endphp
-        <li class="{{ $soon ? 'is-soon' : ($link?->enabled ? 'is-on' : '') }}">
-            <div class="gateway-art">@include('app.partials.rosette')@include('app.partials.channel', ['channel' => $key, 'big' => true])</div>
-            <div class="gateway-text">
-                <h2>{{ \App\Support\Format::channel($key) }}</h2>
-                <p>{{ $channel['text'] }}</p>
-                @if ($link && ($channel['verify'] ?? false))
-                    @php
-                        $vs = $link->status ?? 'pending';
-                        $label = ['verified' => 'Verified by Fonepay', 'failed' => "Couldn't verify"][$vs] ?? 'Verification pending';
-                    @endphp
-                    <span class="gw-verify is-{{ $vs }}">{{ $label }}</span>
-                @endif
-            </div>
-            <div class="gateway-foot">
-                @if ($soon)
-                    <span class="status status-soon">Soon</span>
-                @elseif ($link)
-                    @if ($may)
-                        <form method="post" action="{{ route('app.gateways.toggle', $key) }}">
-                            @csrf
-                            <button class="app-switch" type="submit" role="switch" aria-checked="{{ $link->enabled ? 'true' : 'false' }}" aria-label="{{ \App\Support\Format::channel($key) }}"><i></i><span>{{ $link->enabled ? 'On' : 'Off' }}</span></button>
-                        </form>
-                        <button class="app-link" type="button" data-open="gateway-{{ $key }}">Edit details</button>
-                    @else
-                        <span>{{ $link->enabled ? 'On' : 'Off' }}</span>
-                    @endif
-                @elseif ($may)
-                    <button class="app-button is-main" type="button" data-open="gateway-{{ $key }}">Connect</button>
-                @else
-                    <span>Not connected</span>
-                @endif
-            </div>
-        </li>
-    @endforeach
-</ul>
+@php
+    $connected = $available = $coming = [];
+    foreach ($channels as $key => $channel) {
+        if ($channel['status'] === 'soon') { $coming[$key] = $channel; }
+        elseif (isset($connections[$key])) { $connected[$key] = $channel; }
+        else { $available[$key] = $channel; }
+    }
+    $liveNow = array_keys(array_filter($connections, fn ($c) => $c->enabled && isset($channels[$c->channel]) && $channels[$c->channel]['status'] !== 'soon'));
+    $usable = count($channels) - count($coming);
+@endphp
+
+<section class="gw-summary" aria-label="Payment methods in use">
+    <div>
+        <p>Customers can pay with</p>
+        <div class="gw-live">
+            @forelse ($liveNow as $key)
+                <span class="gw-chip">@include('app.partials.channel', ['channel' => $key])<b>{{ \App\Support\Format::channel($key) }}</b></span>
+            @empty
+                <span class="gw-none">Nothing is switched on yet. Connect a method below.</span>
+            @endforelse
+        </div>
+    </div>
+    <strong>{{ count($liveNow) }} <small>of {{ $usable }} on</small></strong>
+</section>
+
+@foreach ([['Connected', $connected], ['Available to connect', $available], ['Coming soon', $coming]] as [$heading, $group])
+    @if (count($group) > 0)
+        <h2 class="gw-heading">{{ $heading }}<span>{{ count($group) }}</span></h2>
+        <ul class="gw-list">
+            @foreach ($group as $key => $channel)
+                @php $link = $connections[$key] ?? null; $soon = $channel['status'] === 'soon'; @endphp
+                <li class="gw-row {{ $soon ? 'is-soon' : ($link?->enabled ? 'is-on' : '') }}">
+                    @include('app.partials.channel', ['channel' => $key])
+                    <div class="gw-info">
+                        <h3>{{ \App\Support\Format::channel($key) }}
+                            @if ($link && ($channel['verify'] ?? false))
+                                @php
+                                    $vs = $link->status ?? 'pending';
+                                    $label = ['verified' => 'Verified by Fonepay', 'failed' => "Couldn't verify"][$vs] ?? 'Verification pending';
+                                @endphp
+                                <span class="gw-verify is-{{ $vs }}">{{ $label }}</span>
+                            @endif
+                        </h3>
+                        <p>{{ $channel['text'] }}</p>
+                    </div>
+                    <div class="gw-actions">
+                        @if ($soon)
+                            <span class="status status-soon">Soon</span>
+                        @elseif ($link)
+                            @if ($may)
+                                <form method="post" action="{{ route('app.gateways.toggle', $key) }}">
+                                    @csrf
+                                    <button class="app-switch" type="submit" role="switch" aria-checked="{{ $link->enabled ? 'true' : 'false' }}" aria-label="{{ \App\Support\Format::channel($key) }}"><i></i><span>{{ $link->enabled ? 'On' : 'Off' }}</span></button>
+                                </form>
+                                <button class="app-button" type="button" data-open="gateway-{{ $key }}">Manage</button>
+                            @else
+                                <span>{{ $link->enabled ? 'On' : 'Off' }}</span>
+                            @endif
+                        @elseif ($may)
+                            <button class="app-button is-main" type="button" data-open="gateway-{{ $key }}">Connect</button>
+                        @else
+                            <span>Not connected</span>
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+@endforeach
 
 @php
     $fonepayLive = null;
@@ -72,7 +103,7 @@
             </div>
         </div>
     </section>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+    <script src="{{ asset('js/qrcode.min.js') }}" defer></script>
 @endif
 
 <section class="app-panel app-works" aria-labelledby="works-title">
