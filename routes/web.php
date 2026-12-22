@@ -86,7 +86,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::post('/clients/{business}/suspend', [AdminController::class, 'suspend'])->name('suspend');
         Route::get('/plans', [AdminController::class, 'plans'])->name('plans');
         Route::post('/plans', [AdminController::class, 'savePlans'])->name('plans.save');
-        Route::get('/providers', [AdminController::class, 'providers'])->name('providers');
+        Route::get('/providers', [AdminController::class, 'providers'])->name('providers');\n        Route::get('/fonepay-wallet', [FonepayWalletSettingsController::class, 'edit'])->name('fonepay-wallet');\n        Route::post('/fonepay-wallet', [FonepayWalletSettingsController::class, 'save'])->name('fonepay-wallet.save');
         Route::get('/users', [AdminController::class, 'users'])->name('users');
     });
 
@@ -98,7 +98,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::get('/payment-gateway', [GatewayController::class, 'index'])->name('gateways');
             Route::get('/payment-gateway/fonepay/test-status', [GatewayController::class, 'qrStatus'])->name('gateways.qr.status');
             Route::get('/wallet-ledger', [WalletController::class, 'index'])->name('wallet');
-            Route::get('/wallet-ledger/export', [WalletController::class, 'export'])->name('wallet.export');
+            Route::get('/wallet-ledger/export', [WalletController::class, 'export'])->name('wallet.export');\n            Route::post('/wallet-ledger/top-up', [WalletTopUpController::class, 'store'])->name('wallet.topup.store');\n            Route::get('/wallet-ledger/top-up/{reference}', [WalletTopUpController::class, 'show'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.show');\n            Route::get('/wallet-ledger/top-up/{reference}/status', [WalletTopUpController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.status');
             Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions');
             Route::get('/transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
             Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription');
