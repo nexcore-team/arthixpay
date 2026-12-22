@@ -11,7 +11,7 @@
     <meta property="og:title" content="@yield('title', 'ARTHIXPAY')">
     <meta property="og:description" content="@yield('description', 'Payment infrastructure and API integration for businesses in Nepal.')">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta name="theme-color" content="#F7F9FC">
+    <meta name="theme-color" content="#F8F7FF">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
 
     <link rel="preload" href="{{ asset('fonts/big-shoulders-bold.woff') }}" as="font" type="font/woff" crossorigin>
