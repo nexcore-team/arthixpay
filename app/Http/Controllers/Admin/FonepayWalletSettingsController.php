@@ -12,12 +12,22 @@ use Illuminate\View\View;
 class FonepayWalletSettingsController extends Controller
 {
     private const KEY = 'wallet_fonepay_credentials';
+    private const ENABLED = 'wallet_fonepay_enabled';
 
     public function edit(): View
     {
         $configured = DB::table('platform_settings')->where('key', self::KEY)->exists();
+        $enabled = DB::table('platform_settings')->where('key', self::ENABLED)->value('value') === '1';
 
-        return view('admin.fonepay-wallet', compact('configured'));
+        return view('admin.fonepay-wallet', compact('configured', 'enabled'));
+    }
+
+    public function activate(): RedirectResponse
+    {
+        abort_unless(DB::table('platform_settings')->where('key', self::KEY)->exists(), 422);
+        DB::table('platform_settings')->updateOrInsert(['key' => self::ENABLED], ['value' => '1', 'updated_at' => now(), 'created_at' => now()]);
+
+        return back()->with('status', 'Central Fonepay wallet loading activated by admin. Monitor the first transactions closely.');
     }
 
     public function save(Request $request): RedirectResponse
@@ -39,6 +49,8 @@ class FonepayWalletSettingsController extends Controller
             ['value' => $encrypted, 'updated_at' => now(), 'created_at' => now()],
         );
 
-        return back()->with('status', 'Central Fonepay Biz credentials saved encrypted. Wallet top-ups are not live until verified.');
+        DB::table('platform_settings')->updateOrInsert(['key' => self::ENABLED], ['value' => '0', 'updated_at' => now(), 'created_at' => now()]);
+
+        return back()->with('status', 'Credentials saved encrypted. Wallet loading is off until explicitly activated after testing.');
     }
 }
