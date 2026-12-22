@@ -28,7 +28,8 @@ class WalletTopUpController extends DashboardController
         $business = $this->business($request);
         $data = $request->validate(['amount' => ['required', 'numeric', 'min:10', 'max:100000']]);
         $setting = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->value('value');
-        abort_unless($setting, 503, 'Instant wallet loading is not configured yet.');
+        $enabled = DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value') === '1';
+        abort_unless($setting && $enabled, 503, 'Instant wallet loading is not active yet.');
 
         try {
             $credentials = json_decode(Crypt::decryptString($setting), true, 512, JSON_THROW_ON_ERROR);
@@ -72,7 +73,7 @@ class WalletTopUpController extends DashboardController
         }
 
         $setting = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->value('value');
-        if (! $setting) return response()->json(['status' => 'pending']);
+        if (! $setting || DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value') !== '1') return response()->json(['status' => 'pending']);
         try {
             $credentials = json_decode(Crypt::decryptString($setting), true, 512, JSON_THROW_ON_ERROR);
             $portal = new FonepayPortal($credentials['username'], $credentials['password'], $credentials['merchant_id'] ?? null, storage_path('app/private/fonepay-wallet'));
