@@ -55,8 +55,10 @@
 <dialog class="app-dialog" id="add-money" aria-labelledby="add-money-title">
     <button class="app-close" type="button" data-close aria-label="Close"><x-icon name="plus" /></button>
     <h2 id="add-money-title">Add money to your wallet</h2>
-    <p>Write to us with the amount and your profile number. We reply with the payment details and add the money when it arrives.</p>
-    <p class="app-code"><code>{{ $business->code }}</code><button type="button" data-copy-text="{{ $business->code }}"><x-icon name="copy" /><span>Copy</span></button></p>
-    <a class="app-button is-main" href="{{ route('contact', ['topic' => 'pricing']) }}">Write to us</a>
+    <p>Enter the amount you want to add. You will receive a Fonepay Biz QR and your wallet will be credited after automatic payment verification.</p>
+    <form class="app-form" method="post" action="{{ route('app.wallet.topup.store') }}">@csrf
+        <label for="topup-amount">Amount (NPR)</label><input id="topup-amount" name="amount" type="number" min="10" max="100000" step="0.01" placeholder="1000" required>
+        <button class="app-button is-main" type="submit">Generate Fonepay QR</button>
+    </form>
 </dialog>
 @endsection
