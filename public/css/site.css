@@ -21,9 +21,9 @@
     --white: #FFFFFF;
 
     --display: "Big Shoulders", "Roboto Condensed", "Arial Narrow", sans-serif;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --script: "Dancing Script", "Snell Roundhand", "Segoe Script", cursive;
-    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     --radius: 24px;
     --radius-small: 14px;
