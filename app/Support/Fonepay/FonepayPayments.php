@@ -128,10 +128,22 @@ class FonepayPayments
 
         $expired = $tx->created_at->lt(now()->subMinutes($this->timeoutMin));
 
-        if (! $expired && $tx->last_check_at && $tx->last_check_at->gt(now()->subSeconds(4))) {
+        // Atomically claim the polling window. A read-then-save check allows
+        // concurrent requests to all reach Fonepay before any one saves the timestamp.
+        $claimed = $this->business->transactions()
+            ->where('id', $tx->id)
+            ->where('status', 'pending')
+            ->where(function ($query) {
+                $query->whereNull('last_check_at')
+                    ->orWhere('last_check_at', '<=', now()->subSeconds(4));
+            })
+            ->update(['last_check_at' => now()]);
+
+        if (! $claimed) {
             return ['status' => 'pending', 'order_id' => $tx->order_id];
         }
-        $tx->forceFill(['last_check_at' => now()])->save();
+
+        $tx->refresh();
 
         $used = $tx->remarks
             ? $this->business->transactions()->whereNotNull('fonepay_txn_id')->where('created_at', '>', now()->subDays(3))->pluck('fonepay_txn_id')->all()
