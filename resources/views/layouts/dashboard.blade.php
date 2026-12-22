@@ -1,15 +1,23 @@
 @php
     $menu = [
-        ['dashboard', 'Dashboard', 'grid'],
-        ['app.keys', 'API Credentials', 'key'],
-        ['app.gateways', 'Payment Gateway', 'bank'],
-        ['app.wallet', 'Wallet Ledger', 'wallet'],
-        ['app.transactions', 'Transactions', 'swap'],
-        ['app.subscription', 'Subscription and Fees', 'receipt'],
-        ['app.team', 'Team Management', 'users'],
-        ['app.verification', 'Business Verification', 'shield'],
-        ['app.docs', 'Developer Documentation', 'book'],
-        ['app.services', 'Explore Services', 'compass'],
+        ['label' => 'OVERVIEW', 'items' => [
+            ['dashboard', 'Dashboard', 'grid'],
+        ]],
+        ['label' => 'PAYMENTS', 'items' => [
+            ['app.transactions', 'Transactions', 'swap'],
+            ['app.wallet', 'Wallet Ledger', 'wallet'],
+            ['app.gateways', 'Payment Gateway', 'bank'],
+        ]],
+        ['label' => 'DEVELOPERS', 'items' => [
+            ['app.keys', 'API Credentials', 'key'],
+            ['app.docs', 'Developer Documentation', 'book'],
+            ['app.services', 'Explore Services', 'compass'],
+        ]],
+        ['label' => 'BUSINESS', 'items' => [
+            ['app.verification', 'Business Verification', 'shield'],
+            ['app.subscription', 'Subscription and Fees', 'receipt'],
+            ['app.team', 'Team Management', 'users'],
+        ]],
     ];
     $states = ['none' => 'Not verified', 'review' => 'In review', 'approved' => 'Verified', 'rejected' => 'Needs a change'];
 @endphp
@@ -21,11 +29,9 @@
     <title>@yield('title') | ARTHIXPAY</title>
     <meta name="robots" content="noindex">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#F8F7FF">
+    <meta name="theme-color" content="#211B3B">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <link rel="preload" href="{{ asset('fonts/big-shoulders-bold.woff') }}" as="font" type="font/woff" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/tabbar.css') }}?v={{ filemtime(public_path('css/tabbar.css')) }}">
@@ -44,8 +50,13 @@
     <aside class="app-side">
         <a class="app-logo" href="{{ route('dashboard') }}" aria-label="ARTHIXPAY dashboard"><span><img src="{{ asset('img/logo.svg') }}" width="26" height="26" alt=""></span>ARTHIXPAY</a>
         <nav aria-label="Dashboard">
-            @foreach ($menu as $item)
-                <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0])) aria-current="page" @endif><x-icon :name="$item[2]" />{{ $item[1] }}</a>
+            @foreach ($menu as $group)
+                <div class="app-nav-group">
+                    <p class="app-nav-label">{{ $group['label'] }}</p>
+                    @foreach ($group['items'] as $item)
+                        <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0])) aria-current="page" @endif><x-icon :name="$item[2]" />{{ $item[1] }}</a>
+                    @endforeach
+                </div>
             @endforeach
         </nav>
         <div class="app-side-foot">
@@ -78,7 +89,7 @@
             @if (session('status'))
                 <p class="app-flash" role="status"><x-icon name="check" />{{ session('status') }}</p>
             @endif
-            @if ($business->balance() <= 0)
+            @if (isset($balance) ? $balance <= 0 : $business->balance() <= 0)
                 <p class="app-flash is-bad" role="alert"><x-icon name="alert" /><span><b>Please Refill Your ARTHIXPAY Wallet To Generate QR.</b> Your wallet is empty, so no QR can be made and your customers see this message at checkout. <a href="{{ route('app.wallet') }}">Add money to your wallet</a></span></p>
             @endif
             @yield('content')
