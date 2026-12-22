@@ -28,11 +28,13 @@ class WalletTopUpController extends DashboardController
         $business = $this->business($request);
         $data = $request->validate(['amount' => ['required', 'numeric', 'min:10', 'max:100000']]);
         $setting = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->value('value');
-        $enabled = DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value') === '1';
+        $enabledValue = DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value');
+        $enabled = $enabledValue !== null && json_decode((string) $enabledValue, true) === true;
         abort_unless($setting && $enabled, 503, 'Instant wallet loading is not active yet.');
 
         try {
-            $credentials = json_decode(Crypt::decryptString($setting), true, 512, JSON_THROW_ON_ERROR);
+            $encrypted = json_decode((string) $setting, true, 512, JSON_THROW_ON_ERROR);
+            $credentials = json_decode(Crypt::decryptString($encrypted), true, 512, JSON_THROW_ON_ERROR);
             $reference = 'APXW'.strtoupper(bin2hex(random_bytes(8)));
             $amountPaisa = (int) round((float) $data['amount'] * 100);
             $portal = new FonepayPortal(
@@ -73,9 +75,10 @@ class WalletTopUpController extends DashboardController
         }
 
         $setting = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->value('value');
-        if (! $setting || DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value') !== '1') return response()->json(['status' => 'pending']);
+        if (! $setting || json_decode((string) DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value'), true) !== true) return response()->json(['status' => 'pending']);
         try {
-            $credentials = json_decode(Crypt::decryptString($setting), true, 512, JSON_THROW_ON_ERROR);
+            $encrypted = json_decode((string) $setting, true, 512, JSON_THROW_ON_ERROR);
+            $credentials = json_decode(Crypt::decryptString($encrypted), true, 512, JSON_THROW_ON_ERROR);
             $portal = new FonepayPortal($credentials['username'], $credentials['password'], $credentials['merchant_id'] ?? null, storage_path('app/private/fonepay-wallet'));
             $match = $portal->verifyPayment($topup->reference, $topup->amount / 100, $topup->created_at->timezone('Asia/Kathmandu')->format('Y-m-d'));
             if (! $match || empty($match['transactionId'])) return response()->json(['status' => 'pending']);
