@@ -82,7 +82,8 @@ class PaymentApiController
 
             return response()->json(['error' => [
                 'type' => 'gateway_error',
-                'message' => 'Could not start the payment. '.$e->getMessage(),
+                // Do not expose upstream response bodies, internal URLs, or provider details.
+                'message' => 'Could not start the payment. Please retry shortly or contact support.',
             ]], 422);
         }
 
