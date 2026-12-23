@@ -46,7 +46,14 @@ class SecurityHeaders
                 'cache' => config('cache.default'),
                 'queue' => config('queue.default'),
                 'db' => $db,
-                'db_host' => config('database.connections.'.$db.'.host'),
+                'db_host' => (function () use ($db) {
+                    $conn = (array) config('database.connections.'.$db);
+                    $url = $conn['url'] ?? null;
+
+                    return $url
+                        ? parse_url((string) $url, PHP_URL_HOST).':'.(parse_url((string) $url, PHP_URL_PORT) ?? 5432)
+                        : ($conn['host'] ?? null).':'.($conn['port'] ?? null);
+                })(),
                 'db_ping_ms' => $dbMs,
                 'db_ping2_ms' => $dbMs2,
                 'db_ok' => $dbOk,

@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /**
@@ -15,6 +15,10 @@ class Plans
 {
     private const KEY = 'plans';
 
+    /** Cache key + lifetime for the admin's saved plan overrides (public pages read this on every hit). */
+    private const CACHE_KEY = 'arthixpay.plans.overrides';
+    private const CACHE_TTL = 300;
+
     /** @var array<string, array<string, mixed>>|null per-request copy of the saved overrides */
     private static ?array $saved = null;
 
@@ -22,20 +26,44 @@ class Plans
     public static function all(): array
     {
         $defaults = config('arthixpay.plans', []);
-        $saved = self::$saved ??= (function (): array {
-            try {
-                if (! Schema::hasTable('platform_settings')) {
-                    return [];
-                }
-                $row = DB::table('platform_settings')->where('key', self::KEY)->value('value');
-
-                return $row ? (json_decode($row, true) ?: []) : [];
-            } catch (Throwable) {
-                return [];
-            }
-        })();
+        $saved = self::$saved ??= self::savedOverrides();
 
         return array_values(array_map(fn ($plan) => self::describe(array_merge($plan, $saved[$plan['id']] ?? [])), $defaults));
+    }
+
+    /**
+     * Admin plan overrides from platform_settings, cached locally so public
+     * pages (home, FAQ, docs) never wait on the remote database.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function savedOverrides(): array
+    {
+        try {
+            $cached = Cache::get(self::CACHE_KEY);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        } catch (Throwable) {
+            // treat a cache outage as a miss
+        }
+
+        try {
+            // No Schema::hasTable() here: it adds an information_schema query
+            // and is very slow on remote databases. The table ships in migrations.
+            $row = DB::table('platform_settings')->where('key', self::KEY)->value('value');
+            $saved = $row ? (json_decode($row, true) ?: []) : [];
+        } catch (Throwable) {
+            return []; // do not cache DB failures, so the next request retries
+        }
+
+        try {
+            Cache::put(self::CACHE_KEY, $saved, self::CACHE_TTL);
+        } catch (Throwable) {
+            // caching is an optimisation only
+        }
+
+        return $saved;
     }
 
     /**
@@ -129,5 +157,10 @@ class Plans
             ['value' => json_encode($overrides, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()],
         );
         self::$saved = null;
+        try {
+            Cache::forget(self::CACHE_KEY);
+        } catch (Throwable) {
+            // cache will refresh after its TTL
+        }
     }
 }
