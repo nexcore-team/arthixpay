@@ -5,15 +5,11 @@
 
 @section('content')
 @php
-    $site = rtrim(preg_replace('#/api/v1$#', '', config('arthixpay.api_base')), '/');
     $guides = [
-        ['authentication', 'Authentication', 'Test and live keys, and how to send them', 'key'],
         ['create-payment', 'Create a payment', 'Fields, response and idempotency', 'code'],
-        ['checkout', 'Send the customer to pay', 'Hosted checkout, checkout.js or your own page', 'window'],
+        ['checkout', 'Send the customer to pay', 'Hosted checkout or your own page', 'window'],
         ['statuses', 'Payment statuses', 'What each one means and what to do', 'list'],
-        ['webhooks', 'Webhooks', 'Receive results, verify the signature and retries', 'webhook'],
-        ['payment-links', 'Payment links', 'Share a payment page without any code', 'link'],
-        ['wallet', 'Wallet balance rule', 'Why a QR can be refused and what to show', 'wallet'],
+        ['webhooks', 'Webhooks', 'Receive results and check the signature', 'webhook'],
         ['errors', 'Errors', 'Codes and how to handle them', 'alert'],
         ['go-live', 'Before you go live', 'A short checklist', 'shield'],
     ];
@@ -33,26 +29,20 @@
 </section>
 
 <section class="app-panel" aria-labelledby="calls-title">
-    <header>
-        <h2 id="calls-title">API address</h2>
-        <a href="{{ route('docs') }}" target="_blank" rel="noopener">Open the full docs</a>
-    </header>
+    <header><h2 id="calls-title">API address</h2></header>
     <p class="app-code"><code>{{ config('arthixpay.api_base') }}</code><button type="button" data-copy-text="{{ config('arthixpay.api_base') }}"><x-icon name="copy" /><span>Copy</span></button></p>
     <ul class="app-calls">
         @foreach ($calls as $call)
             <li><b class="is-{{ strtolower($call[0]) }}">{{ $call[0] }}</b><code>{{ $call[1] }}</code><span>{{ $call[2] }}</span></li>
         @endforeach
     </ul>
-    <div class="app-doc">
-        <p>Send your secret key as <code>Authorization: Bearer apx_...</code> (or <code>X-API-Key</code>). Test keys start with <code>apx_test_</code> and live keys with <code>apx_live_</code>. The customer payment page lives at <code>{{ $site }}/pay/{id}</code>, and the embedded checkout script at <code>{{ $site }}/checkout.js</code>.</p>
-    </div>
 </section>
 
 <section aria-labelledby="guides-title">
     <h2 class="app-heading" id="guides-title">Guides</h2>
     <ul class="app-guides">
         @foreach ($guides as $guide)
-            <li><a href="{{ route('docs') }}#{{ $guide[0] }}" target="_blank" rel="noopener"><x-icon :name="$guide[3]" /><span><b>{{ $guide[1] }}</b>{{ $guide[2] }}</span><x-icon name="arrow" /></a></li>
+            <li><a href="{{ route('docs') }}#{{ $guide[0] }}"><x-icon :name="$guide[3]" /><span><b>{{ $guide[1] }}</b>{{ $guide[2] }}</span><x-icon name="arrow" /></a></li>
         @endforeach
     </ul>
 </section>
