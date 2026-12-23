@@ -439,9 +439,9 @@ class FonepayPortal
             ->withOptions([
                 'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
             ])
-            ->connectTimeout(5)
-            ->timeout((int) config('arthixpay.fonepay.timeout', 20))
-            ->retry(2, 200, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
+            ->connectTimeout((int) config('arthixpay.fonepay.connect_timeout', 12))
+            ->timeout((int) config('arthixpay.fonepay.timeout', 25))
+            ->retry(2, 400, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
             ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
 
         $response = $body !== null

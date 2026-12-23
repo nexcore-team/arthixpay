@@ -139,7 +139,7 @@ class PaymentLinkController extends Controller
             return $this->fail($link, 'Could not start the payment. Please try again in a moment.');
         }
 
-        return redirect()->route('checkout', $result['reference']);
+        return redirect()->route('checkout', ['reference' => $result['reference'], 'pay' => 1]);
     }
 
     /**

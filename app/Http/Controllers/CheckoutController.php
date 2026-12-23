@@ -18,16 +18,58 @@ use Illuminate\View\View;
  */
 class CheckoutController extends Controller
 {
-    public function show(string $reference): View
+    public function show(Request $request, string $reference): View
     {
         $tx = $this->find($reference);
+        $minutes = (int) config('arthixpay.fonepay.qr_timeout_minutes', 10);
+        $expiresAt = ($tx->created_at ?? now())->copy()->addMinutes($minutes);
 
         return view('pages.checkout', [
             'tx' => $tx,
             'walletError' => $this->walletError($tx),
             'business' => $tx->business,
             'amount' => number_format($tx->amount / 100, 2),
+            'secondsLeft' => max(0, $expiresAt->getTimestamp() - time()),
+            'showQr' => $request->boolean('pay'),
+            'providers' => config('arthixpay.providers', []),
         ]);
+    }
+
+    /**
+     * POST /pay/{reference}/open — save the optional contact details the customer
+     * entered, then show the Fonepay QR step.
+     */
+    public function open(Request $request, string $reference): RedirectResponse
+    {
+        $tx = $this->find($reference);
+
+        if ($tx->status !== 'pending') {
+            return redirect()->route('checkout', $tx->reference);
+        }
+
+        $data = $request->validate([
+            'phone' => ['nullable', 'string', 'max:30'],
+            'name' => ['nullable', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:120'],
+        ], [
+            'email.email' => 'Enter a valid email address.',
+        ]);
+
+        $updates = [];
+        if (($name = trim((string) ($data['name'] ?? ''))) !== '') {
+            $updates['customer'] = $name;
+        }
+        if (($phone = trim((string) ($data['phone'] ?? ''))) !== '') {
+            $updates['customer_phone'] = $phone;
+        }
+        if (($email = trim((string) ($data['email'] ?? ''))) !== '') {
+            $updates['customer_email'] = $email;
+        }
+        if ($updates !== []) {
+            $tx->forceFill($updates)->save();
+        }
+
+        return redirect()->route('checkout', ['reference' => $tx->reference, 'pay' => 1]);
     }
 
     /**

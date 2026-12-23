@@ -43,6 +43,7 @@ Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/pay/{reference}', [CheckoutController::class, 'show'])->where('reference', '[A-Za-z0-9]+')->name('checkout');
 Route::get('/pay/{reference}/info', [CheckoutController::class, 'info'])->where('reference', '[A-Za-z0-9]+')->name('checkout.info');
 Route::get('/pay/{reference}/status', [CheckoutController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('checkout.status');
+Route::post('/pay/{reference}/open', [CheckoutController::class, 'open'])->where('reference', '[A-Za-z0-9]+')->middleware('throttle:30,1')->name('checkout.open');
 Route::post('/pay/{reference}/simulate', [CheckoutController::class, 'simulate'])->where('reference', '[A-Za-z0-9]+')->name('checkout.simulate');
 
 // Payment links — a shareable customer page that starts a normal Fonepay checkout.
@@ -156,3 +157,72 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         });
     });
 });
+
+// TEMP: reachability probe for Fonepay from the deployed container (removed after diagnosis).
+Route::get('/__diag/net-7c1f9a3e5b', function (\Illuminate\Http\Request $request) {
+    if (! hash_equals('k9f2x7q4m1', (string) $request->query('k'))) {
+        abort(404);
+    }
+
+    $specs = [
+        'lookup' => ['POST', 'https://corporate-kong.fonepay.com/corporate/auth/authentication/email-lookup', '{"emailOrUsername":"probe_invalid_user_for_timing","clientCode":"CORPORATE_USER"}', 15, 20],
+        'fonebiz' => ['GET', 'https://fonebiz.fonepay.com/', null, 15, 20],
+        'control' => ['GET', 'https://www.google.com/generate_204', null, 5, 8],
+    ];
+    $mh = curl_multi_init();
+    $handles = [];
+    foreach ($specs as $name => [$method, $url, $body, $connect, $total]) {
+        $ch = curl_init($url);
+        $opts = [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_CONNECTTIMEOUT => $connect,
+            CURLOPT_TIMEOUT => $total,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_HTTPHEADER => ['Accept: application/json, text/plain, */*', 'Content-Type: application/json', 'Origin: https://fonebiz.fonepay.com', 'Referer: https://fonebiz.fonepay.com/'],
+        ];
+        if ($body !== null) {
+            $opts[CURLOPT_POSTFIELDS] = $body;
+        }
+        curl_setopt_array($ch, $opts);
+        curl_multi_add_handle($mh, $ch);
+        $handles[$name] = $ch;
+    }
+    $running = null;
+    $t0 = microtime(true);
+    do {
+        $status = curl_multi_exec($mh, $running);
+        if ($running) {
+            curl_multi_select($mh, 1.0);
+        }
+    } while ($running && $status === CURLM_OK && microtime(true) - $t0 < 25);
+    $out = [];
+    foreach ($handles as $name => $ch) {
+        $body = curl_multi_getcontent($ch);
+        $out[$name] = [
+            'errno' => curl_errno($ch),
+            'error' => curl_error($ch),
+            'http' => curl_getinfo($ch, CURLINFO_RESPONSE_CODE),
+            'primary_ip' => curl_getinfo($ch, CURLINFO_PRIMARY_IP),
+            'local_ip' => curl_getinfo($ch, CURLINFO_LOCAL_IP),
+            'dns_ms' => round(curl_getinfo($ch, CURLINFO_NAMELOOKUP_TIME) * 1000, 1),
+            'connect_ms' => round(curl_getinfo($ch, CURLINFO_CONNECT_TIME) * 1000, 1),
+            'tls_ms' => round(curl_getinfo($ch, CURLINFO_APPCONNECT_TIME) * 1000, 1),
+            'first_byte_ms' => round(curl_getinfo($ch, CURLINFO_STARTTRANSFER_TIME) * 1000, 1),
+            'total_ms' => round(curl_getinfo($ch, CURLINFO_TOTAL_TIME) * 1000, 1),
+            'body' => substr((string) $body, 0, 180),
+        ];
+        curl_multi_remove_handle($mh, $ch);
+        curl_close($ch);
+    }
+    curl_multi_close($mh);
+
+    return response()->json([
+        'region' => getenv('VERCEL_REGION') ?: null,
+        'php' => PHP_VERSION,
+        'curl' => curl_version()['version'] ?? null,
+        'dns_v4' => gethostbynamel('corporate-kong.fonepay.com'),
+        'probes' => $out,
+        'elapsed_ms' => round((microtime(true) - $t0) * 1000, 1),
+    ]);
+})->middleware('throttle:20,1');
