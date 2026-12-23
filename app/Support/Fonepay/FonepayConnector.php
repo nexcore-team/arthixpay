@@ -31,10 +31,14 @@ class FonepayConnector
             $portal = new FonepayPortal($username, $password, $merchantId, self::storageDir($businessId, $channel));
 
             return $portal->connectionCheck();
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            report($e);
+
+            return ['status' => 'failed', 'note' => 'Could not reach Fonepay. Check that the relay/proxy URL is online and correct.'];
         } catch (Throwable $e) {
             report($e);
 
-            return ['status' => 'failed', 'note' => 'Could not reach Fonepay. Please try again.'];
+            return ['status' => 'failed', 'note' => 'Could not reach Fonepay: '.$e->getMessage()];
         }
     }
 

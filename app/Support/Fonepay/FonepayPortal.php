@@ -46,7 +46,7 @@ class FonepayPortal
         $this->username = $username;
         $this->password = $password;
         $this->merchantId = $merchantId ?: null;
-        $this->base = rtrim((string) config('arthixpay.fonepay.portal_base'), '/');
+        $this->base = rtrim(trim((string) config('arthixpay.fonepay.portal_base')), '/');
         $this->tz = new DateTimeZone('Asia/Kathmandu');
 
         if (! is_dir($storageDir)) {
@@ -227,8 +227,25 @@ class FonepayPortal
         if ($this->wasBlocked($lookup)) {
             throw new RuntimeException('Fonepay blocked the login request (Access Denied). Use a clean Nepali relay/proxy and avoid repeated failed attempts.');
         }
+        if ($lookup['status'] === 401) {
+            throw new RuntimeException('The Fonepay relay rejected the request (401). Check that ARTHIXPAY_FONEPAY_RELAY_TOKEN matches RELAY_TOKEN on the relay.');
+        }
+        if ($lookup['status'] === 404) {
+            throw new RuntimeException('The Fonepay relay returned 404. Check that ARTHIXPAY_FONEPAY_PORTAL_BASE ends with /corporate and points to the relay.');
+        }
+        if ($lookup['status'] >= 400) {
+            throw new RuntimeException("Fonepay login lookup failed (HTTP {$lookup['status']}).");
+        }
         $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
         if (! $corpCode) {
+            if ($lookup['body'] === [] && trim($lookup['raw']) !== '') {
+                throw new RuntimeException('Fonepay login returned an unexpected response instead of JSON. Check ARTHIXPAY_FONEPAY_PORTAL_BASE (it must point to the relay, ending in /corporate).');
+            }
+            $apiMessage = $lookup['body']['message'] ?? null;
+            if (is_string($apiMessage) && trim($apiMessage) !== '') {
+                throw new RuntimeException('Login lookup failed: '.trim($apiMessage));
+            }
+
             throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
         }
 
@@ -443,6 +460,8 @@ class FonepayPortal
         $relayToken = trim((string) config('arthixpay.fonepay.relay_token', ''));
         if ($relayToken !== '') {
             $headers['X-Arthixpay-Relay-Token'] = $relayToken;
+            // Some free tunnels (e.g. localtunnel) show an HTML reminder page to browser-like clients.
+            $headers['Bypass-Tunnel-Reminder'] = 'true';
         }
 
         $options = [

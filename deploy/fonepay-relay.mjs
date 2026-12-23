@@ -41,6 +41,9 @@ const json = (res, status, payload) => {
     res.end(JSON.stringify(payload));
 };
 
+// Log only method, path and outcome — never bodies, cookies or tokens.
+const log = (...parts) => console.log(new Date().toISOString(), ...parts);
+
 const server = http.createServer((req, res) => {
     let url;
     try {
@@ -57,11 +60,13 @@ const server = http.createServer((req, res) => {
     }
 
     if (TOKEN && req.headers['x-arthixpay-relay-token'] !== TOKEN) {
+        log('401 token-rejected', req.method, url.pathname);
         json(res, 401, { message: 'Unauthorized' });
         return;
     }
 
     if (!url.pathname.startsWith(PREFIX) || url.pathname.includes('..')) {
+        log('404 bad-path', req.method, url.pathname);
         json(res, 404, { message: 'Not found' });
         return;
     }
@@ -89,12 +94,14 @@ const server = http.createServer((req, res) => {
                 out[key] = value;
             }
         }
+        log(up.statusCode || 502, 'upstream', req.method, url.pathname);
         res.writeHead(up.statusCode || 502, out);
         up.pipe(res);
     });
 
     upstream.on('timeout', () => upstream.destroy(new Error('Fonepay timed out')));
     upstream.on('error', (err) => {
+        log(502, 'upstream-error', req.method, url.pathname, err.message);
         if (!res.headersSent) {
             json(res, 502, { message: 'Relay error: ' + err.message });
             return;
