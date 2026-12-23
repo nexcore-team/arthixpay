@@ -224,6 +224,9 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
+        if ($this->wasBlocked($lookup)) {
+            throw new RuntimeException('Fonepay blocked the login request (Access Denied). Use a clean Nepali relay/proxy and avoid repeated failed attempts.');
+        }
         $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
         if (! $corpCode) {
             throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
@@ -408,6 +411,9 @@ class FonepayPortal
         if (in_array($r['status'], [401, 403], true)) {
             $r = $this->http($method, $path, $body, $this->token(true));
         }
+        if ($this->wasBlocked($r)) {
+            throw new RuntimeException('Fonepay blocked the request (Access Denied). Use a clean Nepali relay/proxy and avoid repeated failed attempts.');
+        }
         if ($r['status'] >= 400) {
             throw new RuntimeException("Fonepay request failed (HTTP {$r['status']}).");
         }
@@ -434,13 +440,23 @@ class FonepayPortal
             $raw = preg_replace('/^bearer\s+/i', '', $token);
             $headers['Authorization'] = 'Bearer '.$raw;
         }
+        $relayToken = trim((string) config('arthixpay.fonepay.relay_token', ''));
+        if ($relayToken !== '') {
+            $headers['X-Arthixpay-Relay-Token'] = $relayToken;
+        }
+
+        $options = [
+            'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
+        ];
+        $proxy = trim((string) config('arthixpay.fonepay.proxy', ''));
+        if ($proxy !== '') {
+            $options['proxy'] = $proxy;
+        }
 
         $request = Http::withHeaders($headers)
-            ->withOptions([
-                'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
-            ])
-            ->connectTimeout((int) config('arthixpay.fonepay.connect_timeout', 12))
-            ->timeout((int) config('arthixpay.fonepay.timeout', 25))
+            ->withOptions($options)
+            ->connectTimeout((int) config('arthixpay.fonepay.connect_timeout', 10))
+            ->timeout((int) config('arthixpay.fonepay.timeout', 30))
             ->retry(2, 400, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
             ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
 
@@ -453,5 +469,15 @@ class FonepayPortal
             'body' => is_array($response->json()) ? $response->json() : [],
             'raw' => substr($response->body(), 0, 500),
         ];
+    }
+
+    /**
+     * Fonepay's WAF answers blocked attempts with HTTP 200 and an "Access Denied" HTML page.
+     *
+     * @param  array{status:int,body:array<string,mixed>,raw:string}  $response
+     */
+    private function wasBlocked(array $response): bool
+    {
+        return $response['body'] === [] && stripos($response['raw'], 'Access Denied') !== false;
     }
 }

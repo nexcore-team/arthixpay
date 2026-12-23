@@ -133,6 +133,10 @@ class PaymentLinkController extends Controller
             ]);
         } catch (WalletBlocked $e) {
             return $this->fail($link, $e->getMessage());
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            report($e);
+
+            return $this->fail($link, 'Fonepay is not reachable from this server right now. Please try again in a minute.');
         } catch (Throwable $e) {
             report($e);
 
