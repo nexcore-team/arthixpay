@@ -157,6 +157,70 @@ body { text-rendering: optimizeLegibility; }
     .nav-progress, .is-navigating .app-page main { transition: none; }
 }
 
+/* Webhook log ----------------------------------------------------------- */
+.app-stat { display: flex; flex-direction: column; gap: 2px; }
+.app-stat b { font: 700 1.5rem/1.2 var(--display); color: var(--navy); }
+.app-stat span { color: var(--muted); font-size: .875rem; }
+.app-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.app-small { font-size: .8125rem; color: var(--muted); }
+.app-muted { color: var(--muted); }
+.app-badge { display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px 3px 9px; border-radius: 99px; background: #EEF2F6; color: #475569; font-size: .8125rem; font-weight: 600; line-height: 1.5; }
+.app-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 99px; background: #F8FAFE; color: var(--navy); font-size: .875rem; font-weight: 600; }
+.app-chip.is-warn { border-color: #FDE6A7; background: #FFF7E6; color: #7A4F00; }
+.app-hint { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid #C3D3FF; border-radius: 14px; background: #F1F5FF; color: #1B45D9; font-size: .9375rem; }
+.app-hint .icon { width: 20px; height: 20px; color: #1B45D9; }
+
+/* Modern polish layer ----------------------------------------------------
+   A fresher, payment-gateway feel (glass header, soft gradients, lifted cards)
+   while keeping ARTHIXPAY's own navy + blue identity. Loaded last so it only
+   refines the look and never changes layout. */
+
+.site-header {
+    background: rgb(255 255 255 / .82);
+    border-bottom-color: rgb(226 232 242 / .7);
+    box-shadow: 0 1px 0 rgb(16 23 42 / .02), 0 12px 30px -24px rgb(16 23 42 / .35);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .site-header { -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); }
+}
+
+.hero {
+    background:
+        radial-gradient(60% 55% at 85% 0%, rgb(37 84 255 / .10), transparent 70%),
+        radial-gradient(45% 40% at 0% 10%, rgb(34 211 238 / .08), transparent 70%);
+}
+
+.button-primary {
+    background: linear-gradient(135deg, #2a5bff 0%, #1b45d9 100%);
+    box-shadow: 0 10px 24px -12px rgb(37 84 255 / .75);
+}
+.button-primary:hover {
+    background: linear-gradient(135deg, #1b45d9 0%, #1638b8 100%);
+    box-shadow: 0 14px 28px -12px rgb(37 84 255 / .85);
+    transform: translateY(-1px);
+}
+
+.card {
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card:hover {
+    transform: translateY(-3px);
+    border-color: #c3d3ff;
+    box-shadow: 0 24px 48px -28px rgb(16 23 42 / .35);
+}
+
+.hero h1 {
+    background: linear-gradient(120deg, #0b1b3f 0%, #1b3a8f 55%, #2554ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #0b1b3f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card:hover, .button-primary:hover { transform: none; }
+}
+
 /* Fixes after review */
 .app { grid-template-columns: 284px minmax(0, 1fr); }
 .app-side nav a[aria-current] .side-ico .icon, .app-side nav a[aria-current] .icon { color: #fff; }

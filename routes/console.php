@@ -178,3 +178,26 @@ Artisan::command('fonepay:warm', function () {
     }
     $this->info(now()->toDateTimeString()." Fonepay ready for {$ok} of {$businesses->count()} merchants.");
 })->purpose('Keep every merchant signed in to Fonepay so QRs are made in one fast call (run every 3-5 min by cron)');
+
+Artisan::command('webhook:retry {--limit=20 : Max attempts to retry}', function () {
+    /** @var \Illuminate\Console\Command $this */
+    $pending = \App\Models\WebhookAttempt::query()->where('status', 'pending')->count();
+    $due = \App\Models\WebhookAttempt::query()->due()->retriable()->count();
+
+    $this->info("Pending: {$pending}, due now: {$due}");
+
+    $count = \App\Support\Webhook::retryDue((int) $this->option('limit'));
+
+    $this->info("Retried {$count} webhook attempt(s).");
+})->purpose('Retry pending webhook deliveries that are due (exponential backoff)');
+
+Artisan::command('webhook:stats', function () {
+    /** @var \Illuminate\Console\Command $this */
+    $rows = [
+        ['pending', \App\Models\WebhookAttempt::query()->where('status', 'pending')->count()],
+        ['sent', \App\Models\WebhookAttempt::query()->where('status', 'sent')->count()],
+        ['failed', \App\Models\WebhookAttempt::query()->where('status', 'failed')->count()],
+        ['due now', \App\Models\WebhookAttempt::query()->due()->retriable()->count()],
+    ];
+    $this->table(['Status', 'Count'], $rows);
+})->purpose('Show webhook delivery counts by status');

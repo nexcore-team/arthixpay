@@ -21,6 +21,22 @@ This is a Laravel 13 application served by FrankenPHP inside Vercel's Container 
 4. Redeploy. The container runs Laravel migrations on startup and serves `public/` through FrankenPHP.
 5. Open `/up` to check Laravel's health route. Then test `/`, `/faq`, `/terms`, `/privacy`, `/contact`, `/docs`, `/login`, `/register`, and the dashboard after signing in.
 
+## Speed notes
+
+- `deploy/entrypoint.sh` runs `php artisan optimize` (config/route/view caches) and the Dockerfile keeps OPcache on, so a warm container serves pages quickly.
+- A cold request on Vercel's Container Runtime (still Beta) can take several seconds while the container starts. That start-up cost is infrastructure, not the app — a first visit after idle can be slow even on fast internet.
+- For consistently fast loading, move production to an always-running PHP host (Hostinger/VPS) as described below. `Caddyfile` already caches CSS/JS/fonts for 30–365 days, and public marketing pages send `Cache-Control: public, s-maxage=300`.
+- The hosted checkout page is self-contained (inline CSS, no external stylesheet) so a customer sees the QR immediately.
+- `vercel.json` defines a cron that hits `/up` every minute to keep the container warm (avoids most cold starts where the plan allows minute-level cron).
+- In Vercel Project Settings → Functions/Region, pick the region closest to Nepal (Singapore, `sin1`) so requests travel less distance.
+
+## Webhook retries
+
+- Every webhook delivery attempt is stored in `webhook_attempts`.
+- Failed deliveries retry automatically with exponential backoff (1, 2, 4, 8, 16 minutes, up to 5 attempts).
+- Merchants can view attempts and resend from **Dashboard → Webhook Log**.
+- CLI: `php artisan webhook:retry` and `php artisan webhook:stats` (schedule `webhook:retry` every minute, e.g. `* * * * * cd /path && php artisan webhook:retry`).
+
 ## Important preview limitations
 
 - Vercel Container Runtime is Beta and may have plan/usage limits.

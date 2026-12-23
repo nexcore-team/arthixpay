@@ -1,3 +1,9 @@
 {
-  "framework": "container"
+  "framework": "container",
+  "crons": [
+    {
+      "path": "/up",
+      "schedule": "* * * * *"
+    }
+  ]
 }

@@ -11,6 +11,7 @@
         ],
         'Developers' => [
             ['app.keys', 'API Credentials', 'key'],
+            ['app.webhook.logs', 'Webhook Log', 'webhook'],
             ['app.docs', 'Developer Documentation', 'book'],
         ],
         'Business' => [

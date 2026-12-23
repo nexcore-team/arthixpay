@@ -19,6 +19,7 @@ use App\Http\Controllers\Dashboard\TransactionController;
 use App\Http\Controllers\Dashboard\VerificationController;
 use App\Http\Controllers\Dashboard\WalletController;
 use App\Http\Controllers\Dashboard\WalletTopUpController;
+use App\Http\Controllers\Dashboard\WebhookLogController;
 use App\Http\Controllers\PageController;
 use App\Http\Middleware\LoadBusiness;
 use App\Http\Middleware\PlatformAdmin;
@@ -136,6 +137,9 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
                 Route::delete('/profile/photo', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
                 Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
                 Route::post('/verification', [VerificationController::class, 'store'])->name('verification.store');
+
+                Route::get('/webhook-logs', [WebhookLogController::class, 'index'])->name('webhook.logs');
+                Route::post('/webhook-logs/{attempt}/resend', [WebhookLogController::class, 'resend'])->whereNumber('attempt')->name('webhook.resend');
             });
         });
     });
