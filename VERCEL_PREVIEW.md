@@ -28,7 +28,9 @@ This is a Laravel 13 application served by FrankenPHP inside Vercel's Container 
 - For consistently fast loading, move production to an always-running PHP host (Hostinger/VPS) as described below. `Caddyfile` already caches CSS/JS/fonts for 30–365 days, and public marketing pages send `Cache-Control: public, s-maxage=300`.
 - The hosted checkout page is self-contained (inline CSS, no external stylesheet) so a customer sees the QR immediately.
 - Vercel Hobby plan only allows daily cron jobs, so `vercel.json` does not define any cron. To keep the container warm, use a free external uptime pinger (for example cron-job.org or UptimeRobot) that requests `https://<your-domain>/up` every 5–10 minutes. On a Pro plan you could instead add `{ "path": "/up", "schedule": "*/5 * * * *" }` to `vercel.json`.
-- In Vercel Project Settings → Functions/Region, pick the region closest to Nepal (Singapore, `sin1`) so requests travel less distance.
+- `vercel.json` pins the function region to Singapore (`"regions": ["sin1"]`). That is close to Nepal and the same region as the Neon PostgreSQL database (`ap-southeast-1`), so database queries take milliseconds instead of ~650ms. Keep this in sync if the database moves.
+- Sessions use the encrypted cookie driver on Vercel (forced in `AppServiceProvider` if the environment sets `SESSION_DRIVER=database`), so public pages never touch the database for sessions. You can also set `SESSION_DRIVER=cookie` in Vercel → Project Settings → Environment Variables for clarity.
+- Public plan prices are cached for 5 minutes (`Plans::savedOverrides()`), so home, FAQ and docs do not query the database on every view. Saving plans in the admin clears the cache.
 
 ## Webhook retries
 
