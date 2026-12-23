@@ -30,6 +30,13 @@ class SecurityHeaders
                 $dbOk = false;
             }
             $dbMs = round((microtime(true) - $dbStart) * 1000, 1);
+            $dbStart2 = microtime(true);
+            try {
+                \Illuminate\Support\Facades\DB::select('select 1');
+            } catch (\Throwable $e) {
+                // ignore
+            }
+            $dbMs2 = round((microtime(true) - $dbStart2) * 1000, 1);
 
             $response->headers->set('X-Diag', (string) json_encode([
                 'laravel_start_to_mw_ms' => defined('LARAVEL_START') ? round(($t0 - LARAVEL_START) * 1000, 1) : null,
@@ -41,6 +48,7 @@ class SecurityHeaders
                 'db' => $db,
                 'db_host' => config('database.connections.'.$db.'.host'),
                 'db_ping_ms' => $dbMs,
+                'db_ping2_ms' => $dbMs2,
                 'db_ok' => $dbOk,
                 'env' => app()->environment(),
                 'config_cached' => app()->configurationIsCached(),
