@@ -41,8 +41,16 @@ return [
     ],
 
     'fonepay' => [
+        // Point this at a relay in Nepal if the server cannot reach Fonepay directly
+        // (Fonepay silently drops connections from many cloud/Vercel IP ranges).
         'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
-        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
+        // Optional HTTP/SOCKS proxy for portal requests, e.g. http://user:pass@nepal-proxy:8080
+        'proxy' => env('ARTHIXPAY_FONEPAY_PROXY'),
+        // Optional shared secret sent to a relay started with RELAY_TOKEN.
+        'relay_token' => env('ARTHIXPAY_FONEPAY_RELAY_TOKEN'),
+        // The portal can be slow; allow a longer connection and response window.
+        'connect_timeout' => (int) env('ARTHIXPAY_FONEPAY_CONNECT_TIMEOUT', 10),
+        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 30),
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],
 
