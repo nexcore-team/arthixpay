@@ -27,7 +27,7 @@ This is a Laravel 13 application served by FrankenPHP inside Vercel's Container 
 - A cold request on Vercel's Container Runtime (still Beta) can take several seconds while the container starts. That start-up cost is infrastructure, not the app — a first visit after idle can be slow even on fast internet.
 - For consistently fast loading, move production to an always-running PHP host (Hostinger/VPS) as described below. `Caddyfile` already caches CSS/JS/fonts for 30–365 days, and public marketing pages send `Cache-Control: public, s-maxage=300`.
 - The hosted checkout page is self-contained (inline CSS, no external stylesheet) so a customer sees the QR immediately.
-- `vercel.json` defines a cron that hits `/up` every minute to keep the container warm (avoids most cold starts where the plan allows minute-level cron).
+- Vercel Hobby plan only allows daily cron jobs, so `vercel.json` does not define any cron. To keep the container warm, use a free external uptime pinger (for example cron-job.org or UptimeRobot) that requests `https://<your-domain>/up` every 5–10 minutes. On a Pro plan you could instead add `{ "path": "/up", "schedule": "*/5 * * * *" }` to `vercel.json`.
 - In Vercel Project Settings → Functions/Region, pick the region closest to Nepal (Singapore, `sin1`) so requests travel less distance.
 
 ## Webhook retries
