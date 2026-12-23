@@ -151,4 +151,9 @@ class Business extends Model
     {
         return $this->hasMany(WebhookAttempt::class);
     }
+
+    public function paymentLinks(): HasMany
+    {
+        return $this->hasMany(PaymentLink::class);
+    }
 }

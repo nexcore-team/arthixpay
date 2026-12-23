@@ -26,7 +26,9 @@ The project includes a Dockerfile, FrankenPHP Caddy configuration, startup migra
 - `/` — public landing page
 - `/demo` — browser-based checkout demo
 - `/faq` — frequently asked questions
-- `/docs` — API documentation (draft)
+- `/docs` — full API documentation (base URL `https://arthixpay-api2.vercel.app/api/v1`)
+- `API_DOCS.md` — the same API documentation as a Markdown file
+- Payment links — shareable customer pages at `/l/{code}`, managed from the dashboard under Payments → Payment Links
 - `/contact` and `/support` — contact/support
 - `/terms`, `/privacy`, `/refunds`, `/acceptable-use`, `/security` — legal and policy pages
 - `/login`, `/register`, `/forgot-password` — account access

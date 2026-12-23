@@ -3,7 +3,7 @@
  *
  * On your own page:
  *   <div id="pay"></div>
- *   <script src="https://arthixpay.onrender.com/checkout.js"></script>
+ *   <script src="https://arthixpay-api2.vercel.app/checkout.js"></script>
  *   <script>
  *     ARTHIXPAY.mount('#pay', {
  *       payment: 'ORD...',            // the payment id your server got from POST /api/v1/payments
@@ -46,7 +46,7 @@
   // The QR library is served from the same place as this file (no third-party CDN).
   var SELF = (document.currentScript && document.currentScript.src)
     ? document.currentScript.src.replace(/checkout\.js.*$/, '')
-    : 'https://arthixpay.onrender.com/';
+    : 'https://arthixpay-api2.vercel.app/';
 
   // The QR library is fetched once, as early as possible, and shared by every mount.
   var qrWaiting = [];

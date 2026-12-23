@@ -16,7 +16,8 @@
 
 return [
 
-    'api_base' => env('ARTHIXPAY_API_BASE', 'https://api.arthixpay.com/v1'),
+    // Public API address used in every code sample and docs page.
+    'api_base' => env('ARTHIXPAY_API_BASE', 'https://arthixpay-api2.vercel.app/api/v1'),
 
     // Platform operators who can open /admin. Comma-separated emails in .env.
     'admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('ARTHIXPAY_ADMIN_EMAILS', '')))))),
@@ -25,7 +26,7 @@ return [
     'payment_expiry_minutes' => (int) env('PAYMENT_EXPIRY_MINUTES', 10),
 
     // Shows a draft notice beside the API examples. Set to false when /docs matches your real API.
-    'docs_draft' => true,
+    'docs_draft' => false,
 
     'contact' => [
         'inbox' => env('ARTHIXPAY_CONTACT_INBOX'),
