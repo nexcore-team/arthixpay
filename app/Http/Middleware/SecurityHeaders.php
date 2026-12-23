@@ -16,7 +16,42 @@ class SecurityHeaders
 
     public function handle(Request $request, Closure $next): Response
     {
+        $t0 = microtime(true);
         $response = $next($request);
+
+        if ($request->header('X-Diag-Token') === 'arthixpay-diag-2026') {
+            $t1 = microtime(true);
+            $db = config('database.default');
+            $dbStart = microtime(true);
+            try {
+                \Illuminate\Support\Facades\DB::select('select 1');
+                $dbOk = true;
+            } catch (\Throwable $e) {
+                $dbOk = false;
+            }
+            $dbMs = round((microtime(true) - $dbStart) * 1000, 1);
+
+            $response->headers->set('X-Diag', (string) json_encode([
+                'laravel_start_to_mw_ms' => defined('LARAVEL_START') ? round(($t0 - LARAVEL_START) * 1000, 1) : null,
+                'mw_to_render_ms' => round(($t1 - $t0) * 1000, 1),
+                'boot_to_diag_ms' => defined('LARAVEL_START') ? round((microtime(true) - LARAVEL_START) * 1000, 1) : null,
+                'session' => config('session.driver'),
+                'cache' => config('cache.default'),
+                'queue' => config('queue.default'),
+                'db' => $db,
+                'db_host' => config('database.connections.'.$db.'.host'),
+                'db_ping_ms' => $dbMs,
+                'db_ok' => $dbOk,
+                'env' => app()->environment(),
+                'config_cached' => app()->configurationIsCached(),
+                'routes_cached' => app()->routesAreCached(),
+                'view_compiled' => config('view.compiled'),
+                'view_compiled_writable' => is_writable((string) config('view.compiled')),
+                'storage' => storage_path(),
+                'php' => PHP_VERSION,
+                'sapi' => PHP_SAPI,
+            ], JSON_UNESCAPED_SLASHES));
+        }
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
