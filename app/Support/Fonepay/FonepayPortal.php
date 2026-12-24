@@ -446,6 +446,10 @@ class FonepayPortal
             'Origin' => 'https://fonebiz.fonepay.com',
             'Referer' => 'https://fonebiz.fonepay.com/',
         ];
+        $relaySecret = (string) config('arthixpay.fonepay.relay_secret', '');
+        if ($relaySecret !== '') {
+            $headers['X-ArthixPay-Relay-Secret'] = $relaySecret;
+        }
         if ($token) {
             // Login returns "BEARER <jwt>"; the portal sends "Bearer <jwt>".
             $raw = preg_replace('/^bearer\s+/i', '', $token);
