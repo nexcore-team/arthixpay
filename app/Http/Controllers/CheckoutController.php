@@ -20,13 +20,22 @@ class CheckoutController extends Controller
 {
     public function show(string $reference): View
     {
-        $tx = $this->find($reference);
+        return $this->test($reference);
+    }
 
-        return view('pages.checkout', [
+    /** Hosted checkout with the mobile bank-app chooser and QR fallback. */
+    public function test(string $reference): View
+    {
+        $tx = $this->find($reference);
+        $minutes = (int) config('arthixpay.fonepay.qr_timeout_minutes', 10);
+
+        return view('pages.checkout-banks', [
             'tx' => $tx,
             'walletError' => $this->walletError($tx),
             'business' => $tx->business,
             'amount' => number_format($tx->amount / 100, 2),
+            'expiresAt' => optional($tx->created_at)->addMinutes($minutes),
+            'apps' => config('arthixpay.bank_apps', []),
         ]);
     }
 
@@ -51,6 +60,7 @@ class CheckoutController extends Controller
             'qr_text' => $tx->status === 'pending' && ! $walletError ? $tx->qr_text : null,
             'return_url' => $tx->status === 'paid' ? $tx->return_url : null,
             'error' => $walletError ? ['code' => $this->errorCode($walletError), 'message' => $walletError] : null,
+            'apps' => $tx->status === 'pending' && ! $walletError ? $this->apps() : [],
         ]);
     }
 
@@ -110,6 +120,26 @@ class CheckoutController extends Controller
         }
 
         return WalletGuard::blocked($tx->business, (int) $tx->amount, (string) ($tx->mode ?? 'live'), $tx->id)?->getMessage();
+    }
+
+    /** @return array<int, array<string, string>> */
+    private function apps(): array
+    {
+        return array_map(function (array $app): array {
+            $logo = (string) ($app['logo'] ?? '');
+            $logoExists = $logo !== '' && is_file(public_path('img/providers/'.$logo.'.webp'));
+
+            return [
+                'id' => (string) $app['id'],
+                'name' => (string) $app['name'],
+                'scheme' => (string) ($app['scheme'] ?? ''),
+                'applink' => (string) ($app['applink'] ?? ''),
+                'android' => (string) ($app['android'] ?? ''),
+                'ios' => (string) ($app['ios'] ?? ''),
+                'kind' => (string) $app['kind'],
+                'logo' => $logoExists ? asset('img/providers/'.$logo.'.webp') : '',
+            ];
+        }, config('arthixpay.bank_apps', []));
     }
 
     private function errorCode(string $message): string
