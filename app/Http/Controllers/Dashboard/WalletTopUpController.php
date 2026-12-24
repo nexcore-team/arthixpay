@@ -69,11 +69,6 @@ class WalletTopUpController extends DashboardController
         if ($topup->status !== 'pending') {
             return response()->json(['status' => $topup->status]);
         }
-        if ($topup->expires_at->isPast()) {
-            $topup->update(['status' => 'expired']);
-            return response()->json(['status' => 'expired']);
-        }
-
         $setting = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->value('value');
         if (! $setting || json_decode((string) DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value'), true) !== true) return response()->json(['status' => 'pending']);
         try {
@@ -81,7 +76,12 @@ class WalletTopUpController extends DashboardController
             $credentials = json_decode(Crypt::decryptString($encrypted), true, 512, JSON_THROW_ON_ERROR);
             $portal = new FonepayPortal($credentials['username'], $credentials['password'], $credentials['merchant_id'] ?? null, storage_path('app/private/fonepay-wallet'));
             $match = $portal->verifyPayment($topup->reference, $topup->amount / 100, $topup->created_at->timezone('Asia/Kathmandu')->format('Y-m-d'));
-            if (! $match || empty($match['transactionId'])) return response()->json(['status' => 'pending']);
+            if (! $match || empty($match['transactionId'])) {
+                // Expire only after Fonepay has answered, so a payment made just before the deadline is not lost.
+                if (! $topup->expires_at->isPast()) return response()->json(['status' => 'pending']);
+                WalletTopUp::query()->whereKey($topup->id)->where('status', 'pending')->update(['status' => 'expired']);
+                return response()->json(['status' => 'expired']);
+            }
 
             DB::transaction(function () use ($topup, $business, $match) {
                 $locked = WalletTopUp::query()->lockForUpdate()->findOrFail($topup->id);

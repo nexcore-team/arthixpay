@@ -2,7 +2,6 @@
 
 namespace App\Support\Fonepay;
 
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -33,14 +32,7 @@ class FonepayConnector
 
             return $portal->connectionCheck();
         } catch (Throwable $e) {
-            // Do not log the exception message or request context: either could contain
-            // provider-supplied data. The portal logs the safe endpoint/status details.
-            $diagnostic = [
-                'event' => 'fonepay_verification_aborted',
-                'exception_type' => get_class($e),
-            ];
-            Log::warning('Fonepay verification aborted before a provider response', $diagnostic);
-            error_log('ARTHIXPAY_FONEPAY '.json_encode($diagnostic, JSON_UNESCAPED_SLASHES));
+            report($e);
 
             return ['status' => 'failed', 'note' => 'Could not reach Fonepay. Please try again.'];
         }
