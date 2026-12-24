@@ -224,8 +224,20 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
-        $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
+        $options = $lookup['body']['corporateOptions'] ?? $lookup['body']['data']['corporateOptions'] ?? [];
+        $corpCode = $options[0]['corporateCode'] ?? null;
+
         if (! $corpCode) {
+            // Record only response structure, never credentials, tokens, or account identifiers.
+            Log::warning('FoneBiz username lookup returned no corporate code.', [
+                'http_status' => $lookup['status'],
+                'response_keys' => array_keys($lookup['body']),
+                'data_keys' => is_array($lookup['body']['data'] ?? null) ? array_keys($lookup['body']['data']) : [],
+                'corporate_options_count' => is_array($options) ? count($options) : null,
+                'first_option_keys' => isset($options[0]) && is_array($options[0]) ? array_keys($options[0]) : [],
+                'portal_base_configured' => $this->base,
+            ]);
+
             throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
         }
 
