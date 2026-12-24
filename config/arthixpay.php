@@ -42,6 +42,7 @@ return [
 
     'fonepay' => [
         'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
+        'relay_secret' => env('ARTHIXPAY_FONEPAY_RELAY_SECRET'),
         'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],
