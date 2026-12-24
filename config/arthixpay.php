@@ -41,8 +41,7 @@ return [
     ],
 
     'fonepay' => [
-        // Direct Fonepay portal URL (no relay/proxy).
-        'portal_base' => 'https://corporate-kong.fonepay.com/corporate',
+        'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
         'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],
