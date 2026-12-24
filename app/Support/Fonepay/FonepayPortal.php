@@ -5,6 +5,7 @@ namespace App\Support\Fonepay;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
@@ -224,9 +225,25 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
-        $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
+        // FoneBiz has returned this list at both the root and under "data"
+        // across portal versions. Log structure only; never log credentials or response values.
+        $lookupBody = $lookup['body'];
+        $corporateOptions = $lookupBody['corporateOptions']
+            ?? $lookupBody['data']['corporateOptions']
+            ?? [];
+        if (! is_array($corporateOptions)) {
+            $corporateOptions = [];
+        }
+        $corpCode = $corporateOptions[0]['corporateCode'] ?? null;
+
         if (! $corpCode) {
-            throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
+            Log::warning('Fonepay username lookup returned no corporate option', [
+                'http_status' => $lookup['status'],
+                'response_keys' => array_keys($lookupBody),
+                'data_keys' => is_array($lookupBody['data'] ?? null) ? array_keys($lookupBody['data']) : [],
+                'corporate_options_count' => count($corporateOptions),
+            ]);
+            throw new RuntimeException('Login failed: FoneBiz did not return a corporate account for this username. Check the account type or contact Fonepay support.');
         }
 
         $login = $this->http('POST', '/auth/authentication/corporate-login', [
@@ -444,9 +461,28 @@ class FonepayPortal
             ->retry(2, 200, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
             ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
 
-        $response = $body !== null
-            ? $request->send($method, $this->base.$path, ['json' => $body])
-            : $request->send($method, $this->base.$path);
+        try {
+            $response = $body !== null
+                ? $request->send($method, $this->base.$path, ['json' => $body])
+                : $request->send($method, $this->base.$path);
+        } catch (\Throwable $e) {
+            // Endpoint + exception class are useful for diagnosis; request bodies,
+            // usernames, passwords, cookies and authorization tokens are never logged.
+            Log::warning('Fonepay HTTP request could not be completed', [
+                'method' => strtoupper($method),
+                'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
+                'exception_type' => get_class($e),
+            ]);
+            throw $e;
+        }
+
+        if ($response->failed()) {
+            Log::warning('Fonepay returned an HTTP error', [
+                'method' => strtoupper($method),
+                'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
+                'http_status' => $response->status(),
+            ]);
+        }
 
         return [
             'status' => $response->status(),
