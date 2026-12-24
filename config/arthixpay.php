@@ -18,6 +18,36 @@ return [
 
     'api_base' => env('ARTHIXPAY_API_BASE', 'https://api.arthixpay.com/v1'),
 
+    // Nepal bank and wallet apps supported by the Fonepay QR checkout.
+    'bank_apps' => [
+        ['id'=>'nabil','name'=>'Nabil','app'=>'nBank by Nabil','scheme'=>'nabilfonepay','android'=>'com.f1soft.nabilmbank','ios'=>'652700251','kind'=>'deep','logo'=>'nabil'],
+        ['id'=>'siddhartha','name'=>'Siddhartha','app'=>'Siddhartha BankSmartXP','scheme'=>'siddharthafonepay','android'=>'com.f1soft.banksmart.siddhartha','ios'=>'1161312612','kind'=>'deep','logo'=>'siddhartha'],
+        ['id'=>'laxmi','name'=>'Laxmi Sunrise','app'=>'Laxmi Sunrise Mobile Money','scheme'=>'laxmisunrisefonepay','android'=>'com.laxmibank.mobilemoney','ios'=>'1180027824','kind'=>'deep','logo'=>'laxmisunrise'],
+        ['id'=>'nimb','name'=>'NIMB','app'=>'NIMB Smart','scheme'=>'nimbfonepay','android'=>'com.f1soft.megafonebank.activities.starter','ios'=>'901814671','kind'=>'deep','logo'=>'nimb'],
+        ['id'=>'citizens','name'=>'Citizens','app'=>'Citizens Smart','scheme'=>'citizensfonepay','android'=>'com.f1soft.citizensmobilebanking','ios'=>'881860234','kind'=>'deep','logo'=>'citizens'],
+        ['id'=>'prabhu','name'=>'Prabhu','app'=>'Digi Prabhu','scheme'=>'prabhufonepay','android'=>'com.f1soft.kistmobilebanking.activities.main','ios'=>'921919423','kind'=>'deep','logo'=>'prabhubank'],
+        ['id'=>'rbb','name'=>'RBB','app'=>'RBB Digital Sansar','scheme'=>'rbbfonepay','android'=>'com.f1soft.rastriyabanijyamobilebanking','ios'=>'881869839','kind'=>'deep','logo'=>'rbb'],
+        ['id'=>'sanima','name'=>'Sanima','app'=>'Sanima Sajilo e-Banking','scheme'=>'sanimafonepay','android'=>'com.f1soft.sanimamobilebanking','ios'=>'929997212','kind'=>'deep','logo'=>'sanima'],
+        ['id'=>'adbl','name'=>'ADBL','app'=>'ADBL Smart Plus','scheme'=>'adblfonepay','android'=>'com.f1soft.banksmart.adbl','ios'=>'1250774732','kind'=>'deep','logo'=>'adbl'],
+        ['id'=>'everest','name'=>'Everest','app'=>'Everest Bank','scheme'=>'everestfonepay','android'=>'com.everestbankltd.mbanking','ios'=>'1421650091','kind'=>'deep','logo'=>'everest'],
+        ['id'=>'kumari','name'=>'Kumari','app'=>'Kumari Bank','scheme'=>'kumarifonepay','android'=>'com.f1soft.kumarimobilebanking','ios'=>'877156241','kind'=>'deep','logo'=>'kumari'],
+        ['id'=>'garima','name'=>'Garima','app'=>'Garima Bikas Bank','scheme'=>'garimafonepay','android'=>'com.f1soft.garimamobilebanking','ios'=>'1448122991','kind'=>'deep','logo'=>'garima'],
+        ['id'=>'jyoti','name'=>'Jyoti Bikas','app'=>'Jyoti Bikas Bank','scheme'=>'jyotifonepay','android'=>'com.f1soft.jyotimobilebanking','ios'=>'1084692477','kind'=>'deep','logo'=>'jyotibikas'],
+        ['id'=>'manjushree','name'=>'Manjushree','app'=>'Manjushree Finance','scheme'=>'manjushreefonepay','android'=>'com.f1soft.manjushreefinance','ios'=>'1465075030','kind'=>'deep','logo'=>'manjushree'],
+        ['id'=>'muktinath','name'=>'Muktinath','app'=>'Muktinath Bikas Bank','scheme'=>'muktinathfonepay','android'=>'com.f1soft.muktinathmobilebanking','ios'=>'1268390320','kind'=>'deep','logo'=>'muktinath'],
+        ['id'=>'shineresunga','name'=>'Shine Resunga','app'=>'Shine Resunga Bank','scheme'=>'shineresungafonepay','android'=>'com.f1soft.shineresungamobilebanking','ios'=>'955306740','kind'=>'deep','logo'=>'shineresunga'],
+        ['id'=>'kamanasewa','name'=>'Kamana Sewa','app'=>'Kamana Sewa Bikas Bank','scheme'=>'kamanasewafonepay','android'=>'com.f1soft.kaskimobilebanking','ios'=>'1222527168','kind'=>'deep','logo'=>'kamanasewa'],
+        ['id'=>'machhapuchchhre','name'=>'Machhapuchchhre','app'=>'Machhapuchchhre Bank','scheme'=>'machhapuchchhrefonepay','android'=>'com.f1soft.machmobilebanking.activities.main','ios'=>'652696290','kind'=>'deep','logo'=>'machhapuchchhre'],
+        ['id'=>'mahalaxmi','name'=>'Mahalaxmi','app'=>'Mahalaxmi Bikas Bank','scheme'=>'mahalaxmifonepay','android'=>'com.f1soft.mallikamobilebanking','ios'=>'1073029190','kind'=>'deep','logo'=>'mahalaxmi'],
+        ['id'=>'fonepay','name'=>'Fonepay','app'=>'Fonepay App','scheme'=>'fonepayapp','android'=>'com.fonepay','ios'=>'1478083267','kind'=>'deep','logo'=>'fonepay'],
+        ['id'=>'esewa','name'=>'eSewa','app'=>'eSewa','scheme'=>'esewa','android'=>'com.f1soft.esewa','ios'=>'614370939','kind'=>'scan','logo'=>'esewa'],
+        ['id'=>'khalti','name'=>'Khalti','app'=>'Khalti','scheme'=>'khaltipay','applink'=>'https://khalti.com/go/?t=scan','android'=>'com.khalti','ios'=>'1263400741','kind'=>'scan','logo'=>'khalti'],
+        ['id'=>'globalime','name'=>'Global IME','app'=>'Global IME Smart','scheme'=>'','android'=>'com.swifttechnology.globalsmart','ios'=>'1565283667','kind'=>'scan','logo'=>'globalime'],
+        ['id'=>'nicasia','name'=>'NIC Asia','app'=>'NIC Asia Mobile','scheme'=>'','android'=>'com.f1soft.nicasiamobilebanking','ios'=>'670919765','kind'=>'scan','logo'=>'nicasia'],
+        ['id'=>'nmb','name'=>'NMB','app'=>'NMB Mobile','scheme'=>'','android'=>'com.nmb.mobile','ios'=>'1497419967','kind'=>'scan','logo'=>'nmb'],
+        ['id'=>'himalayan','name'=>'Himalayan','app'=>'Himalayan Bank','scheme'=>'','android'=>'com.himalayanbank.himbplus','ios'=>'6753976366','kind'=>'scan','logo'=>'himalayan'],
+    ],
+
     // Platform operators who can open /admin. Comma-separated emails in .env.
     'admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('ARTHIXPAY_ADMIN_EMAILS', '')))))),
 
