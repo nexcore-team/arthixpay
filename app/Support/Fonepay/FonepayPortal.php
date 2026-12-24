@@ -70,6 +70,8 @@ class FonepayPortal
     {
         try {
             return $this->requestQr($amount, $orderRef, $remarks);
+        } catch (FonepayUnreachable $e) {
+            throw $e; // Fonepay did not answer: a second try would only double the wait
         } catch (RuntimeException $e) {
             // The saved merchant/terminal ids may be out of date: look them up again and retry once.
             $this->forgetIds();
@@ -224,6 +226,7 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
+        $this->assertAnswered($lookup);
         $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
         if (! $corpCode) {
             throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
@@ -235,6 +238,7 @@ class FonepayPortal
             'clientCode' => $this->clientCode,
             'corporateCode' => $corpCode,
         ]);
+        $this->assertAnswered($login);
         $b = $login['body'];
 
         if (! empty($b['requires2FA']) || (! empty($b['otpEnabled']) && empty($b['accessToken']))) {
@@ -419,6 +423,25 @@ class FonepayPortal
     }
 
     /**
+     * A real Fonepay answer is JSON. A 403/5xx or a web page instead means Fonepay (or something in
+     * front of it) refused or failed this request: say so, instead of blaming the username.
+     *
+     * @param  array{status:int,body:array<string,mixed>,raw:string}  $r
+     */
+    private function assertAnswered(array $r): void
+    {
+        if ($r['status'] >= 500) {
+            throw new FonepayUnreachable("Fonepay is not working right now (HTTP {$r['status']}). Please try again in a moment.");
+        }
+        if ($r['status'] === 403 || $r['status'] === 429 || ($r['body'] === [] && $r['status'] >= 400)) {
+            throw new FonepayUnreachable("Fonepay refused the request from this server (HTTP {$r['status']}). If this keeps happening, the server may be blocked by Fonepay.");
+        }
+        if ($r['body'] === []) {
+            throw new FonepayUnreachable('Fonepay sent an answer that could not be read. Please try again in a moment.');
+        }
+    }
+
+    /**
      * @param  array<string,mixed>|null  $body
      * @return array{status:int,body:array<string,mixed>,raw:string}
      */
@@ -441,12 +464,18 @@ class FonepayPortal
             ])
             ->connectTimeout(5)
             ->timeout((int) config('arthixpay.fonepay.timeout', 20))
-            ->retry(2, 200, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
+            ->retry(1, 200, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
             ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
 
-        $response = $body !== null
-            ? $request->send($method, $this->base.$path, ['json' => $body])
-            : $request->send($method, $this->base.$path);
+        try {
+            $response = $body !== null
+                ? $request->send($method, $this->base.$path, ['json' => $body])
+                : $request->send($method, $this->base.$path);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            report($e);
+
+            throw new FonepayUnreachable('Fonepay did not answer in time. Please try again in a moment.', 0, $e);
+        }
 
         return [
             'status' => $response->status(),
