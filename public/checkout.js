@@ -135,7 +135,7 @@
     if (old) old.parentNode.removeChild(old);
     var trigger = el('button', 'arthixpay-pay', 'Pay with your bank app');
     trigger.type = 'button';
-    card.appendChild(trigger);
+    card.insertBefore(trigger, qrBox);
     var root = el('div'); root.id = 'arthixpay-bank-root';
     var overlay = el('div', 'arthixpay-bank-overlay');
     var sheet = el('section', 'arthixpay-bank-sheet');
@@ -200,7 +200,7 @@
       var b = el('button', 'arthixpay-bank-item'); b.type = 'button';
       if (a.logo) { var img = document.createElement('img'); img.src = a.logo; img.alt = ''; img.loading = 'lazy'; b.appendChild(img); }
       else b.appendChild(el('span', 'arthixpay-bank-fallback', (a.name || '?').charAt(0)));
-      b.appendChild(el('span', null, a.name)); b.dataset.name = (a.name || '').toLowerCase();
+      b.appendChild(el('span', null, a.name)); b.dataset.name = ((a.name || '') + ' ' + (a.app || '')).toLowerCase();
       b.onclick = function () { launch(a); };
       (a.kind === 'deep' ? deepGrid : scanGrid).appendChild(b); buttons.push(b);
     });
