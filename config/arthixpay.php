@@ -42,7 +42,9 @@ return [
 
     'fonepay' => [
         'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
-        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
+        // The FoneBiz portal can be slow to connect from cloud servers: give it room.
+        'connect_timeout' => (int) env('ARTHIXPAY_FONEPAY_CONNECT_TIMEOUT', 12),
+        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 25),
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],
 

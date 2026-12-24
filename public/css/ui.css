@@ -228,3 +228,10 @@ body { text-rendering: optimizeLegibility; }
 .app .gw-heading + .gw-list { margin-top: 0; }
 .app .gw-summary + .gw-heading { margin-top: 22px; }
 .app .gw-list { margin: 0; }
+
+/* Fonepay connection check */
+.gw-check { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 14px; }
+.gw-check p { margin: 0; color: var(--muted); font-size: .875rem; }
+.gw-check p.is-ok { color: #146C34; }
+.gw-check p.is-slow { color: #8A5A00; }
+.gw-check p.is-bad { color: #B42318; }
