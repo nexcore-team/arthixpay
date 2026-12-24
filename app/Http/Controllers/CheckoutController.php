@@ -18,25 +18,58 @@ use Illuminate\View\View;
  */
 class CheckoutController extends Controller
 {
-    public function show(string $reference): View
-    {
-        return $this->test($reference);
-    }
-
-    /** Hosted checkout with the mobile bank-app chooser and QR fallback. */
-    public function test(string $reference): View
+    public function show(Request $request, string $reference): View
     {
         $tx = $this->find($reference);
         $minutes = (int) config('arthixpay.fonepay.qr_timeout_minutes', 10);
+        $expiresAt = ($tx->created_at ?? now())->copy()->addMinutes($minutes);
 
-        return view('pages.checkout-banks', [
+        return view('pages.checkout', [
             'tx' => $tx,
             'walletError' => $this->walletError($tx),
             'business' => $tx->business,
             'amount' => number_format($tx->amount / 100, 2),
-            'expiresAt' => optional($tx->created_at)->addMinutes($minutes),
-            'apps' => config('arthixpay.bank_apps', []),
+            'secondsLeft' => max(0, $expiresAt->getTimestamp() - time()),
+            'showQr' => $request->boolean('pay'),
+            'providers' => config('arthixpay.providers', []),
         ]);
+    }
+
+    /**
+     * POST /pay/{reference}/open — save the optional contact details the customer
+     * entered, then show the Fonepay QR step.
+     */
+    public function open(Request $request, string $reference): RedirectResponse
+    {
+        $tx = $this->find($reference);
+
+        if ($tx->status !== 'pending') {
+            return redirect()->route('checkout', $tx->reference);
+        }
+
+        $data = $request->validate([
+            'phone' => ['nullable', 'string', 'max:30'],
+            'name' => ['nullable', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:120'],
+        ], [
+            'email.email' => 'Enter a valid email address.',
+        ]);
+
+        $updates = [];
+        if (($name = trim((string) ($data['name'] ?? ''))) !== '') {
+            $updates['customer'] = $name;
+        }
+        if (($phone = trim((string) ($data['phone'] ?? ''))) !== '') {
+            $updates['customer_phone'] = $phone;
+        }
+        if (($email = trim((string) ($data['email'] ?? ''))) !== '') {
+            $updates['customer_email'] = $email;
+        }
+        if ($updates !== []) {
+            $tx->forceFill($updates)->save();
+        }
+
+        return redirect()->route('checkout', ['reference' => $tx->reference, 'pay' => 1]);
     }
 
     /**
@@ -60,7 +93,6 @@ class CheckoutController extends Controller
             'qr_text' => $tx->status === 'pending' && ! $walletError ? $tx->qr_text : null,
             'return_url' => $tx->status === 'paid' ? $tx->return_url : null,
             'error' => $walletError ? ['code' => $this->errorCode($walletError), 'message' => $walletError] : null,
-            'apps' => $tx->status === 'pending' && ! $walletError ? $this->apps() : [],
         ]);
     }
 
@@ -120,26 +152,6 @@ class CheckoutController extends Controller
         }
 
         return WalletGuard::blocked($tx->business, (int) $tx->amount, (string) ($tx->mode ?? 'live'), $tx->id)?->getMessage();
-    }
-
-    /** @return array<int, array<string, string>> */
-    private function apps(): array
-    {
-        return array_map(function (array $app): array {
-            $logo = (string) ($app['logo'] ?? '');
-            $logoExists = $logo !== '' && is_file(public_path('img/providers/'.$logo.'.webp'));
-
-            return [
-                'id' => (string) $app['id'],
-                'name' => (string) $app['name'],
-                'scheme' => (string) ($app['scheme'] ?? ''),
-                'applink' => (string) ($app['applink'] ?? ''),
-                'android' => (string) ($app['android'] ?? ''),
-                'ios' => (string) ($app['ios'] ?? ''),
-                'kind' => (string) $app['kind'],
-                'logo' => $logoExists ? asset('img/providers/'.$logo.'.webp') : '',
-            ];
-        }, config('arthixpay.bank_apps', []));
     }
 
     private function errorCode(string $message): string

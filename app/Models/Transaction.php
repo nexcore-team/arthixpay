@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
-    protected $fillable = ['reference', 'order_id', 'remarks', 'customer', 'channel', 'mode', 'amount', 'status',
+    protected $fillable = ['payment_link_id', 'reference', 'order_id', 'remarks', 'customer', 'customer_phone',
+        'customer_email', 'customer_address', 'channel', 'mode', 'amount', 'status',
         'qr_text', 'return_url', 'idempotency_key', 'fonepay_txn_id', 'fonepay_ref',
         'last_check_at', 'paid_at', 'webhook_sent_at', 'created_at'];
 
@@ -30,5 +31,10 @@ class Transaction extends Model
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);
+    }
+
+    public function paymentLink(): BelongsTo
+    {
+        return $this->belongsTo(PaymentLink::class);
     }
 }

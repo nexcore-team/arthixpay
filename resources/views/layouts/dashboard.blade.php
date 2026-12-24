@@ -6,6 +6,7 @@
         ],
         'Payments' => [
             ['app.transactions', 'Transactions', 'swap'],
+            ['app.payment-links', 'Payment Links', 'link'],
             ['app.gateways', 'Payment Gateway', 'bank'],
             ['app.wallet', 'Wallet Ledger', 'wallet'],
         ],
@@ -58,7 +59,7 @@
                 <div class="side-group">
                     <p class="side-label">{{ $group }}</p>
                     @foreach ($items as $item)
-                        <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0])) aria-current="page" @endif><i class="side-ico"><x-icon :name="$item[2]" /></i><span>{{ $item[1] }}</span></a>
+                        <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0], $item[0].'.*')) aria-current="page" @endif><i class="side-ico"><x-icon :name="$item[2]" /></i><span>{{ $item[1] }}</span></a>
                     @endforeach
                 </div>
             @endforeach
