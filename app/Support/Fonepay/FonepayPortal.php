@@ -468,20 +468,28 @@ class FonepayPortal
         } catch (\Throwable $e) {
             // Endpoint + exception class are useful for diagnosis; request bodies,
             // usernames, passwords, cookies and authorization tokens are never logged.
-            Log::warning('Fonepay HTTP request could not be completed', [
+            $diagnostic = [
+                'event' => 'fonepay_http_connection_failed',
                 'method' => strtoupper($method),
                 'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
                 'exception_type' => get_class($e),
-            ]);
+            ];
+            Log::warning('Fonepay HTTP request could not be completed', $diagnostic);
+            // Vercel captures PHP stderr; Laravel's default file logger is not
+            // available in the Vercel runtime log viewer.
+            error_log('ARTHIXPAY_FONEPAY '.json_encode($diagnostic, JSON_UNESCAPED_SLASHES));
             throw $e;
         }
 
         if ($response->failed()) {
-            Log::warning('Fonepay returned an HTTP error', [
+            $diagnostic = [
+                'event' => 'fonepay_http_error',
                 'method' => strtoupper($method),
                 'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
                 'http_status' => $response->status(),
-            ]);
+            ];
+            Log::warning('Fonepay returned an HTTP error', $diagnostic);
+            error_log('ARTHIXPAY_FONEPAY '.json_encode($diagnostic, JSON_UNESCAPED_SLASHES));
         }
 
         return [
