@@ -2,7 +2,7 @@
 @php
     $tabs = [
         ['dashboard', 'Home', 'grid', ['dashboard']],
-        ['app.transactions', 'Payments', 'swap', ['app.transactions', 'app.payment-links', 'app.payment-links.create']],
+        ['app.transactions', 'Payments', 'swap', ['app.transactions']],
         ['app.gateways', 'Gateway', 'bank', ['app.gateways']],
         ['app.keys', 'Developer', 'code', ['app.keys', 'app.docs']],
         ['app.profile', 'Profile', 'user', ['app.profile', 'app.team', 'app.verification']],

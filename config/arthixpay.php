@@ -16,8 +16,7 @@
 
 return [
 
-    // Public API address used in every code sample and docs page.
-    'api_base' => env('ARTHIXPAY_API_BASE', 'https://arthixpay-api2.vercel.app/api/v1'),
+    'api_base' => env('ARTHIXPAY_API_BASE', 'https://api.arthixpay.com/v1'),
 
     // Platform operators who can open /admin. Comma-separated emails in .env.
     'admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('ARTHIXPAY_ADMIN_EMAILS', '')))))),
@@ -26,7 +25,7 @@ return [
     'payment_expiry_minutes' => (int) env('PAYMENT_EXPIRY_MINUTES', 10),
 
     // Shows a draft notice beside the API examples. Set to false when /docs matches your real API.
-    'docs_draft' => false,
+    'docs_draft' => true,
 
     'contact' => [
         'inbox' => env('ARTHIXPAY_CONTACT_INBOX'),
@@ -42,16 +41,8 @@ return [
     ],
 
     'fonepay' => [
-        // Point this at a relay in Nepal if the server cannot reach Fonepay directly
-        // (Fonepay silently drops connections from many cloud/Vercel IP ranges).
         'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
-        // Optional HTTP/SOCKS proxy for portal requests, e.g. http://user:pass@nepal-proxy:8080
-        'proxy' => env('ARTHIXPAY_FONEPAY_PROXY'),
-        // Optional shared secret sent to a relay started with RELAY_TOKEN.
-        'relay_token' => env('ARTHIXPAY_FONEPAY_RELAY_TOKEN'),
-        // The portal can be slow; allow a longer connection and response window.
-        'connect_timeout' => (int) env('ARTHIXPAY_FONEPAY_CONNECT_TIMEOUT', 10),
-        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 30),
+        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],
 
