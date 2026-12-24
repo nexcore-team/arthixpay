@@ -87,8 +87,8 @@
 <script src="{{ asset('js/qrcode.min.js') }}"></script>
 <script>
 (function(){
-    var apps=@json($apps), qrText=@json($tx->qr_text), ref=@json($tx->reference), amount=@json($amount), shop=@json($business->name);
-    var statusUrl=@json(route('checkout.status',$tx->reference)), returnUrl=@json($tx->return_url), mode=@json($tx->mode);
+    var apps=@json($apps), qrText=@json($tx->qr_text), ref=@json($tx->reference);
+    var statusUrl=@json(route('checkout.status',$tx->reference)), returnUrl=@json($tx->return_url);
     var byId={}; apps.forEach(function(a){byId[a.id]=a;});
     var $=function(id){return document.getElementById(id);};
     if(window.QRCode && qrText) new QRCode($('qr-code'),{text:qrText,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
@@ -103,7 +103,7 @@
     function launch(a){
         document.body.classList.remove('open');
         var fallback=';S.browser_fallback_url='+encodeURIComponent(storeUrl(a)),url='';
-        if(a.applink){url=isAndroid&&a.android?'intent://'+a.applink.replace(/^https:\\/\\//,'')+'#Intent;scheme=https;package='+a.android+fallback+';end':a.applink;}
+        if(a.applink){url=isAndroid&&a.android?'intent://'+a.applink.replace(/^https:\/\//,'')+'#Intent;scheme=https;package='+a.android+fallback+';end':a.applink;}
         else if(a.scheme){var host=a.kind==='deep'?'payment':'',payload=a.kind==='deep'?'/?qrPayload='+encodeURIComponent(qrText):'';url=isAndroid&&a.android?'intent://'+host+payload+'#Intent;scheme='+a.scheme+';package='+a.android+fallback+';end':a.scheme+'://'+host+payload;}
         if(a.kind==='scan'){
             var canvas=$('qr-code').querySelector('canvas'),img=$('qr-code').querySelector('img'),data=canvas?canvas.toDataURL('image/png'):(img?img.src:'');
@@ -117,7 +117,6 @@
     function poll(){fetch(statusUrl,{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json();}).then(function(d){if(d.status==='paid'){location.href=d.return_url||returnUrl||location.href;return;}if(d.status==='expired'||d.status==='failed'){location.reload();return;}setTimeout(poll,4000);}).catch(function(){setTimeout(poll,6000);});}
     setTimeout(poll,4000);document.addEventListener('visibilitychange',function(){if(!document.hidden)poll();});
     var expiry=$('expiry');if(expiry){var ends=Number(expiry.dataset.ends)*1000;function tick(){var left=Math.max(0,Math.round((ends-Date.now())/1000));expiry.querySelector('b').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left)setTimeout(tick,1000);}tick();}
-    if(mode==='test'){} 
 })();
 </script>
 @endif
