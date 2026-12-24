@@ -97,10 +97,6 @@ class GatewayController extends DashboardController
             $result = $pay->start($orderId, (int) round($data['amount'] * 100), 'Live test', ['remarks' => $remarks]);
         } catch (WalletBlocked $e) {
             return response()->json(['error' => $e->getMessage(), 'code' => $e->errorCode], 402);
-        } catch (\Illuminate\Http\Client\ConnectionException $e) {
-            report($e);
-
-            return response()->json(['error' => 'Could not reach Fonepay from this server (network timeout). On Vercel/cloud hosts, route Fonepay through a relay or proxy in Nepal: set ARTHIXPAY_FONEPAY_PORTAL_BASE or ARTHIXPAY_FONEPAY_PROXY (see deploy/FONEPAY_RELAY.md).'], 422);
         } catch (Throwable $e) {
             report($e);
 
