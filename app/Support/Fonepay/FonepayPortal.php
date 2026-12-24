@@ -465,7 +465,7 @@ class FonepayPortal
             $response = $body !== null
                 ? $request->send($method, $this->base.$path, ['json' => $body])
                 : $request->send($method, $this->base.$path);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             // Endpoint + exception class are useful for diagnosis; request bodies,
             // usernames, passwords, cookies and authorization tokens are never logged.
             Log::warning('Fonepay HTTP request could not be completed', [
