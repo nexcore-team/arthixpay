@@ -127,7 +127,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
                 Route::post('/payment-gateway/{channel}/toggle', [GatewayController::class, 'toggle'])->where('channel', '[a-z_]+')->name('gateways.toggle');
                 Route::post('/payment-gateway/fonepay/test-qr', [GatewayController::class, 'qr'])->name('gateways.qr');
                 Route::post('/payment-gateway/fonepay/warm', [GatewayController::class, 'warm'])->name('gateways.warm');
-                Route::post('/payment-gateway/fonepay/check-connection', [GatewayController::class, 'checkConnection'])->name('gateways.check');
                 Route::put('/subscription', [SubscriptionController::class, 'update'])->name('subscription.update');
                 Route::post('/team', [TeamController::class, 'invite'])->name('team.invite');
                 Route::put('/team/{member}', [TeamController::class, 'role'])->whereNumber('member')->name('team.role');

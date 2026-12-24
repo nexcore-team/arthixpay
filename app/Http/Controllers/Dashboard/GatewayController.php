@@ -106,66 +106,6 @@ class GatewayController extends DashboardController
         return response()->json(['reference' => $result['reference'], 'qr' => $result['qr'], 'remarks' => $remarks ?? $result['reference'], 'ms' => (int) round((hrtime(true) - $started) / 1e6)]);
     }
 
-    /**
-     * Shows how this server reaches Fonepay: where the time goes (DNS, connect, TLS, answer).
-     * Sends a harmless look-up for a made-up username; nothing is logged in or changed.
-     */
-    public function checkConnection(Request $request): JsonResponse
-    {
-        $this->authorizeArea($request, 'gateways');
-
-        $stats = [];
-        $status = null;
-        $error = null;
-        $started = microtime(true);
-        try {
-            $response = \Illuminate\Support\Facades\Http::connectTimeout(15)->timeout(25)
-                ->withHeaders(['Origin' => 'https://fonebiz.fonepay.com', 'Referer' => 'https://fonebiz.fonepay.com/', 'Accept' => 'application/json'])
-                ->withOptions(['on_stats' => function (\GuzzleHttp\TransferStats $s) use (&$stats): void {
-                    $stats = $s->getHandlerStats();
-                }])
-                ->post(rtrim((string) config('arthixpay.fonepay.portal_base'), '/').'/auth/authentication/email-lookup', [
-                    'emailOrUsername' => 'connection-check-'.bin2hex(random_bytes(3)),
-                    'clientCode' => 'CORPORATE_USER',
-                ]);
-            $status = $response->status();
-        } catch (Throwable $e) {
-            $error = $e->getMessage();
-        }
-
-        $ms = fn (string $key) => isset($stats[$key]) ? (int) round($stats[$key] * 1000) : null;
-        $total = (int) round((microtime(true) - $started) * 1000);
-
-        if ($error !== null) {
-            $verdict = 'bad';
-            $text = 'This server could not connect to Fonepay: '.\Illuminate\Support\Str::limit($error, 160);
-        } elseif ($status === 403 || $status === 429) {
-            $verdict = 'bad';
-            $text = "Fonepay refused this server (HTTP {$status}). It is likely blocking this server's network or region.";
-        } elseif ($status >= 500) {
-            $verdict = 'bad';
-            $text = "Fonepay answered with an error (HTTP {$status}). Try again in a minute.";
-        } elseif ($total > 4000) {
-            $verdict = 'slow';
-            $text = 'Fonepay is reachable but slow from this server ('.round($total / 1000, 1).' s for one call). Connecting needs 4 calls, QR needs 1.';
-        } else {
-            $verdict = 'ok';
-            $text = 'Fonepay is reachable and quick from this server.';
-        }
-
-        return response()->json([
-            'verdict' => $verdict,
-            'message' => $text,
-            'http' => $status,
-            'region' => getenv('VERCEL_REGION') ?: (getenv('RENDER_REGION') ?: null),
-            'dns_ms' => $ms('namelookup_time'),
-            'connect_ms' => $ms('connect_time'),
-            'tls_ms' => $ms('appconnect_time'),
-            'answer_ms' => $ms('starttransfer_time'),
-            'total_ms' => $total,
-        ]);
-    }
-
     /** Sign in to Fonepay in the background while the merchant looks at the page, so the QR is fast. */
     public function warm(Request $request): JsonResponse
     {

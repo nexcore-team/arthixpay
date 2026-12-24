@@ -33,13 +33,6 @@
     <strong>{{ count($liveNow) }} <small>of {{ $usable }} on</small></strong>
 </section>
 
-@if ($may)
-    <div class="gw-check" id="gw-check" data-url="{{ route('app.gateways.check') }}">
-        <button class="app-button" type="button" id="gw-check-btn">Check connection to Fonepay</button>
-        <p id="gw-check-out" role="status" aria-live="polite"></p>
-    </div>
-@endif
-
 @foreach ([['Connected', $connected], ['Available to connect', $available], ['Coming soon', $coming]] as [$heading, $group])
     @if (count($group) > 0)
         <h2 class="gw-heading">{{ $heading }}<span>{{ count($group) }}</span></h2>

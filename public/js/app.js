@@ -439,29 +439,3 @@
     });
     window.addEventListener('pageshow', () => document.documentElement.classList.remove('is-navigating'));
 })();
-
-/* "Check connection to Fonepay": shows where the time goes between this server and Fonepay. */
-(function () {
-    const box = document.getElementById('gw-check');
-    const token = document.querySelector('meta[name="csrf-token"]');
-    if (!box || !token) return;
-    const btn = document.getElementById('gw-check-btn');
-    const out = document.getElementById('gw-check-out');
-    btn.addEventListener('click', async () => {
-        btn.disabled = true;
-        out.className = '';
-        out.textContent = 'Checking… this can take up to 30 seconds.';
-        try {
-            const res = await fetch(box.dataset.url, { method: 'POST', headers: { 'X-CSRF-TOKEN': token.content, 'Accept': 'application/json' }, credentials: 'same-origin' });
-            const d = await res.json();
-            const part = (label, v) => (v === null || v === undefined ? '' : ` · ${label} ${v} ms`);
-            out.className = 'is-' + d.verdict;
-            out.textContent = d.message + (d.region ? ` (server region ${d.region})` : '') +
-                part('DNS', d.dns_ms) + part('connect', d.connect_ms) + part('TLS', d.tls_ms) + part('first answer', d.answer_ms) + part('total', d.total_ms);
-        } catch (e) {
-            out.className = 'is-bad';
-            out.textContent = 'The check itself did not finish. Please try again.';
-        }
-        btn.disabled = false;
-    });
-})();
