@@ -39,6 +39,7 @@ Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
 // Hosted checkout — the page a customer is sent to by checkout_url.
 Route::get('/pay/{reference}', [CheckoutController::class, 'show'])->where('reference', '[A-Za-z0-9]+')->name('checkout');
+Route::get('/pay/{reference}/test', [CheckoutController::class, 'test'])->where('reference', '[A-Za-z0-9]+')->name('checkout.test');
 Route::get('/pay/{reference}/info', [CheckoutController::class, 'info'])->where('reference', '[A-Za-z0-9]+')->name('checkout.info');
 Route::get('/pay/{reference}/status', [CheckoutController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('checkout.status');
 Route::post('/pay/{reference}/simulate', [CheckoutController::class, 'simulate'])->where('reference', '[A-Za-z0-9]+')->name('checkout.simulate');
