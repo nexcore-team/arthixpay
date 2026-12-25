@@ -5,7 +5,6 @@ namespace App\Support\Fonepay;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
@@ -44,8 +43,8 @@ class FonepayPortal
      */
     public function __construct(string $username, string $password, ?string $merchantId, string $storageDir)
     {
-        $this->username = trim($username);
-        $this->password = $password; // never trim: a leading/trailing space could be a real character of the password
+        $this->username = $username;
+        $this->password = $password;
         $this->merchantId = $merchantId ?: null;
         $this->base = rtrim((string) config('arthixpay.fonepay.portal_base'), '/');
         $this->tz = new DateTimeZone('Asia/Kathmandu');
@@ -225,33 +224,9 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
-        $this->requireAuthResponse($lookup, 'username lookup');
-        // FoneBiz has returned this list at both the root and under "data" across
-        // portal versions, so check both. Log structure only, never the lookup response's values.
-        $lookupBody = $lookup['body'];
-        $corporateOptions = $lookupBody['corporateOptions'] ?? null;
-        if (! is_array($corporateOptions) || $corporateOptions === []) {
-            $corporateOptions = is_array($lookupBody['data'] ?? null)
-                ? ($lookupBody['data']['corporateOptions'] ?? []) : [];
-        }
-        if (! is_array($corporateOptions)) {
-            $corporateOptions = [];
-        }
-        $corpCode = null;
-        foreach ($corporateOptions as $option) {
-            if (is_array($option) && is_string($option['corporateCode'] ?? null) && $option['corporateCode'] !== '') {
-                $corpCode = $option['corporateCode'];
-                break;
-            }
-        }
-
+        $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
         if (! $corpCode) {
-            Log::channel('fonepay')->warning('Fonepay username lookup returned no corporate option', [
-                'http_status' => $lookup['status'],
-                'response_keys' => array_keys($lookupBody),
-                'data_keys' => is_array($lookupBody['data'] ?? null) ? array_keys($lookupBody['data']) : [],
-            ]);
-            throw new RuntimeException('FoneBiz did not return a corporate account for this username. Check your corporate username and account access with Fonepay.');
+            throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
         }
 
         $login = $this->http('POST', '/auth/authentication/corporate-login', [
@@ -260,7 +235,6 @@ class FonepayPortal
             'clientCode' => $this->clientCode,
             'corporateCode' => $corpCode,
         ]);
-        $this->requireAuthResponse($login, 'corporate login');
         $b = $login['body'];
 
         if (! empty($b['requires2FA']) || (! empty($b['otpEnabled']) && empty($b['accessToken']))) {
@@ -271,36 +245,11 @@ class FonepayPortal
         }
 
         // The portal calls this right after login; do the same so later calls work.
-        $detail = $this->http('POST', '/api/user/corporate-user-detail', [], $b['accessToken']);
-        $this->requireAuthResponse($detail, 'corporate account check');
+        $this->http('POST', '/api/user/corporate-user-detail', [], $b['accessToken']);
 
         $this->saveToken($b['accessToken'], $b['expireTime'] ?? null);
 
         return $b['accessToken'];
-    }
-
-    /** Distinguish provider outages and access restrictions from missing accounts. */
-    private function requireAuthResponse(array $response, string $step): void
-    {
-        $status = $response['status'];
-        if ($status === 522 || $status === 524) {
-            throw new RuntimeException('The Fonepay connection timed out during '.$step.'. Please retry later.');
-        }
-        if ($status === 429) {
-            throw new RuntimeException('FoneBiz is rate limiting requests. Wait a few minutes before retrying.');
-        }
-        if ($status >= 500) {
-            throw new RuntimeException('FoneBiz is temporarily unavailable during '.$step.'. Please retry later.');
-        }
-        if ($status === 401 || $status === 403) {
-            throw new RuntimeException('FoneBiz denied the '.$step.' request. Check account access or contact Fonepay.');
-        }
-        if ($status < 200 || $status >= 300 || ($response['body']['isSuccess'] ?? true) === false) {
-            throw new RuntimeException('FoneBiz rejected the '.$step.' request. Check your corporate account details or contact Fonepay.');
-        }
-        if ($response['body'] === []) {
-            throw new RuntimeException('FoneBiz returned an unexpected response during '.$step.'. Please contact support.');
-        }
     }
 
     private function token(bool $forceNew = false): string
@@ -486,13 +435,6 @@ class FonepayPortal
             $headers['Authorization'] = 'Bearer '.$raw;
         }
 
-        // Present only when ARTHIXPAY_FONEPAY_PORTAL_BASE points at the Cloudflare relay
-        // (cloudflare-worker/); the relay checks it before forwarding anything to Fonepay.
-        $relaySecret = (string) config('arthixpay.fonepay.relay_secret', '');
-        if ($relaySecret !== '' && parse_url($this->base, PHP_URL_HOST) !== 'corporate-kong.fonepay.com') {
-            $headers['X-ArthixPay-Relay-Secret'] = $relaySecret;
-        }
-
         $request = Http::withHeaders($headers)
             ->withOptions([
                 'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
@@ -502,42 +444,9 @@ class FonepayPortal
             ->retry(2, 200, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
             ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
 
-        try {
-            $response = $body !== null
-                ? $request->send($method, $this->base.$path, ['json' => $body])
-                : $request->send($method, $this->base.$path);
-        } catch (\Throwable $e) {
-            // Endpoint + exception class only: never the request body, credentials,
-            // cookies or exception message, any of which could carry sensitive data.
-            $diagnostic = [
-                'event' => 'fonepay_http_connection_failed',
-                'method' => strtoupper($method),
-                'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
-                'exception_type' => get_class($e),
-            ];
-            // Guzzle's handler context can contain request headers and URLs.
-            // Extract only the numeric cURL error code for safe network diagnosis.
-            for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
-                if ($cause instanceof \GuzzleHttp\Exception\ConnectException) {
-                    $errno = $cause->getHandlerContext()['errno'] ?? null;
-                    if (is_int($errno)) {
-                        $diagnostic['curl_errno'] = $errno;
-                    }
-                    break;
-                }
-            }
-            Log::channel('fonepay')->warning('Fonepay HTTP request could not be completed', $diagnostic);
-            throw $e;
-        }
-
-        if ($response->failed()) {
-            Log::channel('fonepay')->warning('Fonepay returned an HTTP error', [
-                'event' => 'fonepay_http_error',
-                'method' => strtoupper($method),
-                'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
-                'http_status' => $response->status(),
-            ]);
-        }
+        $response = $body !== null
+            ? $request->send($method, $this->base.$path, ['json' => $body])
+            : $request->send($method, $this->base.$path);
 
         return [
             'status' => $response->status(),

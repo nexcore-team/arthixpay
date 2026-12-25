@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\WebhookAttempt;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
@@ -145,15 +144,5 @@ class Business extends Model
     public function invitations(): HasMany
     {
         return $this->hasMany(TeamInvitation::class);
-    }
-
-    public function webhookAttempts(): HasMany
-    {
-        return $this->hasMany(WebhookAttempt::class);
-    }
-
-    public function paymentLinks(): HasMany
-    {
-        return $this->hasMany(PaymentLink::class);
     }
 }

@@ -68,7 +68,6 @@
                 @endif
             </div>
         @endif
-        <p class="app-small"><a class="app-link" href="{{ route('app.webhook.logs') }}">View webhook deliveries &amp; resend &rarr;</a></p>
     </section>
 
     <section class="app-panel app-safe" aria-labelledby="safe-title">

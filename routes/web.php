@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
-use App\Http\Controllers\Admin\FonepayWalletSettingsController;
 use App\Http\Controllers\Auth\EmailCodeController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
@@ -12,17 +11,13 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\Dashboard\CredentialController;
 use App\Http\Controllers\Dashboard\GatewayController;
 use App\Http\Controllers\Dashboard\OverviewController;
-use App\Http\Controllers\Dashboard\PaymentLinkController as DashboardPaymentLinkController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\SubscriptionController;
 use App\Http\Controllers\Dashboard\TeamController;
 use App\Http\Controllers\Dashboard\TransactionController;
 use App\Http\Controllers\Dashboard\VerificationController;
 use App\Http\Controllers\Dashboard\WalletController;
-use App\Http\Controllers\Dashboard\WalletTopUpController;
-use App\Http\Controllers\Dashboard\WebhookLogController;
 use App\Http\Controllers\PageController;
-use App\Http\Controllers\PaymentLinkController;
 use App\Http\Middleware\LoadBusiness;
 use App\Http\Middleware\PlatformAdmin;
 use Illuminate\Support\Facades\Route;
@@ -44,11 +39,6 @@ Route::get('/pay/{reference}', [CheckoutController::class, 'show'])->where('refe
 Route::get('/pay/{reference}/info', [CheckoutController::class, 'info'])->where('reference', '[A-Za-z0-9]+')->name('checkout.info');
 Route::get('/pay/{reference}/status', [CheckoutController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('checkout.status');
 Route::post('/pay/{reference}/simulate', [CheckoutController::class, 'simulate'])->where('reference', '[A-Za-z0-9]+')->name('checkout.simulate');
-
-// Payment links — a shareable customer page that starts a normal Fonepay checkout.
-Route::get('/l/{code}', [PaymentLinkController::class, 'show'])->where('code', '[A-Za-z0-9]+')->name('payment-link.show');
-Route::post('/l/{code}', [PaymentLinkController::class, 'pay'])->where('code', '[A-Za-z0-9]+')->middleware('throttle:20,1')->name('payment-link.pay');
-Route::post('/l/{code}/warm', [PaymentLinkController::class, 'warm'])->where('code', '[A-Za-z0-9]+')->middleware('throttle:30,1')->name('payment-link.warm');
 Route::get('/refunds', [PageController::class, 'refunds'])->name('refunds');
 Route::get('/acceptable-use', [PageController::class, 'acceptableUse'])->name('acceptable-use');
 Route::get('/security', [PageController::class, 'security'])->name('security');
@@ -97,9 +87,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::get('/plans', [AdminController::class, 'plans'])->name('plans');
         Route::post('/plans', [AdminController::class, 'savePlans'])->name('plans.save');
         Route::get('/providers', [AdminController::class, 'providers'])->name('providers');
-        Route::get('/fonepay-wallet', [FonepayWalletSettingsController::class, 'edit'])->name('fonepay-wallet');
-        Route::post('/fonepay-wallet', [FonepayWalletSettingsController::class, 'save'])->name('fonepay-wallet.save');
-        Route::post('/fonepay-wallet/activate', [FonepayWalletSettingsController::class, 'activate'])->name('fonepay-wallet.activate');
         Route::get('/users', [AdminController::class, 'users'])->name('users');
     });
 
@@ -112,13 +99,8 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::get('/payment-gateway/fonepay/test-status', [GatewayController::class, 'qrStatus'])->name('gateways.qr.status');
             Route::get('/wallet-ledger', [WalletController::class, 'index'])->name('wallet');
             Route::get('/wallet-ledger/export', [WalletController::class, 'export'])->name('wallet.export');
-            Route::post('/wallet-ledger/top-up', [WalletTopUpController::class, 'store'])->name('wallet.topup.store');
-            Route::get('/wallet-ledger/top-up/{reference}', [WalletTopUpController::class, 'show'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.show');
-            Route::get('/wallet-ledger/top-up/{reference}/status', [WalletTopUpController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.status');
             Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions');
             Route::get('/transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
-            Route::get('/payment-links', [DashboardPaymentLinkController::class, 'index'])->name('payment-links');
-            Route::get('/payment-links/create', [DashboardPaymentLinkController::class, 'create'])->name('payment-links.create');
             Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription');
             Route::get('/team', [TeamController::class, 'index'])->name('team');
             Route::get('/verification', [VerificationController::class, 'index'])->name('verification');
@@ -130,9 +112,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::middleware('throttle:account')->group(function () {
                 Route::post('/api-credentials', [CredentialController::class, 'store'])->name('keys.store');
                 Route::delete('/api-credentials/{key}', [CredentialController::class, 'destroy'])->whereNumber('key')->name('keys.destroy');
-                Route::post('/payment-links', [DashboardPaymentLinkController::class, 'store'])->name('payment-links.store');
-                Route::post('/payment-links/{link}/toggle', [DashboardPaymentLinkController::class, 'toggle'])->whereNumber('link')->name('payment-links.toggle');
-                Route::delete('/payment-links/{link}', [DashboardPaymentLinkController::class, 'destroy'])->whereNumber('link')->name('payment-links.destroy');
                 Route::put('/webhook', [CredentialController::class, 'webhook'])->name('webhook');
                 Route::post('/webhook/secret', [CredentialController::class, 'rotate'])->name('webhook.rotate');
                 Route::put('/payment-gateway/{channel}', [GatewayController::class, 'update'])->where('channel', '[a-z_]+')->name('gateways.update');
@@ -149,9 +128,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
                 Route::delete('/profile/photo', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
                 Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
                 Route::post('/verification', [VerificationController::class, 'store'])->name('verification.store');
-
-                Route::get('/webhook-logs', [WebhookLogController::class, 'index'])->name('webhook.logs');
-                Route::post('/webhook-logs/{attempt}/resend', [WebhookLogController::class, 'resend'])->whereNumber('attempt')->name('webhook.resend');
             });
         });
     });

@@ -6,13 +6,11 @@
         ],
         'Payments' => [
             ['app.transactions', 'Transactions', 'swap'],
-            ['app.payment-links', 'Payment Links', 'link'],
             ['app.gateways', 'Payment Gateway', 'bank'],
             ['app.wallet', 'Wallet Ledger', 'wallet'],
         ],
         'Developers' => [
             ['app.keys', 'API Credentials', 'key'],
-            ['app.webhook.logs', 'Webhook Log', 'webhook'],
             ['app.docs', 'Developer Documentation', 'book'],
         ],
         'Business' => [
@@ -59,7 +57,7 @@
                 <div class="side-group">
                     <p class="side-label">{{ $group }}</p>
                     @foreach ($items as $item)
-                        <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0], $item[0].'.*')) aria-current="page" @endif><i class="side-ico"><x-icon :name="$item[2]" /></i><span>{{ $item[1] }}</span></a>
+                        <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0])) aria-current="page" @endif><i class="side-ico"><x-icon :name="$item[2]" /></i><span>{{ $item[1] }}</span></a>
                     @endforeach
                 </div>
             @endforeach
@@ -96,9 +94,6 @@
         <main id="main">
             @if (session('status'))
                 <p class="app-flash" role="status"><x-icon name="check" />{{ session('status') }}</p>
-            @endif
-            @if (session('gateway_error'))
-                <p class="app-flash is-bad" role="alert"><x-icon name="alert" />{{ session('gateway_error') }}</p>
             @endif
             @if ($business->balance() <= 0)
                 <p class="app-flash is-bad" role="alert"><x-icon name="alert" /><span><b>Please Refill Your ARTHIXPAY Wallet To Generate QR.</b> Your wallet is empty, so no QR can be made and your customers see this message at checkout. <a href="{{ route('app.wallet') }}">Add money to your wallet</a></span></p>

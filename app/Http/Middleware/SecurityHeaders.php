@@ -8,12 +8,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
-    /** Public marketing pages whose HTML does not change per visitor. */
-    private const PUBLIC_ROUTES = [
-        'home', 'faq', 'docs', 'demo', 'terms', 'privacy',
-        'refunds', 'acceptable-use', 'security', 'contact',
-    ];
-
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -22,14 +16,6 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-
-        // Let browsers keep a copy of anonymous marketing pages so returning
-        // visitors get them instantly instead of waiting on PHP again.
-        $route = $request->route()?->getName();
-        if ($request->isMethod('GET') && $route && in_array($route, self::PUBLIC_ROUTES, true)
-            && ! $request->user() && $response->isSuccessful()) {
-            $response->headers->set('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
-        }
 
         return $response;
     }
