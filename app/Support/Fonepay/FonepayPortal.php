@@ -225,22 +225,33 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
+        $this->requireAuthResponse($lookup, 'username lookup');
         // FoneBiz has returned this list at both the root and under "data" across
         // portal versions, so check both. Log structure only, never the lookup response's values.
         $lookupBody = $lookup['body'];
-        $corporateOptions = $lookupBody['corporateOptions'] ?? $lookupBody['data']['corporateOptions'] ?? [];
+        $corporateOptions = $lookupBody['corporateOptions'] ?? null;
+        if (! is_array($corporateOptions) || $corporateOptions === []) {
+            $corporateOptions = is_array($lookupBody['data'] ?? null)
+                ? ($lookupBody['data']['corporateOptions'] ?? []) : [];
+        }
         if (! is_array($corporateOptions)) {
             $corporateOptions = [];
         }
-        $corpCode = $corporateOptions[0]['corporateCode'] ?? null;
+        $corpCode = null;
+        foreach ($corporateOptions as $option) {
+            if (is_array($option) && is_string($option['corporateCode'] ?? null) && $option['corporateCode'] !== '') {
+                $corpCode = $option['corporateCode'];
+                break;
+            }
+        }
 
         if (! $corpCode) {
-            Log::warning('Fonepay username lookup returned no corporate option', [
+            Log::channel('fonepay')->warning('Fonepay username lookup returned no corporate option', [
                 'http_status' => $lookup['status'],
                 'response_keys' => array_keys($lookupBody),
                 'data_keys' => is_array($lookupBody['data'] ?? null) ? array_keys($lookupBody['data']) : [],
             ]);
-            throw new RuntimeException('Login failed: FoneBiz did not return a corporate account for this username. Check the username is the FoneBiz corporate login (not a personal bank app username), and that there is no extra space before or after it.');
+            throw new RuntimeException('FoneBiz did not return a corporate account for this username. Check your corporate username and account access with Fonepay.');
         }
 
         $login = $this->http('POST', '/auth/authentication/corporate-login', [
@@ -249,6 +260,7 @@ class FonepayPortal
             'clientCode' => $this->clientCode,
             'corporateCode' => $corpCode,
         ]);
+        $this->requireAuthResponse($login, 'corporate login');
         $b = $login['body'];
 
         if (! empty($b['requires2FA']) || (! empty($b['otpEnabled']) && empty($b['accessToken']))) {
@@ -259,11 +271,33 @@ class FonepayPortal
         }
 
         // The portal calls this right after login; do the same so later calls work.
-        $this->http('POST', '/api/user/corporate-user-detail', [], $b['accessToken']);
+        $detail = $this->http('POST', '/api/user/corporate-user-detail', [], $b['accessToken']);
+        $this->requireAuthResponse($detail, 'corporate account check');
 
         $this->saveToken($b['accessToken'], $b['expireTime'] ?? null);
 
         return $b['accessToken'];
+    }
+
+    /** Distinguish provider outages and access restrictions from missing accounts. */
+    private function requireAuthResponse(array $response, string $step): void
+    {
+        $status = $response['status'];
+        if ($status === 429) {
+            throw new RuntimeException('FoneBiz is rate limiting requests. Wait a few minutes before retrying.');
+        }
+        if ($status >= 500) {
+            throw new RuntimeException('FoneBiz is temporarily unavailable during '.$step.'. Please retry later.');
+        }
+        if ($status === 401 || $status === 403) {
+            throw new RuntimeException('FoneBiz denied the '.$step.' request. Check account access or contact Fonepay.');
+        }
+        if ($status < 200 || $status >= 300 || ($response['body']['isSuccess'] ?? true) === false) {
+            throw new RuntimeException('FoneBiz rejected the '.$step.' request. Check your corporate account details or contact Fonepay.');
+        }
+        if ($response['body'] === []) {
+            throw new RuntimeException('FoneBiz returned an unexpected response during '.$step.'. Please contact support.');
+        }
     }
 
     private function token(bool $forceNew = false): string
@@ -478,12 +512,12 @@ class FonepayPortal
                 'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
                 'exception_type' => get_class($e),
             ];
-            Log::warning('Fonepay HTTP request could not be completed', $diagnostic);
+            Log::channel('fonepay')->warning('Fonepay HTTP request could not be completed', $diagnostic);
             throw $e;
         }
 
         if ($response->failed()) {
-            Log::warning('Fonepay returned an HTTP error', [
+            Log::channel('fonepay')->warning('Fonepay returned an HTTP error', [
                 'event' => 'fonepay_http_error',
                 'method' => strtoupper($method),
                 'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,

@@ -63,7 +63,10 @@ class GatewayController extends DashboardController
                 FonepayState::persist($gateway, $dir); // the next QR reuses this sign-in
             }
 
-            return redirect()->route('app.gateways')->with('status', $result['note']);
+            return redirect()->route('app.gateways')->with(
+                $result['status'] === 'verified' ? 'status' : 'gateway_error',
+                $result['note']
+            );
         }
 
         $gateway->enabled = true;
@@ -146,6 +149,9 @@ class GatewayController extends DashboardController
         $this->authorizeArea($request, 'gateways');
 
         $gateway = $this->business($request)->gateways()->where('channel', $channel)->firstOrFail();
+        if (! $gateway->enabled && (config("arthixpay.channels.{$channel}.verify") ?? false) && ! $gateway->isVerified()) {
+            return redirect()->route('app.gateways')->with('gateway_error', 'Verify this gateway before switching it on.');
+        }
         $gateway->update(['enabled' => ! $gateway->enabled]);
 
         return redirect()->route('app.gateways')

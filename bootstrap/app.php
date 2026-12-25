@@ -15,12 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SecurityHeaders::class]);
         $middleware->redirectUsersTo('/dashboard');
-        $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation', 'merchant_password', 'api_key', 'secret_key']);
+        $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation', 'merchant_password', 'fonebiz_password', 'api_key', 'secret_key']);
         $middleware->alias(['arthixpay.apikey' => \App\Http\Middleware\ApiKeyAuth::class]);
         // The embedded checkout can confirm a test payment cross-origin (test mode only, reference-guarded).
         $middleware->validateCsrfTokens(except: ['pay/*/simulate']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never keep a provider password in the session after a form mistake.
-        $exceptions->dontFlash(['merchant_password', 'api_key', 'secret_key']);
+        $exceptions->dontFlash(['merchant_password', 'fonebiz_password', 'api_key', 'secret_key']);
     })->create();

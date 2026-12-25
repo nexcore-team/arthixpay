@@ -96,6 +96,9 @@
             @if (session('status'))
                 <p class="app-flash" role="status"><x-icon name="check" />{{ session('status') }}</p>
             @endif
+            @if (session('gateway_error'))
+                <p class="app-flash is-bad" role="alert"><x-icon name="alert" />{{ session('gateway_error') }}</p>
+            @endif
             @if ($business->balance() <= 0)
                 <p class="app-flash is-bad" role="alert"><x-icon name="alert" /><span><b>Please Refill Your ARTHIXPAY Wallet To Generate QR.</b> Your wallet is empty, so no QR can be made and your customers see this message at checkout. <a href="{{ route('app.wallet') }}">Add money to your wallet</a></span></p>
             @endif
