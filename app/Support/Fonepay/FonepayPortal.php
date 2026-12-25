@@ -515,6 +515,17 @@ class FonepayPortal
                 'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
                 'exception_type' => get_class($e),
             ];
+            // Guzzle's handler context can contain request headers and URLs.
+            // Extract only the numeric cURL error code for safe network diagnosis.
+            for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+                if ($cause instanceof \GuzzleHttp\Exception\ConnectException) {
+                    $errno = $cause->getHandlerContext()['errno'] ?? null;
+                    if (is_int($errno)) {
+                        $diagnostic['curl_errno'] = $errno;
+                    }
+                    break;
+                }
+            }
             Log::channel('fonepay')->warning('Fonepay HTTP request could not be completed', $diagnostic);
             throw $e;
         }
