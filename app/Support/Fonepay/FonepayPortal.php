@@ -44,8 +44,8 @@ class FonepayPortal
      */
     public function __construct(string $username, string $password, ?string $merchantId, string $storageDir)
     {
-        $this->username = $username;
-        $this->password = $password;
+        $this->username = trim($username);
+        $this->password = $password; // never trim: a leading/trailing space could be a real character of the password
         $this->merchantId = $merchantId ?: null;
         $this->base = rtrim((string) config('arthixpay.fonepay.portal_base'), '/');
         $this->tz = new DateTimeZone('Asia/Kathmandu');
@@ -225,9 +225,22 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
-        $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
+        // FoneBiz has returned this list at both the root and under "data" across
+        // portal versions, so check both. Log structure only, never the lookup response's values.
+        $lookupBody = $lookup['body'];
+        $corporateOptions = $lookupBody['corporateOptions'] ?? $lookupBody['data']['corporateOptions'] ?? [];
+        if (! is_array($corporateOptions)) {
+            $corporateOptions = [];
+        }
+        $corpCode = $corporateOptions[0]['corporateCode'] ?? null;
+
         if (! $corpCode) {
-            throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
+            Log::warning('Fonepay username lookup returned no corporate option', [
+                'http_status' => $lookup['status'],
+                'response_keys' => array_keys($lookupBody),
+                'data_keys' => is_array($lookupBody['data'] ?? null) ? array_keys($lookupBody['data']) : [],
+            ]);
+            throw new RuntimeException('Login failed: FoneBiz did not return a corporate account for this username. Check the username is the FoneBiz corporate login (not a personal bank app username), and that there is no extra space before or after it.');
         }
 
         $login = $this->http('POST', '/auth/authentication/corporate-login', [
