@@ -2,6 +2,8 @@
 set -eu
 cd /app
 
+php deploy/fonepay-connectivity-check.php
+
 # Vercel containers are ephemeral. Keep writable framework files under /tmp.
 export LARAVEL_STORAGE_PATH="${LARAVEL_STORAGE_PATH:-/tmp/arthixpay-storage}"
 mkdir -p "$LARAVEL_STORAGE_PATH"/framework/cache/data \
