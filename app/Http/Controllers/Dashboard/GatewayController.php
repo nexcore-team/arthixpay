@@ -16,6 +16,32 @@ use Throwable;
 
 class GatewayController extends DashboardController
 {
+    /** Check the fixed provider endpoint without sending merchant credentials. */
+    public function connectivity(Request $request): JsonResponse
+    {
+        $this->authorizeArea($request, 'gateways');
+        $handle = curl_init('https://corporate-kong.fonepay.com/corporate/auth/authentication/email-lookup');
+        curl_setopt_array($handle, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => '{}',
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT => 8,
+        ]);
+        curl_exec($handle);
+        $result = [
+            'http_status' => curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
+            'curl_errno' => curl_errno($handle),
+            'connect_ms' => (int) round(curl_getinfo($handle, CURLINFO_CONNECT_TIME) * 1000),
+            'total_ms' => (int) round(curl_getinfo($handle, CURLINFO_TOTAL_TIME) * 1000),
+        ];
+        curl_close($handle);
+
+        return response()->json($result)->header('Cache-Control', 'no-store');
+    }
+
     public function index(Request $request): View
     {
         return view('app.gateways', [
