@@ -103,7 +103,6 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::get('/api-credentials', [CredentialController::class, 'index'])->name('keys');
             Route::get('/payment-gateway', [GatewayController::class, 'index'])->name('gateways');
             Route::get('/payment-gateway/fonepay/test-status', [GatewayController::class, 'qrStatus'])->name('gateways.qr.status');
-            Route::get('/payment-gateway/fonepay/connectivity', [GatewayController::class, 'connectivity'])->middleware('throttle:6,1')->name('gateways.connectivity');
             Route::get('/wallet-ledger', [WalletController::class, 'index'])->name('wallet');
             Route::get('/wallet-ledger/export', [WalletController::class, 'export'])->name('wallet.export');
             Route::post('/wallet-ledger/top-up', [WalletTopUpController::class, 'store'])->name('wallet.topup.store');
