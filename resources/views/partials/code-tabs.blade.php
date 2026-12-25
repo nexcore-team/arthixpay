@@ -18,6 +18,7 @@ curl {{ config('arthixpay.api_base') }}/payments \
     "currency": "NPR",
     "order_id": "1042",
     "remarks": "ORDER1042",
+    "customer": "Sita Sharma",
     "return_url": "https://yourshop.example/orders/1042"
   }'
 
@@ -32,6 +33,7 @@ $payment = Http::withToken(config('services.arthixpay.key'))
         'currency' => 'NPR',
         'order_id' => '1042',
         'remarks' => 'ORDER1042',
+        'customer' => 'Sita Sharma',
         'return_url' => route('orders.show', 1042),
     ])
     ->throw()
@@ -54,6 +56,7 @@ const response = await fetch('{{ config('arthixpay.api_base') }}/payments', {
     currency: 'NPR',
     order_id: '1042',
     remarks: 'ORDER1042',
+    customer: 'Sita Sharma',
     return_url: 'https://yourshop.example/orders/1042',
   }),
 });
