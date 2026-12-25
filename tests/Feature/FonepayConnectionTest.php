@@ -68,4 +68,15 @@ class FonepayConnectionTest extends TestCase
         $this->assertSame('failed', $result['status']);
         $this->assertStringContainsString('did not return a corporate account', $result['note']);
     }
+
+    public function test_direct_provider_requests_do_not_include_the_relay_secret(): void
+    {
+        config([
+            'arthixpay.fonepay.portal_base' => 'https://corporate-kong.fonepay.com/corporate',
+            'arthixpay.fonepay.relay_secret' => 'test-relay-secret',
+        ]);
+        Http::fake(['*' => Http::response([], 503)]);
+        (new FonepayPortal('merchant', 'secret', null, $this->directory))->connectionCheck();
+        Http::assertSent(fn ($request) => ! $request->hasHeader('X-ArthixPay-Relay-Secret'));
+    }
 }

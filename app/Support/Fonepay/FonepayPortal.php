@@ -283,6 +283,9 @@ class FonepayPortal
     private function requireAuthResponse(array $response, string $step): void
     {
         $status = $response['status'];
+        if ($status === 522 || $status === 524) {
+            throw new RuntimeException('The Fonepay connection timed out during '.$step.'. Please retry later.');
+        }
         if ($status === 429) {
             throw new RuntimeException('FoneBiz is rate limiting requests. Wait a few minutes before retrying.');
         }
@@ -486,7 +489,7 @@ class FonepayPortal
         // Present only when ARTHIXPAY_FONEPAY_PORTAL_BASE points at the Cloudflare relay
         // (cloudflare-worker/); the relay checks it before forwarding anything to Fonepay.
         $relaySecret = (string) config('arthixpay.fonepay.relay_secret', '');
-        if ($relaySecret !== '') {
+        if ($relaySecret !== '' && parse_url($this->base, PHP_URL_HOST) !== 'corporate-kong.fonepay.com') {
             $headers['X-ArthixPay-Relay-Secret'] = $relaySecret;
         }
 
