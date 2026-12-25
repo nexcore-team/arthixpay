@@ -41,7 +41,11 @@ return [
     ],
 
     'fonepay' => [
-        'portal_base' => 'https://corporate-kong.fonepay.com/corporate',
+        // Direct Fonepay portal calls can fail intermittently from Vercel's serverless
+        // IPs, so this points at a Cloudflare Worker (cloudflare-worker/) that relays to
+        // Fonepay from a fixed IP. Leave both env vars unset to call Fonepay directly.
+        'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
+        'relay_secret' => env('ARTHIXPAY_FONEPAY_RELAY_SECRET'),
         'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],

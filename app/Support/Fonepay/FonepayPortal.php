@@ -5,6 +5,7 @@ namespace App\Support\Fonepay;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 /**
@@ -435,6 +436,13 @@ class FonepayPortal
             $headers['Authorization'] = 'Bearer '.$raw;
         }
 
+        // Present only when ARTHIXPAY_FONEPAY_PORTAL_BASE points at the Cloudflare relay
+        // (cloudflare-worker/); the relay checks it before forwarding anything to Fonepay.
+        $relaySecret = (string) config('arthixpay.fonepay.relay_secret', '');
+        if ($relaySecret !== '') {
+            $headers['X-ArthixPay-Relay-Secret'] = $relaySecret;
+        }
+
         $request = Http::withHeaders($headers)
             ->withOptions([
                 'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
@@ -444,9 +452,31 @@ class FonepayPortal
             ->retry(2, 200, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
             ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
 
-        $response = $body !== null
-            ? $request->send($method, $this->base.$path, ['json' => $body])
-            : $request->send($method, $this->base.$path);
+        try {
+            $response = $body !== null
+                ? $request->send($method, $this->base.$path, ['json' => $body])
+                : $request->send($method, $this->base.$path);
+        } catch (\Throwable $e) {
+            // Endpoint + exception class only: never the request body, credentials,
+            // cookies or exception message, any of which could carry sensitive data.
+            $diagnostic = [
+                'event' => 'fonepay_http_connection_failed',
+                'method' => strtoupper($method),
+                'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
+                'exception_type' => get_class($e),
+            ];
+            Log::warning('Fonepay HTTP request could not be completed', $diagnostic);
+            throw $e;
+        }
+
+        if ($response->failed()) {
+            Log::warning('Fonepay returned an HTTP error', [
+                'event' => 'fonepay_http_error',
+                'method' => strtoupper($method),
+                'endpoint' => parse_url($this->base, PHP_URL_HOST).$path,
+                'http_status' => $response->status(),
+            ]);
+        }
 
         return [
             'status' => $response->status(),
