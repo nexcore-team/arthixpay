@@ -42,7 +42,7 @@ class FonepayConnector
             }
 
             if ($cause instanceof ConnectionException) {
-                return ['status' => 'failed', 'note' => FonepayRelay::enabled()
+                return ['status' => 'failed', 'note' => (FonepayRelay::enabled() || KiRelay::enabled())
                     ? 'Could not reach the configured Fonepay relay. Check its URL and upstream connection.'
                     : 'Could not reach Fonepay from this hosting server. A Nepal-based relay is required; configure ARTHIXPAY_FONEPAY_RELAY.'];
             }
