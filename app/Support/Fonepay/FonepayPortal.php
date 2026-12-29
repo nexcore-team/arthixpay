@@ -69,10 +69,24 @@ class FonepayPortal
      */
     public function createDynamicQr(float $amount, string $orderRef, ?string $remarks = null): array
     {
-        // QR creation is a payment mutation. Never replay it after an ambiguous
-        // failure: Fonepay may have created the first QR even if its reply timed out.
-        // Warm/refresh the login and hierarchy before this call instead.
-        return $this->requestQr($amount, $orderRef, $remarks);
+        try {
+            return $this->requestQr($amount, $orderRef, $remarks);
+        } catch (RuntimeException $e) {
+            // Only refresh when Fonepay explicitly reports stale merchant/terminal
+            // identifiers. Never retry timeouts or ambiguous QR-creation failures.
+            $reason = strtolower($e->getMessage());
+            $staleHierarchy = str_contains($reason, 'merchant')
+                || str_contains($reason, 'sub-merchant')
+                || str_contains($reason, 'terminal');
+
+            if (! $staleHierarchy) {
+                throw $e;
+            }
+
+            $this->forgetIds();
+
+            return $this->requestQr($amount, $orderRef, $remarks);
+        }
     }
 
     /**
