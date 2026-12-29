@@ -108,7 +108,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::post('/wallet-ledger/top-up', [WalletTopUpController::class, 'store'])->name('wallet.topup.store');
             Route::get('/wallet-ledger/top-up/{reference}', [WalletTopUpController::class, 'show'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.show');
             Route::get('/wallet-ledger/top-up/{reference}/status', [WalletTopUpController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.status');
-            Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions');
+            Route::get('/payment-links', [PaymentLinkController::class, 'index'])->name('payment-links');\n            Route::post('/payment-links', [PaymentLinkController::class, 'store'])->middleware('throttle:account')->name('payment-links.store');\n            Route::post('/payment-links/{paymentLink}/toggle', [PaymentLinkController::class, 'toggle'])->middleware('throttle:account')->name('payment-links.toggle');\n            Route::delete('/payment-links/{paymentLink}', [PaymentLinkController::class, 'destroy'])->middleware('throttle:account')->name('payment-links.destroy');\n            Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions');
             Route::get('/transactions/export', [TransactionController::class, 'export'])->name('transactions.export');
             Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscription');
             Route::get('/team', [TeamController::class, 'index'])->name('team');
