@@ -68,6 +68,11 @@ class PaymentLink extends Model
         return true;
     }
 
+    public function getMaxPaymentsAttribute(): ?int
+    {
+        return $this->max_uses;
+    }
+
     public function getStatusAttribute(): string
     {
         return $this->active ? 'active' : 'disabled';
