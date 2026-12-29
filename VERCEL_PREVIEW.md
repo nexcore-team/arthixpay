@@ -1,55 +1,53 @@
-# ARTHIXPAY — Vercel preview deployment
+# ARTHIXPAY — Vercel + Neon deployment
 
-This is a Laravel 13 application served by FrankenPHP inside Vercel's Container Runtime. Vercel currently documents this runtime as Beta. This package is intended for preview/testing, not live payment processing.
+This is a Laravel 13 application served by FrankenPHP inside Vercel's Container Runtime. The production Vercel project is `arthixpay`, linked to private GitHub repository `nexcore-team/arthixpay` on branch `main`. Do not use the separate `arthixpay-v2` repository.
 
-## Deploy
+## Neon database
 
-1. Upload this project to a private GitHub repository (recommended) or use Vercel's Git import. Do not upload an `.env` file.
-2. In Vercel, set the project Framework Preset to **Other** only if needed; `vercel.json` sets `framework: container`.
-3. In Project Settings → Environment Variables, add:
-   - `APP_KEY` — generate with `php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"`; paste the complete `base64:...` value.
-   - `APP_ENV=production`
-   - `APP_DEBUG=false`
-   - `APP_URL=https://YOUR-PROJECT.vercel.app`
-   - `APP_TIMEZONE=Asia/Kathmandu`
-   - `SESSION_SECURE_COOKIE=true`
-   - `DB_CONNECTION=sqlite`
-   - `DB_DATABASE=/tmp/arthixpay.sqlite`
-   - `MAIL_MAILER=log`
-   - `MAIL_LOG_CHANNEL=stderr` (verification codes and reset links appear in Vercel logs during preview only)
-   - `ARTHIXPAY_ADMIN_EMAILS=your-admin-email@example.com` (replace with the address you control)
-4. Redeploy. The container runs Laravel migrations on startup and serves `public/` through FrankenPHP.
-5. Open `/up` to check Laravel's health route. Then test `/`, `/faq`, `/terms`, `/privacy`, `/contact`, `/docs`, `/login`, `/register`, and the dashboard after signing in.
+The connected Neon project is `arthixpay`, with the `production` branch in `aws-ap-southeast-1` (Singapore). Use the pooled Neon connection string for Vercel. The connection string must remain a secret environment variable and must never be committed.
 
-## Speed notes
+Required Vercel Production environment variables:
 
-- `deploy/entrypoint.sh` runs `php artisan optimize` (config/route/view caches) and the Dockerfile keeps OPcache on, so a warm container serves pages quickly.
-- A cold request on Vercel's Container Runtime (still Beta) can take several seconds while the container starts. That start-up cost is infrastructure, not the app — a first visit after idle can be slow even on fast internet.
-- For consistently fast loading, move production to an always-running PHP host (Hostinger/VPS) as described below. `Caddyfile` already caches CSS/JS/fonts for 30–365 days, and public marketing pages send `Cache-Control: public, s-maxage=300`.
-- The hosted checkout page is self-contained (inline CSS, no external stylesheet) so a customer sees the QR immediately.
-- Vercel Hobby plan only allows daily cron jobs, so `vercel.json` does not define any cron. To keep the container warm, use a free external uptime pinger (for example cron-job.org or UptimeRobot) that requests `https://<your-domain>/up` every 5–10 minutes. On a Pro plan you could instead add `{ "path": "/up", "schedule": "*/5 * * * *" }` to `vercel.json`.
-- `vercel.json` pins the function region to Singapore (`"regions": ["sin1"]`). That is close to Nepal and the same region as the Neon PostgreSQL database (`ap-southeast-1`), so database queries take milliseconds instead of ~650ms. Keep this in sync if the database moves.
-- Sessions use the encrypted cookie driver on Vercel (forced in `AppServiceProvider` if the environment sets `SESSION_DRIVER=database`), so public pages never touch the database for sessions. You can also set `SESSION_DRIVER=cookie` in Vercel → Project Settings → Environment Variables for clarity.
-- Public plan prices are cached for 5 minutes (`Plans::savedOverrides()`), so home, FAQ and docs do not query the database on every view. Saving plans in the admin clears the cache.
+| Variable | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` |
+| `APP_KEY` | The EXISTING Laravel key for this database. Do not generate a replacement if encrypted merchant credentials already exist. |
+| `APP_URL` | `https://arthixpay-teal.vercel.app` |
+| `APP_TIMEZONE` | `Asia/Kathmandu` |
+| `DB_CONNECTION` | `pgsql` |
+| `DB_URL` | Neon pooled PostgreSQL connection URL with `sslmode=require` |
+| `DB_SSLMODE` | `require` |
+| `SESSION_DRIVER` | `cookie` |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `CACHE_STORE` | `array` |
+| `QUEUE_CONNECTION` | `sync` |
+| `LOG_CHANNEL` | `stderr` |
+| `ARTHIXPAY_FONEPAY_PORTAL_BASE` | `https://corporate-kong.fonepay.com/corporate` |
+| `ARTHIXPAY_FONEPAY_TIMEOUT` | `30` |
+| `ARTHIXPAY_FONEPAY_QR_TIMEOUT` | `10` |
 
-## Webhook retries
+**Important key warning:** this Neon database already contains merchant gateway rows with encrypted credentials. `APP_KEY` must be the same key that encrypted those values. A new key will make saved FoneBiz credentials unreadable. Never commit `.env`, APP_KEY, Neon credentials, FoneBiz usernames/passwords, cookies, or access tokens.
 
-- Every webhook delivery attempt is stored in `webhook_attempts`.
-- Failed deliveries retry automatically with exponential backoff (1, 2, 4, 8, 16 minutes, up to 5 attempts).
-- Merchants can view attempts and resend from **Dashboard → Webhook Log**.
-- CLI: `php artisan webhook:retry` and `php artisan webhook:stats` (schedule `webhook:retry` every minute, e.g. `* * * * * cd /path && php artisan webhook:retry`).
+## Deployment flow
 
-## Important preview limitations
+1. Push the application to `nexcore-team/arthixpay` on `main`.
+2. Vercel's existing `arthixpay` project is linked to that repository and branch; a push to `main` triggers a production deployment.
+3. Vercel builds the root `Dockerfile` with FrankenPHP and PHP extensions including `pdo_pgsql`.
+4. Container startup runs `php artisan migrate --force --no-interaction`, then `php artisan optimize`.
+5. Check `/up`, then test public pages, registration/login, the merchant dashboard, FoneBiz connection, QR creation, and payment verification.
 
-- Vercel Container Runtime is Beta and may have plan/usage limits.
-- SQLite, sessions, cache, logs, and uploaded documents in `/tmp` are temporary and local to each container instance. Data may disappear after a restart and may differ between instances. This is acceptable only for UI and route smoke testing.
-- For shared test accounts and persistent test data, configure a managed PostgreSQL database with `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and `DB_SSLMODE=require` in Vercel. Do not use SQLite for multi-instance testing.
-- Uploaded verification documents and avatars need durable object storage before real use.
-- Email uses the log driver by default. Configure a trusted SMTP provider before testing email delivery.
-- Google login remains hidden until OAuth credentials and the exact callback URL are configured.
-- Live payment processing is deliberately disabled. Test API keys can create simulated test checkouts; live API requests return `503` until approved official merchant APIs are integrated. Never collect a merchant's bank-app or FoneBiz login password.
-- Do not enter real customer data, identity documents, banking details, or production payment credentials in this preview.
+## Runtime notes
 
-## Move to Hostinger later
+- The application is pinned to Singapore (`sin1`), close to Neon `ap-southeast-1`.
+- Vercel containers have ephemeral local storage. Sessions use encrypted cookies; cache uses the in-memory `array` store. Do not rely on container disk for durable uploads.
+- FoneBiz requests are server-side and use unofficial internal corporate portal endpoints. Fonepay may restrict cloud IPs; access from a Nepal network does not guarantee the Singapore Vercel region can reach the portal. OTP/2FA is not automated.
+- Uploaded verification documents and avatars require durable object storage before production use.
+- Configure a trusted SMTP provider before relying on production email verification, password resets, or notifications.
+- Bank Transfer is a manual option; it does not include automatic bank API or statement reconciliation. eSewa and Khalti remain Coming Soon.
 
-The same Laravel source can be deployed to Hostinger with PHP 8.3+, Composer, MySQL, a document root pointed at the `public/` directory, writable `storage/` and `bootstrap/cache/`, HTTPS, and the same environment variables. Replace the temporary SQLite configuration with MySQL and set a durable private storage disk before moving real data.
+## Health checks and troubleshooting
+
+- `GET /up` is Laravel's health endpoint.
+- For Neon connection failures, verify `DB_CONNECTION=pgsql`, `DB_URL`, and `sslmode=require`. Do not paste a full connection string into logs or chat.
+- Never mark a payment paid from a redirect or customer screenshot. Require a matching FoneBiz transaction with successful `paymentStatus`, expected amount, and the correct order reference. `settlementStatus: PENDING` is not the customer payment status.

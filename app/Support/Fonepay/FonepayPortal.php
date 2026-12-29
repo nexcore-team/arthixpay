@@ -138,24 +138,38 @@ class FonepayPortal
         $today = (new DateTime('now', $this->tz))->format('Y-m-d');
         $rows = $this->listTransactions($fromDate ?: $today, $today);
 
-        $paid = fn (array $tx) => strtoupper((string) ($tx['paymentStatus'] ?? '')) === 'SUCCESS'
-            && abs((float) ($tx['amount'] ?? 0) - $expectedAmount) < 0.01;
+        // paymentStatus is the customer payment result. settlementStatus may
+        // remain PENDING after a successful payment and must not block payment.
+        $paid = static function (array $tx) use ($expectedAmount): bool {
+            $status = strtoupper(trim((string) ($tx['paymentStatus'] ?? '')));
+            $successful = in_array($status, ['SUCCESS', 'SUCCESSFUL', 'PAID', 'COMPLETED'], true);
 
+            return $successful && abs((float) ($tx['amount'] ?? $tx['originalAmount'] ?? 0) - $expectedAmount) < 0.01;
+        };
+
+        // Match our order reference only against known reference fields.
+        $referenceFields = ['orderId', 'order_id', 'clientOrderId', 'client_order_id', 'reference', 'remarks', 'remarks1', 'remarks2'];
         foreach ($rows as $tx) {
-            foreach ($tx as $value) {
-                if (is_scalar($value) && (string) $value === $orderRef && $paid($tx)) {
+            foreach ($referenceFields as $field) {
+                if (isset($tx[$field]) && is_scalar($tx[$field]) && (string) $tx[$field] === $orderRef && $paid($tx)) {
                     return $tx;
                 }
             }
         }
 
+        // If custom customer-visible remarks were used, allow a fallback only
+        // when exactly one unused successful transaction matches amount+remarks.
         if ($remarks !== null && $remarks !== '' && $remarks !== $orderRef) {
+            $candidates = [];
             foreach ($rows as $tx) {
                 $texts = [(string) ($tx['remarks'] ?? ''), (string) ($tx['remarks1'] ?? ''), (string) ($tx['remarks2'] ?? '')];
                 $id = (string) ($tx['transactionId'] ?? '');
                 if (in_array($remarks, $texts, true) && $paid($tx) && $id !== '' && ! in_array($id, $usedTxnIds, true)) {
-                    return $tx;
+                    $candidates[$id] = $tx;
                 }
+            }
+            if (count($candidates) === 1) {
+                return array_values($candidates)[0];
             }
         }
 
