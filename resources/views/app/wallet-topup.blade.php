@@ -45,9 +45,9 @@
                         return;
                     }
                 } catch (e) { /* retry on transient network errors */ }
-                window.setTimeout(poll, 5000);
+                window.setTimeout(poll, 2500);
             };
-            window.setTimeout(poll, 1500);
+            window.setTimeout(poll, 700);
         });
         </script>
     @elseif ($topup->status === 'paid')
