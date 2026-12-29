@@ -69,14 +69,10 @@ class FonepayPortal
      */
     public function createDynamicQr(float $amount, string $orderRef, ?string $remarks = null): array
     {
-        try {
-            return $this->requestQr($amount, $orderRef, $remarks);
-        } catch (RuntimeException $e) {
-            // The saved merchant/terminal ids may be out of date: look them up again and retry once.
-            $this->forgetIds();
-
-            return $this->requestQr($amount, $orderRef, $remarks);
-        }
+        // QR creation is a payment mutation. Never replay it after an ambiguous
+        // failure: Fonepay may have created the first QR even if its reply timed out.
+        // Warm/refresh the login and hierarchy before this call instead.
+        return $this->requestQr($amount, $orderRef, $remarks);
     }
 
     /**
@@ -136,10 +132,10 @@ class FonepayPortal
     public function verifyPayment(string $orderRef, float $expectedAmount, ?string $fromDate = null, ?string $remarks = null, array $usedTxnIds = []): ?array
     {
         $today = (new DateTime('now', $this->tz))->format('Y-m-d');
-        $rows = $this->listTransactions($fromDate ?: $today, $today);
+        $ids = $this->ids();
 
         // paymentStatus is the customer payment result. settlementStatus may
-        // remain PENDING after a successful payment and must not block payment.
+        // remain PENDING after a successful payment and does not mean unpaid.
         $paid = static function (array $tx) use ($expectedAmount): bool {
             $status = strtoupper(trim((string) ($tx['paymentStatus'] ?? '')));
             $successful = in_array($status, ['SUCCESS', 'SUCCESSFUL', 'PAID', 'COMPLETED'], true);
@@ -147,21 +143,45 @@ class FonepayPortal
             return $successful && abs((float) ($tx['amount'] ?? $tx['originalAmount'] ?? 0) - $expectedAmount) < 0.01;
         };
 
-        // Match our order reference only against known reference fields.
         $referenceFields = ['orderId', 'order_id', 'clientOrderId', 'client_order_id', 'reference', 'remarks', 'remarks1', 'remarks2'];
-        foreach ($rows as $tx) {
-            foreach ($referenceFields as $field) {
-                if (isset($tx[$field]) && is_scalar($tx[$field]) && (string) $tx[$field] === $orderRef && $paid($tx)) {
-                    return $tx;
+        $rowsForRemarksFallback = [];
+        $pages = 20;
+
+        // Process pages as they arrive. Most payments are on the newest page;
+        // return immediately on an exact, amount-matched order reference instead
+        // of fetching up to 19 additional pages first.
+        for ($page = 0; $page < $pages && $page < 20; $page++) {
+            $query = http_build_query([
+                'page' => $page,
+                'size' => 50,
+                'fromTransmissionDateTime' => $fromDate ?: $today,
+                'toTransmissionDateTime' => $today,
+            ]);
+            $res = $this->api('POST',
+                "/api/v1/merchant-collection/collections/transactions/filtered?{$query}",
+                ['merchantId' => (int) $ids['merchantId']]
+            );
+            $data = $res['data'] ?? [];
+            $pageRows = is_array($data['content'] ?? null) ? $data['content'] : [];
+
+            foreach ($pageRows as $tx) {
+                foreach ($referenceFields as $field) {
+                    if (isset($tx[$field]) && is_scalar($tx[$field])
+                        && (string) $tx[$field] === $orderRef && $paid($tx)) {
+                        return $tx;
+                    }
                 }
             }
+
+            $rowsForRemarksFallback = array_merge($rowsForRemarksFallback, $pageRows);
+            $pages = max(1, (int) ($data['totalPages'] ?? 1));
         }
 
-        // If custom customer-visible remarks were used, allow a fallback only
-        // when exactly one unused successful transaction matches amount+remarks.
+        // Custom remarks are not guaranteed unique. Only use this fallback after
+        // checking all pages, and only when exactly one unused transaction matches.
         if ($remarks !== null && $remarks !== '' && $remarks !== $orderRef) {
             $candidates = [];
-            foreach ($rows as $tx) {
+            foreach ($rowsForRemarksFallback as $tx) {
                 $texts = [(string) ($tx['remarks'] ?? ''), (string) ($tx['remarks1'] ?? ''), (string) ($tx['remarks2'] ?? '')];
                 $id = (string) ($tx['transactionId'] ?? '');
                 if (in_array($remarks, $texts, true) && $paid($tx) && $id !== '' && ! in_array($id, $usedTxnIds, true)) {
