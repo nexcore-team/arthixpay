@@ -15,10 +15,21 @@
         <script src="{{ asset('js/qrcode.min.js') }}" defer></script>
         <script>
         document.addEventListener('DOMContentLoaded', function () {
-            if (window.QRCode) new QRCode(document.getElementById('topup-qr'), {text: @json($topup->qr_payload), width: 250, height: 250});
+            const qrTarget = document.getElementById('topup-qr');
             const statusUrl = @json(route('app.wallet.topup.status', $topup->reference));
             const status = document.getElementById('topup-status');
             const message = document.getElementById('topup-message');
+            if (window.QRCode) {
+                try {
+                    new QRCode(qrTarget, {text: @json($topup->qr_payload), width: 250, height: 250, correctLevel: QRCode.CorrectLevel.M});
+                } catch (error) {
+                    message.textContent = 'The QR could not be displayed. Refresh this page or contact support.';
+                    message.setAttribute('role', 'alert');
+                }
+            } else {
+                message.textContent = 'The QR display did not load. Refresh this page or contact support.';
+                message.setAttribute('role', 'alert');
+            }
             const poll = async () => {
                 try {
                     const response = await fetch(statusUrl, {headers: {'Accept': 'application/json'}});
