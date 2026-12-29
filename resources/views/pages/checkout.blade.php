@@ -26,8 +26,8 @@
         <div class="checkout-shell">
             <header class="checkout-topbar">
                 <a class="checkout-brand" href="{{ route('home') }}" aria-label="ARTHIXPAY home">
-                    <span class="checkout-brand-mark">A</span>
-                    <span>ARTHIXPAY <small>Payment infrastructure</small></span>
+                    <span class="checkout-brand-mark"><img src="{{ asset('img/logo.svg') }}" width="38" height="38" alt=""></span>
+                    <span class="checkout-brand-word">ARTHIX<em>PAY</em><small>Payment infrastructure</small></span>
                 </a>
                 <span class="checkout-secure-label">Secure checkout</span>
             </header>
