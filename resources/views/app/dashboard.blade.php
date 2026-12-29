@@ -63,8 +63,8 @@
     <section class="app-card-art" aria-labelledby="balance-title">
         <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
-                <linearGradient id="wc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2554ff"/><stop offset="1" stop-color="#0b1737"/></linearGradient>
-                <radialGradient id="wg" cx=".88" cy=".08" r=".75"><stop offset="0" stop-color="#38bdf8" stop-opacity=".6"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
+                <linearGradient id="wc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#286D4B"/><stop offset="1" stop-color="#14291F"/></linearGradient>
+                <radialGradient id="wg" cx=".88" cy=".08" r=".75"><stop offset="0" stop-color="#9BCFB0" stop-opacity=".6"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
             </defs>
             <rect width="400" height="260" fill="url(#wc)"/>
             <rect width="400" height="260" fill="url(#wg)"/>
