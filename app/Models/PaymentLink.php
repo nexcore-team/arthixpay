@@ -23,6 +23,10 @@ class PaymentLink extends Model
     {
         return $this->status === 'active'
             && (! $this->expires_at || $this->expires_at->isFuture())
-            && (! $this->max_payments || $this->transactions()->whereIn('status', ['paid', 'pending'])->count() < $this->max_payments);
+            && (! $this->max_payments || $this->transactions()->where(function ($query) {
+                $query->where('status', 'paid')->orWhere(function ($pending) {
+                    $pending->where('status', 'pending')->where('created_at', '>', now()->subMinutes((int) config('arthixpay.fonepay.qr_timeout_minutes', 10)));
+                });
+            })->count() < $this->max_payments);
     }
 }
