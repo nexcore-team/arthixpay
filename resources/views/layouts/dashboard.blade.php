@@ -5,6 +5,7 @@
             ['dashboard', 'Dashboard', 'grid'],
         ],
         'Payments' => [
+            ['app.payment-links', 'Payment Links', 'link'],
             ['app.transactions', 'Transactions', 'swap'],
             ['app.gateways', 'Payment Gateway', 'bank'],
             ['app.wallet', 'Wallet Ledger', 'wallet'],
