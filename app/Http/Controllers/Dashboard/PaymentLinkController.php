@@ -41,18 +41,18 @@ class PaymentLinkController extends DashboardController
 
         $id = 'lnk_'.Str::random(24);
         $this->business($request)->paymentLinks()->create([
-            'created_by' => $request->user()->id,
-            'public_id' => $id,
+            'code' => $id,
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'amount' => $data['amount_type'] === 'fixed' ? (int) round(((float) $data['amount']) * 100) : null,
-            'allow_custom_amount' => $data['amount_type'] === 'customer',
-            'minimum_amount' => isset($data['minimum_amount']) ? (int) round(((float) $data['minimum_amount']) * 100) : null,
-            'maximum_amount' => isset($data['maximum_amount']) ? (int) round(((float) $data['maximum_amount']) * 100) : null,
+            'amount_type' => $data['amount_type'] === 'customer' ? 'custom' : 'fixed',
+            'min_amount' => isset($data['minimum_amount']) ? (int) round(((float) $data['minimum_amount']) * 100) : null,
+            'max_amount' => isset($data['maximum_amount']) ? (int) round(((float) $data['maximum_amount']) * 100) : null,
             'expires_at' => $data['expires_at'] ?? null,
-            'redirect_url' => $data['redirect_url'] ?? null,
-            'collect_customer' => $request->boolean('collect_customer'),
-            'max_payments' => $data['max_payments'] ?? null,
+            'success_url' => $data['redirect_url'] ?? null,
+            'collect_address' => false,
+            'max_uses' => $data['max_payments'] ?? null,
+            'provider' => 'fonepay',
         ]);
 
         return redirect()->route('app.payment-links')->with('status', 'Payment link created successfully.');
@@ -62,7 +62,7 @@ class PaymentLinkController extends DashboardController
     {
         $this->authorizeArea($request, 'payments');
         abort_unless($paymentLink->business_id === $this->business($request)->id, 404);
-        $paymentLink->update(['status' => $paymentLink->status === 'active' ? 'disabled' : 'active']);
+        $paymentLink->update(['active' => ! $paymentLink->active]);
 
         return back()->with('status', 'Payment link status updated.');
     }
