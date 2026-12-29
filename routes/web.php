@@ -39,11 +39,11 @@ Route::post('/contact', [ContactController::class, 'store'])
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 
 // Public hosted payment links use a separate lnk_ reference namespace.
-Route::post('/pay/{reference}/start', [PaymentLinkCheckoutController::class, 'start'])->where('reference', 'lnk_[A-Za-z0-9]{24}')->middleware('throttle:12,1')->name('payment-link.start');
+Route::post('/pay/{reference}/start', [PaymentLinkCheckoutController::class, 'start'])->where('reference', 'lnk_[A-Za-z0-9]{20}')->middleware('throttle:12,1')->name('payment-link.start');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
 // Hosted checkout — the page a customer is sent to by checkout_url.
-Route::get('/pay/{reference}', [CheckoutController::class, 'show'])->where('reference', '[A-Za-z0-9]+')->name('checkout');
+Route::get('/pay/{reference}', [CheckoutController::class, 'show'])->where('reference', '[A-Za-z0-9_]+')->name('checkout');
 Route::get('/pay/{reference}/info', [CheckoutController::class, 'info'])->where('reference', '[A-Za-z0-9]+')->name('checkout.info');
 Route::get('/pay/{reference}/status', [CheckoutController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('checkout.status');
 Route::post('/pay/{reference}/simulate', [CheckoutController::class, 'simulate'])->where('reference', '[A-Za-z0-9]+')->name('checkout.simulate');
