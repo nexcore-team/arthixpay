@@ -27,9 +27,9 @@
     </style>
     <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}?v={{ filemtime(public_path('css/liquid-glass.css')) }}">
 </head>
-<body>
+<body class="payment-link-page">
 <div class="shell">
-    <div class="top"><span class="mark">A</span> ARTHIXPAY <span style="font-weight:500;color:#8590a2;font-size:12px;letter-spacing:0">· Secure checkout</span></div>
+    <div class="top"><span class="mark"><img src="{{ asset('img/logo.svg') }}" width="34" height="34" alt=""></span><strong class="brand-word">ARTHIX<em>PAY</em></strong><span class="secure-label">Secure checkout</span></div>
     <main class="card">
         <header class="merchant"><small>Payment request from</small><h1>{{ $link->business->name }}</h1></header>
         <section class="body">
