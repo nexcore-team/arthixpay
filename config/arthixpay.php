@@ -46,6 +46,15 @@ return [
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
         // Optional host-rewrite relay controlled by ARTHIXPAY.
         'relay' => env('ARTHIXPAY_FONEPAY_RELAY', ''),
+        // NexPay-compatible Karki Innovation JSON relay (HTTP only).
+        'ki_relay' => [
+            'enabled' => (bool) env('KI_PAYMENT_RELAY_ENABLED', false),
+            'url' => env('KI_PAYMENT_RELAY_URL', ''),
+            'key' => env('KI_PAYMENT_RELAY_KEY', ''),
+            'connect_timeout' => (int) env('KI_PAYMENT_RELAY_CONNECT_TIMEOUT', 12),
+            'timeout' => (int) env('KI_PAYMENT_RELAY_TIMEOUT', 12),
+            'request_timeout' => (int) env('KI_PAYMENT_RELAY_REQUEST_TIMEOUT', 25),
+        ],
     ],
 
     'gateway_fields' => [
