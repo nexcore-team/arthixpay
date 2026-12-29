@@ -2,6 +2,8 @@
 
 namespace App\Support\Fonepay;
 
+use Illuminate\Http\Client\ConnectionException;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -34,7 +36,20 @@ class FonepayConnector
         } catch (Throwable $e) {
             report($e);
 
-            return ['status' => 'failed', 'note' => 'Could not reach Fonepay. Please try again.'];
+            $cause = $e;
+            while ($cause->getPrevious()) {
+                $cause = $cause->getPrevious();
+            }
+
+            if ($cause instanceof ConnectionException) {
+                return ['status' => 'failed', 'note' => FonepayRelay::enabled()
+                    ? 'Could not reach the configured Fonepay relay. Check its URL and upstream connection.'
+                    : 'Could not reach Fonepay from this hosting server. A Nepal-based relay is required; configure ARTHIXPAY_FONEPAY_RELAY.'];
+            }
+
+            return ['status' => 'failed', 'note' => $e instanceof RuntimeException
+                ? $e->getMessage()
+                : 'Fonepay connection verification failed. Check the server log for the request ID.'];
         }
     }
 

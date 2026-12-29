@@ -26,3 +26,22 @@ ARTHIXPAY_FONEPAY_QR_TIMEOUT=10
 ```
 
 Never log passwords, authorization headers, cookies, or access tokens. Do not treat an HTTP 200/202 response alone as a successful QR or payment; require a valid `qrMessage` for QR creation and a matching successful transaction for payment confirmation.
+
+
+## Optional Nepal relay (for hosting-region network blocks)
+
+ARTHIXPAY supports the NexPay-style host-rewrite relay pattern. Set
+`ARTHIXPAY_FONEPAY_RELAY` to the HTTPS base URL of a relay you control. A
+request to `https://corporate-kong.fonepay.com/corporate/auth/...` is sent to
+`https://YOUR-RELAY/corporate-kong.fonepay.com/corporate/auth/...`.
+
+The relay must securely forward only approved `*.fonepay.com` hosts, preserve
+the method, query string, JSON body and authorization headers, and return the
+upstream status/body. If Fonepay blocks the Vercel egress region, the relay
+must use an authorized Nepal-based upstream/tunnel. Do not use a third-party
+relay without permission and private access controls. NexPay's relay is not
+configured as ARTHIXPAY's default because its allowlist may only authorize
+NexPay's own server.
+
+Login and QR-creation requests are not automatically replayed after network
+failures, avoiding repeated sign-in attempts or duplicate QR creation.

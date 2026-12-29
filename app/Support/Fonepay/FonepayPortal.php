@@ -5,6 +5,7 @@ namespace App\Support\Fonepay;
 use DateTime;
 use DateTimeZone;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 use RuntimeException;
 
 /**
@@ -448,18 +449,30 @@ class FonepayPortal
             $headers['Authorization'] = 'Bearer '.$raw;
         }
 
+        // Never automatically replay a login or QR-creation request: after a timeout
+        // its outcome may be unknown. Other read/lookup calls can safely retry.
+        $sensitive = str_contains($path, '/qr/dynamic') || str_contains($path, '/auth/authentication/');
         $request = Http::withHeaders($headers)
             ->withOptions([
-                'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
+                'cookies' => new \\GuzzleHttp\\Cookie\\FileCookieJar($this->cookieFile, true),
             ])
             ->connectTimeout(5)
-            ->timeout((int) config('arthixpay.fonepay.timeout', 20))
-            ->retry(2, 200, fn ($e) => $e instanceof \Illuminate\Http\Client\ConnectionException, throw: false)
+            ->timeout((int) config('arthixpay.fonepay.timeout', 30))
+            ->retry($sensitive ? 1 : 2, 200, fn ($e) => $e instanceof ConnectionException, throw: false)
             ->withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');
 
-        $response = $body !== null
-            ? $request->send($method, $this->base.$path, ['json' => $body])
-            : $request->send($method, $this->base.$path);
+        $target = FonepayRelay::url($this->base.$path);
+
+        try {
+            $response = $body !== null
+                ? $request->send($method, $target, ['json' => $body])
+                : $request->send($method, $target);
+        } catch (ConnectionException $e) {
+            $message = FonepayRelay::enabled()
+                ? 'Could not connect to the configured Fonepay relay. Check the relay URL, allowlist and Nepal-side upstream tunnel.'
+                : 'This hosting server could not connect to Fonepay directly. Configure ARTHIXPAY_FONEPAY_RELAY with your own authorized Nepal relay endpoint.';
+            throw new RuntimeException($message, 0, $e);
+        }
 
         return [
             'status' => $response->status(),
