@@ -21,6 +21,12 @@ class CheckoutController extends Controller
 {
     public function show(string $reference): View
     {
+        if (str_starts_with($reference, 'lnk_')) {
+            $link = PaymentLink::query()->with('business')->where('code', $reference)->firstOrFail();
+
+            return view('pages.payment-link', ['link' => $link, 'available' => $link->isAvailable()]);
+        }
+
         $tx = $this->find($reference);
 
         return view('pages.checkout', [
