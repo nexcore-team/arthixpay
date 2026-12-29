@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
 @section('title', 'Providers')
-@section('lead', 'Provider integrations are disabled in this preview until official APIs are configured.')
+@section('lead', 'Merchant FoneBiz portal connections used for Fonepay QR collection.')
 
 @section('content')
 <p><a class="app-button is-main" href="{{ route('admin.fonepay-wallet') }}">Configure central Fonepay Biz for wallet top-ups</a></p>
 @php
-    $channels = ['fonepay' => 'Fonepay (planned official API)', 'dynamic_qr' => 'Fonepay Dynamic QR (planned)'];
+    $channels = ['fonepay' => 'Fonepay', 'dynamic_qr' => 'FonePay Biz (Dynamic QR)'];
     $states = ['verified' => ['Connected', 'is-paid'], 'failed' => ['Not connected', 'is-failed'], 'pending' => ['Pending', 'is-pending']];
 @endphp
 <dl class="app-strip adm-strip">
@@ -18,7 +18,7 @@
 
 <section class="app-panel" aria-label="Provider connections">
     @if ($gateways->isEmpty())
-        <div class="app-empty"><x-icon name="bank" /><h3>No providers connected</h3><p>No provider connections are active in this preview.</p></div>
+        <div class="app-empty"><x-icon name="bank" /><h3>No providers connected</h3><p>No FoneBiz merchant connections have been saved yet.</p></div>
     @else
         <table class="app-table">
             <thead><tr><th>Merchant (from Fonepay)</th><th class="m-hide">ARTHIXPAY client</th><th class="m-hide">Provider</th><th class="m-hide">Last check</th><th>Status</th></tr></thead>
@@ -37,7 +37,7 @@
             @endforeach
             </tbody>
         </table>
-        <p class="adm-hint adm-pad">Provider account credentials are not collected by this preview.</p>
+        <p class="adm-hint adm-pad">FoneBiz usernames and passwords are stored encrypted. Portal endpoints are unofficial and can change without notice.</p>
     @endif
 </section>
 @endsection

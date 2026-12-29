@@ -16,8 +16,6 @@
         <input id="fonepay-username" name="username" type="text" maxlength="255" autocomplete="username" required>
         <label for="fonepay-password">Fonepay Biz password</label>
         <input id="fonepay-password" name="password" type="password" maxlength="255" autocomplete="new-password" required>
-        <label for="fonepay-merchant">Merchant ID <small>(optional; leave blank to use the default merchant)</small></label>
-        <input id="fonepay-merchant" name="merchant_id" type="text" maxlength="100">
         <button class="app-button is-main" type="submit">Save encrypted credentials</button>
     </form>
     @if ($configured && ! $enabled)

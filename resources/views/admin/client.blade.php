@@ -7,7 +7,7 @@
 @php
     $plans = collect($plans)->keyBy('id');
     $docs = $client->documents ?? [];
-    $channels = ['fonepay' => 'Fonepay (planned official API)', 'dynamic_qr' => 'Fonepay dynamic QR'];
+    $channels = ['fonepay' => 'Fonepay', 'dynamic_qr' => 'FonePay Biz (Dynamic QR)'];
 @endphp
 
 <p class="adm-back"><a href="{{ route('admin.clients') }}">← All clients</a></p>
@@ -117,24 +117,25 @@
                         <option value="{{ $p['id'] }}" @selected($p['id'] === $client->plan)>{{ $p['name'] }} · {{ $p['price'] }}{{ $p['id'] === $client->plan ? ' (current)' : '' }}</option>
                     @endforeach
                 </select>
-                <label class="adm-check"><input type="checkbox" name="charge" value="1"> Charge the first month to their wallet now</label>
-                <button class="app-button is-main" type="submit">Change plan</button>
-                @if ((int) ($plans[$client->plan]['monthly'] ?? 0) > 0)
-                    <small class="adm-hint">@if ($client->plan_renews_at)Paid until {{ \App\Support\Format::date($client->plan_renews_at, 'j M Y') }}. Next Rs {{ number_format($plans[$client->plan]['monthly']) }} is taken from the wallet then.@else Not paid yet. The first QR request charges Rs {{ number_format($plans[$client->plan]['monthly']) }} from the wallet.@endif</small>
-                @endif
-                @if ($client->requested_plan)
-                    <small class="adm-hint">They asked for {{ $plans[$client->requested_plan]['name'] ?? $client->requested_plan }}. Changing the plan here clears that request.</small>
-                @endif
+                <label for="plan-note">Note (optional)</label>
+                <input id="plan-note" name="note" maxlength="200" placeholder="Internal note">
+                <button class="app-button" type="submit">Change plan</button>
             </form>
-            @if ((int) ($plans[$client->plan]['monthly'] ?? 0) > 0)
-                <form class="adm-form adm-inline" method="post" action="{{ route('admin.extend', $client) }}">
+            <small class="adm-hint">Plan changes are applied immediately. The client will be notified by email.</small>
+        </section>
+        <section class="app-panel" aria-labelledby="plan-extend-title">
+            <header><h2 id="plan-extend-title">Extend plan</h2></header>
+            @if ($client->plan_renews_at)
+                <form class="adm-form" method="post" action="{{ route('admin.extend-plan', $client) }}">
                     @csrf
-                    <label for="extend-count">Extend for free</label>
-                    <div class="adm-row">
-                        <input id="extend-count" name="count" type="number" min="1" max="36" value="1" required>
-                        <select name="unit" aria-label="Days or months"><option value="months">months</option><option value="days">days</option></select>
-                        <button class="app-button" type="submit">Extend</button>
-                    </div>
+                    <label for="plan-months">Extend by (months)</label>
+                    <select id="plan-months" name="months">
+                        <option value="1">1 month</option>
+                        <option value="3">3 months</option>
+                        <option value="6">6 months</option>
+                        <option value="12">12 months</option>
+                    </select>
+                    <button class="app-button" type="submit">Extend</button>
                     <small class="adm-hint">Moves the next charge date later. Nothing is charged.</small>
                 </form>
             @endif
@@ -167,7 +168,7 @@
                         </li>
                     @endforeach
                 </ul>
-                <p class="adm-hint adm-pad">This preview does not collect provider login passwords.</p>
+                <p class="adm-hint adm-pad">FoneBiz credentials are stored encrypted. Never copy passwords, tokens or cookies into support messages.</p>
             @endif
         </section>
 
