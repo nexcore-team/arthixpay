@@ -65,7 +65,14 @@
                 <h1>@yield('title')</h1>
                 <p>@yield('lead')</p>
             </div>
-            <span class="adm-who"><x-icon name="shield" />Platform admin<small>{{ auth()->user()->email }}</small></span>
+            <div class="adm-who" aria-label="Verified ARTHIXPAY platform administrator">
+                <x-icon name="shield" />
+                <span class="adm-who-copy">
+                    <b>Verified platform admin</b>
+                    <small title="{{ auth()->user()->email }}">{{ auth()->user()->email }}</small>
+                </span>
+                <span class="adm-who-state"><x-icon name="check" />Verified</span>
+            </div>
         </header>
 
         <main id="main">
