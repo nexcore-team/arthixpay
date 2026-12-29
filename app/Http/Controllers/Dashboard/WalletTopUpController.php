@@ -177,7 +177,10 @@ class WalletTopUpController extends DashboardController
             $match = $portal->verifyPayment(
                 $topup->reference,
                 $topup->amount / 100,
-                $topup->created_at->timezone('Asia/Kathmandu')->format('Y-m-d')
+                $topup->created_at->timezone('Asia/Kathmandu')->format('Y-m-d'),
+                null,
+                [],
+                true
             );
 
             if (! $match || empty($match['transactionId'])) {
