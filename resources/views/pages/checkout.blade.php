@@ -207,7 +207,8 @@
 <body>
     <div class="card" data-status="{{ $tx->status }}" data-poll="{{ route('checkout.status', $tx->reference) }}" data-return="{{ $tx->return_url }}">
         <div class="logo">{{ strtoupper(substr($business->name, 0, 1)) }}</div>
-        <p class="merchant">{{ $paymentLink ? $paymentLink->title : 'Pay '.$business->name }}</p>\n        @if ($paymentLink && $paymentLink->description)<p class="order">{{ $paymentLink->description }}</p>@endif
+        <p class="merchant">{{ $paymentLink ? $paymentLink->title : 'Pay '.$business->name }}</p>
+        @if ($paymentLink && $paymentLink->description)<p class="order">{{ $paymentLink->description }}</p>@endif
         <p class="amount">Rs {{ $amount }}</p>
         <p class="order">Order {{ $tx->order_id }}@if($tx->mode === 'test') <span class="test-badge">· test mode</span>@endif</p>
         @if ($tx->remarks)<p class="order">Remarks: {{ $tx->remarks }}</p>@endif
