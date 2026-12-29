@@ -1334,3 +1334,116 @@ body:has(.shell) {
     .shell .body { padding: 21px 20px 23px; }
     .shell .title { font-size: 1.45rem; }
 }
+
+
+/* Dashboard form system — unified heights, labels, focus and action alignment */
+.app .app-field label,
+.app .app-choice legend,
+.app .app-files legend,
+.app-filters label,
+.app-dates legend { color: #D8E6F3; }
+.app .app-field p,
+.app .app-choice span,
+.app .app-files p,
+.app-dates span { color: #92A9C1; }
+.app input:where(:not([type="radio"],[type="checkbox"],[type="file"],[type="hidden"])),
+.app select,
+.app textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1px solid rgba(202,226,255,.18);
+    border-radius: 13px;
+    background: rgba(4,17,31,.62);
+    color: #EFF6FF;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
+}
+.app textarea { min-height: 112px; resize: vertical; line-height: 1.55; }
+.app select {
+    width: auto;
+    padding-right: 38px;
+    background-color: rgba(4,17,31,.62);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23B6D3E4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+}
+.app select option { background: #102338; color: #EFF6FF; }
+.app input::placeholder, .app textarea::placeholder { color: #728BA4; }
+.app :is(input,select,textarea):focus-visible {
+    border-color: rgba(112,222,236,.7);
+    outline: 0;
+    box-shadow: 0 0 0 4px rgba(73,194,216,.12),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.app input[aria-invalid], .app textarea[aria-invalid] { border-color: rgba(255,136,136,.7); }
+.app .app-form { gap: 12px; }
+.app .app-form > .app-button,
+.app .app-form > button,
+.app .app-actions > .app-button,
+.app .app-actions > button { justify-self: start; }
+.app .app-two { gap: 12px 18px; }
+.app .app-choice { gap: 10px; }
+.app .app-choice label {
+    min-height: 54px;
+    border: 1px solid rgba(202,226,255,.15);
+    border-radius: 14px;
+    background: rgba(255,255,255,.045);
+    color: #DCE8F4;
+}
+.app .app-choice label:has(:checked) {
+    border-color: rgba(128,222,235,.45);
+    background: rgba(84,182,207,.13);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.app .app-choice b { color: #F3F8FF; }
+.app .app-choice span { color: #9EB4C9; }
+.app .app-choice input { accent-color: #7DE0E9; }
+.app .app-file {
+    border-color: rgba(202,226,255,.23);
+    background: rgba(255,255,255,.045);
+    color: #D7E4F0;
+}
+.app .app-file:hover { border-color: rgba(132,225,237,.4); background: rgba(255,255,255,.08); }
+.app .app-file small { color: #91A9C0; }
+.app .app-file em { color: #99EAF0; }
+.app .app-code {
+    border: 1px solid rgba(205,225,255,.13);
+    background: rgba(2,12,23,.72);
+    color: #DCEBFA;
+}
+.app .app-code button { border: 1px solid rgba(205,225,255,.14); background: rgba(255,255,255,.08); color: #DDEAF6; }
+.app .app-dialog {
+    border: 1px solid rgba(206,230,255,.2);
+    border-radius: 23px;
+    background: rgba(10,27,45,.94);
+    color: #EAF3FC;
+    color-scheme: dark;
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.app .app-dialog h2, .app .app-dialog h3 { color: #F2F7FF; }
+.app .app-dialog :is(.app-field p,.app-choice span,dt,.app-close) { color: #9DB4CA; }
+.app .app-dialog .app-choice label { background: rgba(255,255,255,.04); }
+.app .app-dialog .app-choice label:has(:checked) { background: rgba(84,182,207,.13); }
+.app .app-dialog::backdrop { background: rgba(1,8,16,.68); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.app .app-dialog .app-close { color: #B6C9DA; }
+.app .app-dialog .app-close:hover { background: rgba(255,255,255,.1); color: #FFFFFF; }
+.app .app-dialog .receipt-top { background: linear-gradient(145deg,#1D5878,#182F55); color: #D5E6F5; }
+.app .app-dialog .receipt-top strong { color: #FFFFFF; }
+.app .app-dialog .app-receipt dd,
+.app .app-dialog .app-details dd { color: #EFF6FF; }
+.app .app-dialog .app-receipt dt,
+.app .app-dialog .app-details dt { color: #9DB4CA; }
+.app .app-filters { align-items: end; }
+.app .app-filters .app-button { min-height: 46px; }
+.app .app-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.app .app-form .app-button { margin-top: 5px; }
+.app .app-panel > .app-form { padding: 8px 26px 27px; }
+.app .app-panel > .app-form .app-two > .app-field { min-width: 0; }
+.app .app-pager a { border-color: rgba(205,225,255,.15); background: rgba(255,255,255,.06); color: #D9E7F4; }
+.app .app-pager a[aria-current] { border-color: rgba(130,224,235,.4); background: rgba(97,203,222,.14); color: #A7F0F2; }
+@media(max-width:700px) {
+    .app .app-two { grid-template-columns: minmax(0,1fr); gap: 10px; }
+    .app .app-panel > .app-form { padding: 8px 18px 22px; }
+    .app .app-filters { align-items: stretch; }
+    .app .app-filters select { width: 100%; }
+    .app .app-actions { justify-content: stretch; }
+    .app .app-actions > * { flex: 1 1 auto; }
+}
