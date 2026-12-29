@@ -126,15 +126,21 @@
         <section class="app-panel" aria-labelledby="plan-extend-title">
             <header><h2 id="plan-extend-title">Extend plan</h2></header>
             @if ($client->plan_renews_at)
-                <form class="adm-form" method="post" action="{{ route('admin.extend-plan', $client) }}">
+                <form class="adm-form" method="post" action="{{ route('admin.extend', $client) }}">
                     @csrf
-                    <label for="plan-months">Extend by (months)</label>
-                    <select id="plan-months" name="months">
-                        <option value="1">1 month</option>
-                        <option value="3">3 months</option>
-                        <option value="6">6 months</option>
-                        <option value="12">12 months</option>
-                    </select>
+                    <label for="plan-extend-count">Extend by</label>
+                    <div class="adm-row">
+                        <select id="plan-extend-count" name="count" required>
+                            <option value="1">1</option>
+                            <option value="3">3</option>
+                            <option value="6">6</option>
+                            <option value="12">12</option>
+                        </select>
+                        <select id="plan-extend-unit" name="unit" required>
+                            <option value="months" selected>Months</option>
+                            <option value="days">Days</option>
+                        </select>
+                    </div>
                     <button class="app-button" type="submit">Extend</button>
                     <small class="adm-hint">Moves the next charge date later. Nothing is charged.</small>
                 </form>
