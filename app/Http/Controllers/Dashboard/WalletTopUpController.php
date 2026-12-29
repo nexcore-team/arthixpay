@@ -24,6 +24,54 @@ class WalletTopUpController extends DashboardController
         return view('app.wallet-topup', compact('topup'));
     }
 
+    /**
+     * Prepare the central Fonepay session in the background while the merchant
+     * fills in the wallet top-up amount. No QR/payment is created by this route.
+     */
+    public function warm(Request $request): JsonResponse
+    {
+        $setting = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->value('value');
+        $enabledValue = DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value');
+        if (! $setting || json_decode((string) $enabledValue, true) !== true) {
+            return response()->json(['ready' => false, 'message' => 'Central Fonepay wallet loading is not active.'], 409);
+        }
+
+        $storageDir = storage_path('app/private/fonepay-wallet');
+        try {
+            FonepayWalletState::restore($storageDir);
+            if (FonepayWalletState::isReady($storageDir)) {
+                return response()->json(['ready' => true, 'cached' => true]);
+            }
+
+            $encrypted = json_decode((string) $setting, true, 512, JSON_THROW_ON_ERROR);
+            $credentials = json_decode(Crypt::decryptString($encrypted), true, 512, JSON_THROW_ON_ERROR);
+            $portal = new FonepayPortal(
+                $credentials['username'],
+                $credentials['password'],
+                $credentials['merchant_id'] ?? null,
+                $storageDir
+            );
+            $portal->warm();
+            FonepayWalletState::persist($storageDir);
+
+            if (! FonepayWalletState::isReady($storageDir)) {
+                return response()->json(['ready' => false, 'message' => 'Fonepay session is not ready yet.'], 503);
+            }
+
+            return response()->json(['ready' => true, 'cached' => false]);
+        } catch (Throwable $e) {
+            report($e);
+
+            return response()->json(['ready' => false, 'message' => 'Fonepay could not be prepared. Check the central FoneBiz account and relay.'], 503);
+        } finally {
+            try {
+                FonepayWalletState::persist($storageDir);
+            } catch (Throwable $stateError) {
+                report($stateError);
+            }
+        }
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $business = $this->business($request);
