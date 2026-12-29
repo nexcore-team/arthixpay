@@ -30,7 +30,11 @@ class WalletTopUpController extends DashboardController
         $setting = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->value('value');
         $enabledValue = DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value');
         $enabled = $enabledValue !== null && json_decode((string) $enabledValue, true) === true;
-        abort_unless($setting && $enabled, 503, 'Instant wallet loading is not active yet.');
+        if (! $setting || ! $enabled) {
+            return back()->withErrors([
+                'amount' => 'Instant wallet loading is not ready yet. A platform admin must configure and activate the central Fonepay Biz account first.',
+            ]);
+        }
 
         try {
             $encrypted = json_decode((string) $setting, true, 512, JSON_THROW_ON_ERROR);
