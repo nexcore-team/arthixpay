@@ -452,6 +452,18 @@ class FonepayPortal
         // Never automatically replay a login or QR-creation request: after a timeout
         // its outcome may be unknown. Other read/lookup calls can safely retry.
         $sensitive = str_contains($path, '/qr/dynamic') || str_contains($path, '/auth/authentication/');
+
+        // Match NexPay's KI relay protocol: send the original Fonepay request as
+        // JSON to the authorized Nepal relay. Never retry login/QR mutations.
+        if (KiRelay::enabled()) {
+            return KiRelay::send(
+                $method,
+                $this->base.$path,
+                $token ? preg_replace('/^bearer\\s+/i', '', $token) : null,
+                $body,
+                ! $sensitive
+            );
+        }
         $request = Http::withHeaders($headers)
             ->withOptions([
                 'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
