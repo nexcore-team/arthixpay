@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Models\LedgerEntry;
 use App\Support\Csv;
 use App\Support\Format;
+use App\Support\Fonepay\FonepayWalletState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -18,9 +19,18 @@ class WalletController extends DashboardController
 
         $walletCredentialsConfigured = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->exists();
         $walletLoadingEnabled = json_decode((string) DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value'), true) === true;
+        $walletFonepayReady = $walletCredentialsConfigured && $walletLoadingEnabled;
+        $walletFonepaySessionReady = false;
+
+        if ($walletFonepayReady) {
+            $storageDir = storage_path('app/private/fonepay-wallet');
+            FonepayWalletState::restore($storageDir);
+            $walletFonepaySessionReady = FonepayWalletState::isReady($storageDir);
+        }
 
         return view('app.wallet', [
-            'walletFonepayReady' => $walletCredentialsConfigured && $walletLoadingEnabled,
+            'walletFonepayReady' => $walletFonepayReady,
+            'walletFonepaySessionReady' => $walletFonepaySessionReady,
             'methods' => LedgerEntry::METHODS,
             'entries' => $business->ledger()->latest('id')->paginate(25),
             'balance' => $business->balance(),
