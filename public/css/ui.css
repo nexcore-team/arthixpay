@@ -228,3 +228,176 @@ body { text-rendering: optimizeLegibility; }
 .app .gw-heading + .gw-list { margin-top: 0; }
 .app .gw-summary + .gw-heading { margin-top: 22px; }
 .app .gw-list { margin: 0; }
+
+
+/* ARTHIXPAY visual refinement — quiet, confident fintech styling.
+   Removes decorative gradients and motion-heavy hover effects while keeping
+   the existing page structure and all interactions intact. */
+:root {
+    --ground: #F4F7F4;
+    --navy: #17291F;
+    --charcoal: #14251D;
+    --teal: #19734F;
+    --teal-soft: #E8F2EC;
+    --teal-text: #176344;
+    --muted: #718078;
+    --body: #35443B;
+    --line: #E1E8E2;
+    --white: #FFFFFF;
+    --shadow: 0 8px 26px -22px rgb(22 45 32 / .28);
+}
+body { background: var(--ground); color: var(--body); }
+a { text-underline-offset: 4px; }
+:focus-visible { outline-color: #23835B; }
+.site-header {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--line);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.logo b { color: var(--teal-text); }
+.site-nav a[aria-current]:not(.button) { color: var(--teal-text); box-shadow: inset 0 -2px var(--teal); }
+.hero { background: var(--ground); }
+.hero h1 {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    -webkit-text-fill-color: currentColor;
+    color: var(--navy);
+}
+.button-primary, .demo-test button:first-child {
+    background: var(--teal);
+    box-shadow: none;
+}
+.button-primary:hover, .demo-test button:first-child:hover {
+    background: #12583C;
+    box-shadow: none;
+    transform: none;
+}
+.button, .site-nav a, .site-footer a { transition: color .16s ease, background-color .16s ease, border-color .16s ease; }
+.button:hover { transform: none; box-shadow: none; }
+.button-outline { border-color: #CAD6CE; }
+.card, .plan, .steps li, .rule, .tiles > *, .channel-strip li, .form-card {
+    border-color: var(--line);
+    border-radius: 16px;
+    box-shadow: none;
+}
+.card:hover, .plan:hover, .steps > *:hover, .tiles > *:hover,
+.channel-strip li:hover, .form-card:hover {
+    transform: none;
+    border-color: #BDCEC2;
+    box-shadow: 0 8px 22px -20px rgb(22 45 32 / .3);
+}
+.icon-tile { background: var(--teal-soft); color: var(--teal-text); }
+.section-white { background: #FFFFFF; border-color: var(--line); }
+.section-dark { background: #172B21; }
+.section-dark h2 { color: #FFFFFF; }
+#developers .label { color: #C7D7CD; }
+.ticks .icon { color: #8BC5A2; }
+.plan-featured { border-color: #AFC9B8; background: #F1F7F2; }
+.plan-featured .label { color: var(--teal-text); }
+.faq summary::before, .faq summary::after { background: var(--teal); }
+.faq summary:hover { color: var(--teal-text); }
+.cta { background: #1A6042; color: #FFFFFF; border-radius: 22px; }
+.cta h2 { color: #FFFFFF; }
+.cta .button { background: #FFFFFF; color: #17452F; }
+.cta .button:hover { background: #EAF3ED; }
+.cta .cta-note a { color: #FFFFFF; }
+.site-footer { background: #FFFFFF; border-color: var(--line); }
+.site-footer li a:hover, .site-footer .footer-legal a { color: var(--teal-text); }
+.field :is(input, select, textarea):focus-visible { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(25 115 79 / .12); }
+.demo-status::before { background: var(--teal); }
+.demo-result > i { background: #F5F0E1; }
+.demo[data-state="paid"] .demo-result > i { background: var(--teal); }
+.demo[data-state="paid"] .demo-result > i::after { border-color: var(--teal); }
+
+/* Merchant workspace */
+.app {
+    --night: #16291F;
+    --forest: #1B5B3D;
+    --mint: #A9D4B8;
+    --edge: #D8E2DB;
+}
+.app-side { background: #FFFFFF; border-right: 1px solid var(--line); box-shadow: none; }
+.app-side, .app-side a, .app-side .app-logo { color: #2B3C32; }
+.app-logo img { box-shadow: none; }
+.app-logo em { color: var(--teal); }
+.side-label { color: #829087; }
+.side-ico { background: #F0F4F1; color: #617168; }
+.app-side nav a:hover, .app-side form button:hover { background: #F3F7F4; color: var(--navy); }
+.app-side nav a:hover .side-ico, .app-side form button:hover .side-ico { background: #E6F0E9; color: var(--teal-text); }
+.app-side nav a[aria-current] { background: #EAF3ED; color: #155B3B; font-weight: 700; }
+.app-side nav a[aria-current]::before { background: var(--teal); }
+.app-side nav a[aria-current] .side-ico { background: var(--teal); color: #FFFFFF; box-shadow: none; }
+.app-side-foot { border-top-color: var(--line); }
+.app-page { background: var(--ground); }
+.app-top h1 { color: var(--navy); }
+.app-wallet-chip .icon { color: var(--teal); }
+.app-wallet-chip:hover { border-color: #B8CFBF; box-shadow: none; }
+.app-who i { background: #1B6041; }
+.app-panel, .app-setup, .app-strip, .app-table-wrap, .app-card, .app-stat {
+    border-color: var(--line);
+    border-radius: 16px;
+    box-shadow: none;
+}
+.app-panel:hover, .app-stat:hover, .app-card:hover { transform: none; box-shadow: none; }
+.app-button { border-radius: 10px; }
+.app-button.is-main { background: var(--teal); border-color: var(--teal); box-shadow: none; }
+.app-button.is-main:hover { background: #12583C; }
+.app-button.is-still { background: var(--teal-soft); color: var(--teal-text); }
+.app-flash { border-color: #C8DDD0; background: #EFF6F1; color: #1D6544; }
+.app-flash.is-bad { border-color: #F0C9C5; background: #FFF4F2; color: #962F27; }
+.app-empty > .icon { background: var(--teal-soft); color: var(--teal-text); }
+.app-volume {
+    background: #172D23;
+    border-radius: 18px;
+    box-shadow: none;
+}
+.app-volume h2, .app-card-art h2 { color: #BFD0C4; }
+.app-volume header b { color: #A9D7B8; }
+.chart-grid span { color: #A2B5A8; }
+.chart-grid span::after { background: rgb(255 255 255 / .14); }
+.chart-bars li i { background: #63A77E; }
+.chart-bars li:hover i, .chart-bars li:focus-visible i { background: #8BC5A0; }
+.chart-bars li .is-failed { background: #D7776F; }
+.chart-key span::before { background: #63A77E; }
+.chart-key .is-failed::before { background: #D7776F; }
+.chart-bars li span { color: #A2B5A8; }
+.app-card-art { border-radius: 18px; box-shadow: none; }
+.app-card-art h2 { color: #D1E2D6; }
+.app-card-art p { color: #E6F0E9; }
+.app-card-art a { border-radius: 10px; color: #173C2A; }
+.app-setup progress::-webkit-progress-value, .app-setup progress::-moz-progress-bar { background: var(--teal); }
+.app-setup .is-done i { border-color: var(--teal); background: var(--teal); }
+.gw-heading span, .gw-verify { background: var(--teal-soft); color: var(--teal-text); }
+.gw-row:hover { border-color: #B8CFBF; box-shadow: none; }
+.gw-row.is-on { border-color: #AFCBB8; background: #F3F8F4; }
+.app-switch.is-on, .app-switch[aria-checked="true"] i { background: var(--teal); }
+.app-hint { border-color: #C8DDD0; background: #EFF6F1; color: #1D6544; }
+.app-hint .icon { color: #1D6544; }
+.pl-form input:focus, .pl-form textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(25 115 79 / .12); }
+.pl-choice { border-radius: 12px; border-color: var(--line); background: #FFFFFF; }
+.pl-choice:has(input:checked) { border-color: #8FB69B; background: #F0F6F1; }
+.pl-choice input, .pl-check input { accent-color: var(--teal); }
+.pl-mark { background: var(--teal-soft); color: var(--teal-text); }
+.pl-item { border-top-color: var(--line); }
+.pl-item-main a { color: var(--teal-text); }
+.pl-actions .app-button { min-height: 38px; }
+.pl-errors { margin: 0 24px 8px; align-items: flex-start; }
+.pl-errors ul { margin: 5px 0 0; padding-left: 18px; list-style: disc; }
+.pl-errors li { margin-top: 2px; }
+
+/* Small, purposeful navigation feedback; no floating panels or glass blur. */
+.nav-progress { background: var(--teal); }
+.is-navigating .app-page main { opacity: .8; }
+@media (max-width: 900px) {
+    .app-side { background: #FFFFFF; }
+}
+@media (max-width: 700px) {
+    .cta { border-radius: 16px; }
+    .pl-errors { margin-inline: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .card:hover, .button-primary:hover { transform: none; }
+}
