@@ -10,7 +10,11 @@
             <h1>Payments without the complexity.</h1>
             <p class="lead">ARTHIXPAY is building one integration layer for websites and apps that need QR, wallet and bank payments in Nepal.</p>
             <div class="button-row">
-                <a class="button button-primary" href="{{ route('register') }}">Sign up</a>
+                @if (auth()->check())
+                    <a class="button button-primary" href="{{ route('dashboard') }}">Open Dashboard</a>
+                @else
+                    <a class="button button-primary" href="{{ route('register') }}">Sign up</a>
+                @endif
                 <a class="button button-outline" href="{{ route('docs') }}">Read the API docs</a>
             </div>
             @if ($anythingLive)
@@ -263,7 +267,7 @@
                             <li>{{ $feature }}</li>
                         @endforeach
                     </ul>
-                    <a class="button {{ $plan['featured'] ? 'button-primary' : 'button-outline' }}" href="{{ route('register') }}">{{ $plan['button'] }}</a>
+                    <a class="button {{ $plan['featured'] ? 'button-primary' : 'button-outline' }}" href="{{ auth()->check() ? route('dashboard') : route('register') }}">{{ auth()->check() ? 'Open Dashboard' : $plan['button'] }}</a>
                 </article>
             @endforeach
         </div>
