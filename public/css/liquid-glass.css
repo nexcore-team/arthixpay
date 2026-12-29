@@ -1771,3 +1771,292 @@ body::before { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* -------------------------------------------------------------------------
+   Final contrast pass — visible QR, readable logos and one consistent admin UI.
+------------------------------------------------------------------------- */
+:root {
+    --navy: #F0F6FA;
+    --white: #FFFFFF;
+    --ground: #081522;
+}
+html, body { background-color: #081522; }
+body.is-admin { background: #081522 !important; }
+
+/* Homepage live sample: the old pale panel used a near-white QR foreground. */
+.sample {
+    border: 1px solid #30495D !important;
+    border-radius: 22px !important;
+    background: #102438 !important;
+    box-shadow: 0 18px 48px -36px rgba(0,0,0,.85) !important;
+}
+.sample-top { background: #102438 !important; }
+.sample-order .label { color: #8DDDD5 !important; }
+.sample-order p:not(.label) { color: #B7C7D3 !important; }
+.sample-amount { border-color: #365064 !important; color: #F4F8FB !important; }
+.sample-amount input { color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important; }
+.sample-amount input:focus { outline: none !important; }
+.sample-qr .qr-frame {
+    display: grid;
+    place-items: center;
+    width: min(100%, 240px);
+    aspect-ratio: 1;
+    padding: 12px;
+    border: 1px solid #D5E2E8;
+    border-radius: 16px;
+    background: #FFFFFF !important;
+    box-shadow: 0 8px 20px rgba(0,0,0,.2) !important;
+}
+.sample-qr svg {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    fill: #071522 !important;
+    color: #071522 !important;
+}
+.sample-qr p { color: #AFC1CE !important; }
+.sample-code {
+    border-top: 1px solid #2B4356;
+    background: #081522 !important;
+    color: #DCE8F0 !important;
+}
+.sample-code .c-comment { color: #86A2B5 !important; }
+.sample-code .c-accent { color: #80DCD4 !important; }
+.sample-code .c-string { color: #B9D9C8 !important; }
+.sample-code b { color: #F4F8FB !important; }
+
+/* Channel badges and the moving bank-app strip get a visible, stable surface. */
+.channel-strip {
+    margin-top: 34px;
+    padding: 22px 24px;
+    border: 1px solid #2B4356;
+    border-radius: 20px;
+    background: #102438 !important;
+}
+.channel-strip .label { color: #A9BECF !important; }
+.channel-strip li {
+    border: 1px solid #314B60 !important;
+    border-radius: 14px !important;
+    background: #142D42 !important;
+    color: #EDF5F8 !important;
+    box-shadow: none !important;
+}
+.channel-strip li span { color: #F1F6FA !important; }
+.channel-strip li small { color: #9FB5C6 !important; }
+.channel-strip .is-live small { color: #9CE4CA !important; }
+
+.provider-strip {
+    margin: 22px 0 0;
+    padding: 24px 20px 20px;
+    overflow: hidden;
+    border: 1px solid #2B4356;
+    border-radius: 20px;
+    background: #102438 !important;
+}
+.provider-title {
+    margin: 0 0 4px;
+    color: #EAF2F7 !important;
+    font: 700 clamp(1.1rem, 1.6vw, 1.35rem)/1.3 var(--display) !important;
+    text-align: left !important;
+}
+.provider-window { margin-top: 14px; }
+.provider-track { animation-duration: 72s !important; }
+.provider-track li {
+    width: 142px;
+    min-height: 128px;
+    margin-right: 12px;
+    padding: 14px 10px 12px;
+    border: 1px solid #344F64 !important;
+    border-radius: 16px !important;
+    background: #162E42 !important;
+    box-shadow: none !important;
+}
+.provider-track img {
+    display: block;
+    width: 58px !important;
+    height: 58px !important;
+    padding: 6px;
+    border: 1px solid #E0EAF0;
+    border-radius: 13px !important;
+    background: #FFFFFF !important;
+    object-fit: contain;
+}
+.provider-track span {
+    color: #E7F0F5 !important;
+    font-size: .82rem !important;
+    font-weight: 650 !important;
+}
+
+/* No white content sections with pale text on top. */
+.section-white {
+    border-color: #243B4F !important;
+    background: #0B1B2A !important;
+}
+.card, .plan, .steps li, .rule, .form-card, .demo, .tiles > * {
+    border-color: #2B4357 !important;
+    background: #112538 !important;
+    color: #DCE7EF !important;
+    box-shadow: 0 8px 24px -22px rgba(0,0,0,.85) !important;
+}
+.card h3, .plan h3, .steps h3, .rule h3,
+.card strong, .plan strong { color: #F1F6FA !important; }
+.card p, .plan p, .steps p, .rule p,
+.form-card p, .demo p { color: #B3C4D0 !important; }
+.card .text-link, .rule a { color: #91DED6 !important; }
+.section-white .section-head h2 { color: #F2F7FA !important; }
+.section-white .section-head .lead { color: #AFC0CD !important; }
+.cta { border-color: #365366 !important; background: #142C40 !important; }
+.cta h2, .cta h3, .cta p { color: #F0F6FA !important; }
+
+/* Consistent, visible logo containers across the site. Keep the SVG mark itself. */
+.logo-mark, .app-logo > span, .checkout-brand-mark {
+    display: inline-grid;
+    place-items: center;
+    border: 1px solid #365368 !important;
+    border-radius: 12px !important;
+    background: #132B3E !important;
+    box-shadow: none !important;
+}
+.logo-mark img, .app-logo img, .checkout-brand-mark img {
+    display: block;
+    object-fit: contain;
+}
+.site-header {
+    border-bottom: 1px solid #263D51 !important;
+    background: rgba(7,19,31,.96) !important;
+}
+
+/* Wallet QR: keep the generated bitmap on a true white quiet-zone tile. */
+.app #topup-qr {
+    display: grid;
+    place-items: center;
+    width: min(280px,100%) !important;
+    min-height: 260px;
+    padding: 12px;
+    border: 1px solid #DCE6EC;
+    border-radius: 18px;
+    background: #FFFFFF !important;
+    box-shadow: 0 8px 24px -16px rgba(0,0,0,.55) !important;
+}
+.app #topup-qr canvas, .app #topup-qr img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #FFFFFF !important;
+    image-rendering: pixelated;
+}
+
+/* Bring the operator panel into the same visual system as the merchant site. */
+.is-admin .app {
+    min-height: 100vh;
+    background: #081522 !important;
+    color: #DCE7EF !important;
+}
+.is-admin .app-bar, .is-admin .app-side {
+    border-color: #263D51 !important;
+    background: #0B1B2A !important;
+}
+.is-admin .app-top {
+    border-bottom: 1px solid #263D51;
+}
+.is-admin .app-top h1 { color: #F1F6FA !important; }
+.is-admin .app-top p, .is-admin .adm-who { color: #9FB3C2 !important; }
+.is-admin .adm-strip,
+.is-admin .adm-attention,
+.is-admin .app-panel {
+    border: 1px solid #2B4357 !important;
+    border-radius: 18px !important;
+    background: #112538 !important;
+    color: #DCE7EF !important;
+    box-shadow: 0 8px 24px -22px rgba(0,0,0,.85) !important;
+}
+.is-admin .adm-strip > div + div { border-color: #2C4559 !important; }
+.is-admin .adm-strip dt, .is-admin .adm-counts span,
+.is-admin .adm-facts dt, .is-admin .adm-item small,
+.is-admin .adm-hint { color: #9FB3C2 !important; }
+.is-admin .adm-strip dd, .is-admin .adm-counts b,
+.is-admin .adm-facts dd, .is-admin .adm-name,
+.is-admin .adm-balance { color: #F0F6FA !important; }
+.is-admin .adm-counts li + li { box-shadow: inset 1px 0 0 #2C4559 !important; }
+.is-admin .adm-counts li.is-good b { color: #9CE4CA !important; }
+.is-admin .adm-counts li.is-wait b { color: #F1D18C !important; }
+.is-admin .adm-counts li.is-bad b { color: #FFB6AD !important; }
+.is-admin .adm-tally li {
+    border: 1px solid #314A5E;
+    background: #172F43 !important;
+    color: #DCE8F0 !important;
+}
+.is-admin .adm-tally li.is-hot { background: #3B3323 !important; color: #F7DBA0 !important; }
+.is-admin .adm-tally li.is-warn { background: #3A272B !important; color: #FFC7C1 !important; }
+.is-admin .adm-tally b { color: inherit !important; }
+.is-admin .adm-facts div { border-color: #2A4357 !important; }
+.is-admin .adm-facts div:nth-child(odd) { box-shadow: inset -1px 0 0 #2A4357 !important; }
+.is-admin .adm-docs li, .is-admin .adm-item {
+    border-color: #2A4357 !important;
+    background: transparent !important;
+}
+.is-admin .adm-docs li { background: #0D1E2D !important; }
+.is-admin .adm-docs li > span { color: #E4EDF3 !important; }
+.is-admin .adm-decide, .is-admin .adm-form {
+    border-color: #2A4357 !important;
+    border-radius: 0 0 18px 18px;
+    background: #102438 !important;
+}
+.is-admin .adm-decide label, .is-admin .adm-form label,
+.is-admin .adm-form > label:not(.adm-check) { color: #E4EDF3 !important; }
+.is-admin .adm-decide label small { color: #9FB3C2 !important; }
+.is-admin .adm-form :is(input, select, textarea),
+.is-admin .adm-decide textarea,
+.is-admin .adm-grid :is(input, select, textarea) {
+    border: 1px solid #38536A !important;
+    border-radius: 11px;
+    background: #091A29 !important;
+    color: #F1F6FA !important;
+    box-shadow: none !important;
+}
+.is-admin .adm-form :is(input, select, textarea)::placeholder,
+.is-admin .adm-decide textarea::placeholder { color: #8299AA !important; }
+.is-admin .adm-form select option { color: #F1F6FA; background: #102438; }
+.is-admin .adm-savebar, .is-admin .adm-preview {
+    border: 1px solid #2D465A !important;
+    background: #132B3E !important;
+    color: #EAF2F7 !important;
+    box-shadow: none !important;
+}
+.is-admin .adm-preview span, .is-admin .adm-preview small,
+.is-admin .adm-preview em { color: #AFC0CD !important; }
+.is-admin .adm-preview b { color: #F0F6FA !important; }
+.is-admin .adm-bar { background: #263F53 !important; }
+.is-admin .adm-bar i { background: #79D6CE !important; }
+.is-admin .app-table th { background: #172F43 !important; color: #C6D4DE !important; }
+.is-admin .app-table td { color: #DFE9F0 !important; border-color: #2A4357 !important; }
+.is-admin .app-table tr:hover td { background: #172F43 !important; }
+.is-admin .adm-back a, .is-admin .app-panel header a { color: #8FDED6 !important; }
+.is-admin .adm-docs .app-button, .is-admin .adm-form .app-button {
+    box-shadow: none !important;
+}
+.is-admin .adm-row { display: flex; gap: 10px; }
+.is-admin .adm-row select { min-width: 0; flex: 1; }
+.is-admin .app-flash { border: 1px solid #376451; background: #14372F !important; color: #C6F0DE !important; }
+.is-admin .app-flash.is-bad { border-color: #71464B; background: #39252B !important; color: #FFD0CA !important; }
+
+/* Low-key motion, with no large glow or jumpy hover effects. */
+.card, .plan, .rule, .steps li, .sample, .provider-track li,
+.app-panel, .adm-strip, .app-button, .button {
+    transition: background-color .2s ease, border-color .2s ease,
+        box-shadow .2s ease, transform .2s ease, color .2s ease !important;
+}
+@keyframes arthix-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.hero-grid, .app-page > main > .app-panel, .app-page > main > .adm-strip {
+    animation: arthix-enter .42s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-grid, .app-page > main > .app-panel, .app-page > main > .adm-strip {
+        animation: none !important;
+    }
+    .provider-track { animation: none !important; }
+}
