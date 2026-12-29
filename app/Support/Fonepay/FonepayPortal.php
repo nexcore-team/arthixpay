@@ -102,7 +102,6 @@ class FonepayPortal
             [
                 'amount' => $amount,
                 'remarks' => $remarks !== null && $remarks !== '' ? $remarks : $orderRef,
-                'orderId' => $orderRef,
                 'subMerchantId' => $ids['subMerchantId'],
                 'terminalId' => $ids['terminalId'],
             ]
