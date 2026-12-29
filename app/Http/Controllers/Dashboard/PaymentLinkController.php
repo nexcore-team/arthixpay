@@ -39,7 +39,7 @@ class PaymentLinkController extends DashboardController
             throw ValidationException::withMessages(['maximum_amount' => 'Maximum amount must be greater than or equal to minimum amount.']);
         }
 
-        $id = 'lnk_'.Str::random(24);
+        $id = 'lnk_'.Str::random(20);
         $this->business($request)->paymentLinks()->create([
             'code' => $id,
             'title' => $data['title'],
