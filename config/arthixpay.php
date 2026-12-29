@@ -42,7 +42,7 @@ return [
 
     'fonepay' => [
         'portal_base' => env('ARTHIXPAY_FONEPAY_PORTAL_BASE', 'https://corporate-kong.fonepay.com/corporate'),
-        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 20),
+        'timeout' => (int) env('ARTHIXPAY_FONEPAY_TIMEOUT', 30),
         'qr_timeout_minutes' => (int) env('ARTHIXPAY_FONEPAY_QR_TIMEOUT', 10),
     ],
 
@@ -51,7 +51,6 @@ return [
         'fonepay' => [
             'fonebiz_username' => ['label' => 'FoneBiz username', 'noun' => 'FoneBiz username', 'secret' => false],
             'fonebiz_password' => ['label' => 'FoneBiz password', 'noun' => 'FoneBiz password', 'secret' => true],
-            'merchant_id' => ['label' => 'Merchant ID (optional)', 'noun' => 'merchant ID', 'secret' => false, 'optional' => true],
         ],
         'dynamic_qr' => [
             'fonebiz_username' => ['label' => 'FoneBiz username', 'noun' => 'FoneBiz username', 'secret' => false],
@@ -78,7 +77,7 @@ return [
             'verify' => true, // connects with a merchant ID and password, checked automatically
         ],
         'dynamic_qr' => [
-            'name' => 'Fonebizz By Fonepay',
+            'name' => 'FonePay Biz',
             'text' => 'A new QR with the amount for each order',
             'icon' => 'qr',
             'logo' => 'fonebizz',
@@ -100,24 +99,20 @@ return [
             'status' => 'soon',
         ],
         'bank' => [
-            'name' => 'Bank payments',
-            'text' => 'Payments made from a bank account',
+            'name' => 'Bank Transfer',
+            'text' => 'Bank transfer remains available as a separate payment option.',
             'icon' => 'bank',
             'status' => 'live',
         ],
     ],
 
     /*
-    | Wallets and banks in the moving strip under the payment channels.
+    | Fonepay and bank apps displayed in the moving strip under payment channels.
     | "logo" is a file name in public/img/providers, without ".webp".
-    | List only wallets and banks that customers can really use.
+    | Other wallet integrations remain Coming Soon in the channel list.
     */
     'providers' => [
-        // Wallets
-        ['name' => 'eSewa', 'logo' => 'esewa'],
-        ['name' => 'Khalti Digital Wallet', 'logo' => 'khalti'],
-        ['name' => 'IME Pay', 'logo' => 'imepay'],
-        ['name' => 'Prabhu Pay', 'logo' => 'prabhupay'],
+        // Fonepay and bank apps that can scan Fonepay QR.
         ['name' => 'Fonepay', 'logo' => 'fonepay'],
 
         // Banks
