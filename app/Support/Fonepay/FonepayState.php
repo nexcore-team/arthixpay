@@ -53,7 +53,9 @@ class FonepayState
             return;
         }
         $old = is_array($gateway->session_state) ? $gateway->session_state : [];
-        if (($old['token.json'] ?? null) === $new['token.json'] && ($old['ids.json'] ?? null) === ($new['ids.json'] ?? null)) {
+        if (($old['token.json'] ?? null) === ($new['token.json'] ?? null)
+            && ($old['ids.json'] ?? null) === ($new['ids.json'] ?? null)
+            && ($old['cookies.txt'] ?? null) === ($new['cookies.txt'] ?? null)) {
             return;
         }
         $gateway->forceFill(['session_state' => $new + ['saved_at' => time()]])->saveQuietly();

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -36,13 +36,11 @@ class FonepayWalletSettingsController extends Controller
         $data = $request->validate([
             'username' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
-            'merchant_id' => ['nullable', 'string', 'max:100'],
         ]);
 
         $encrypted = Crypt::encryptString(json_encode([
             'username' => trim($data['username']),
             'password' => $data['password'],
-            'merchant_id' => trim((string) ($data['merchant_id'] ?? '')) ?: null,
         ], JSON_THROW_ON_ERROR));
 
         DB::table('platform_settings')->updateOrInsert(

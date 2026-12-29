@@ -32,7 +32,7 @@ class FonepayPayments
             ->whereIn('channel', ['fonepay', 'dynamic_qr'])
             ->where('enabled', true)
             ->where('status', 'verified')
-            ->orderByRaw("channel = 'fonepay' desc")
+            ->orderByRaw("channel = 'dynamic_qr' desc")
             ->first();
 
         if (! $gateway instanceof GatewayConnection) {
