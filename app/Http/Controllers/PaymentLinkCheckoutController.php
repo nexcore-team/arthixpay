@@ -45,13 +45,15 @@ class PaymentLinkCheckoutController extends Controller
         }
 
         $order = strtoupper(substr($link->public_id, -8)).'-'.now()->format('ymdHis').strtoupper(bin2hex(random_bytes(2)));
-        $customer = trim(($data['customer_name'] ?? '').' '.($data['customer_email'] ?? '').' '.($data['customer_phone'] ?? ''));
+        $customer = trim((string) ($data['customer_name'] ?? ''));
         try {
             $result = $pay->start($order, $amount, $customer !== '' ? $customer : null, [
                 'mode' => 'live',
                 'return_url' => $link->redirect_url,
                 'remarks' => 'LINK'.strtoupper(substr($link->public_id, -10)),
                 'payment_link_id' => $link->id,
+                'customer_email' => $data['customer_email'] ?? null,
+                'customer_phone' => $data['customer_phone'] ?? null,
             ]);
         } catch (WalletBlocked $e) {
             return back()->withErrors(['payment' => $e->getMessage()]);
