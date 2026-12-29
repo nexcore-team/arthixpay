@@ -143,7 +143,7 @@ class FonepayPortal
      * @param  array<int,string>  $usedTxnIds
      * @return array<string,mixed>|null
      */
-    public function verifyPayment(string $orderRef, float $expectedAmount, ?string $fromDate = null, ?string $remarks = null, array $usedTxnIds = []): ?array
+    public function verifyPayment(string $orderRef, float $expectedAmount, ?string $fromDate = null, ?string $remarks = null, array $usedTxnIds = [], bool $exactOnly = false): ?array
     {
         $today = (new DateTime('now', $this->tz))->format('Y-m-d');
         $ids = $this->ids();
@@ -185,6 +185,12 @@ class FonepayPortal
                         return $tx;
                     }
                 }
+            }
+
+            // Wallet top-ups use a unique APXW reference and do not need
+            // fuzzy remarks matching. One newest-page lookup is enough.
+            if ($exactOnly) {
+                return null;
             }
 
             $rowsForRemarksFallback = array_merge($rowsForRemarksFallback, $pageRows);
