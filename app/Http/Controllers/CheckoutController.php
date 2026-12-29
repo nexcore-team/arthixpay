@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use App\Models\PaymentLink;
 use App\Support\Fonepay\FonepayPayments;
 use App\Support\WalletGuard;
 use App\Support\Webhook;
@@ -26,6 +27,7 @@ class CheckoutController extends Controller
             'tx' => $tx,
             'walletError' => $this->walletError($tx),
             'business' => $tx->business,
+            'paymentLink' => $tx->payment_link_id ? PaymentLink::query()->find($tx->payment_link_id) : null,
             'amount' => number_format($tx->amount / 100, 2),
         ]);
     }
