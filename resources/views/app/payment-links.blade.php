@@ -8,6 +8,9 @@
     <header><div><h2>Create a payment link</h2><p>Share one URL with your customer. They can pay from any device.</p></div></header>
     <form class="pl-form" method="post" action="{{ route('app.payment-links.store') }}">
         @csrf
+        @if ($errors->any())
+            <div class="app-flash is-bad pl-errors" role="alert"><x-icon name="alert" /><div><strong>Payment link could not be created</strong><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div></div>
+        @endif
         <label><span>Payment title <b>*</b></span><input name="title" maxlength="120" required placeholder="e.g. Website development"></label>
         <label class="pl-full"><span>Description <small>Optional</small></span><textarea name="description" rows="2" maxlength="500" placeholder="Add a short note for your customer"></textarea></label>
         <fieldset class="pl-full"><legend>Amount type</legend>
