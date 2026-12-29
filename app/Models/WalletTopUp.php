@@ -11,7 +11,7 @@ class WalletTopUp extends Model
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'expires_at' => 'datetime', 'paid_at' => 'datetime'];
+        return ['amount' => 'integer', 'expires_at' => 'datetime', 'paid_at' => 'datetime', 'last_checked_at' => 'datetime'];
     }
 
     public function business(): BelongsTo
