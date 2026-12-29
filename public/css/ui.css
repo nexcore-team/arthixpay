@@ -385,6 +385,7 @@ a { text-underline-offset: 4px; }
 .pl-item-main a { color: var(--teal-text); }
 .pl-actions .app-button { min-height: 38px; }
 .pl-errors { margin: 0 24px 8px; align-items: flex-start; }
+.pl-errors { grid-column: 1 / -1; }
 .pl-errors ul { margin: 5px 0 0; padding-left: 18px; list-style: disc; }
 .pl-errors li { margin-top: 2px; }
 
@@ -400,4 +401,17 @@ a { text-underline-offset: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .card:hover, .button-primary:hover { transform: none; }
+}
+
+/* Final responsive details */
+.help-chat, .help-chat i { animation: none; }
+.help-chat::before, .help-chat::after { display: none; }
+.sample-checkout, .sample-order { border-radius: 18px; }
+.channel-strip li { border-color: var(--line); }
+.site-nav .button { box-shadow: none; }
+@media (max-width: 700px) {
+    .site-header { background: #FFFFFF; }
+    .button { min-height: 50px; font-size: 1rem; }
+    .cta h2 { font-size: clamp(2.6rem, 12vw, 4rem); }
+    .pl-list { padding-inline: 18px; }
 }
