@@ -33,7 +33,7 @@ class FonepayRelay
             || isset($relayParts['query'])
             || isset($relayParts['fragment'])
             || ! str_ends_with($host, '.fonepay.com')) {
-            throw new \\RuntimeException('Invalid Fonepay relay URL or target host.');
+            throw new \RuntimeException('Invalid Fonepay relay URL or target host.');
         }
 
         $prefix = rtrim((string) ($relayParts['path'] ?? ''), '/');

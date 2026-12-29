@@ -454,7 +454,7 @@ class FonepayPortal
         $sensitive = str_contains($path, '/qr/dynamic') || str_contains($path, '/auth/authentication/');
         $request = Http::withHeaders($headers)
             ->withOptions([
-                'cookies' => new \\GuzzleHttp\\Cookie\\FileCookieJar($this->cookieFile, true),
+                'cookies' => new \GuzzleHttp\Cookie\FileCookieJar($this->cookieFile, true),
             ])
             ->connectTimeout(5)
             ->timeout((int) config('arthixpay.fonepay.timeout', 30))
