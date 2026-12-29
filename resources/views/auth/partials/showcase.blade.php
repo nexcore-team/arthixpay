@@ -2,10 +2,10 @@
 @php
     $rows = [
         ['icon' => 'qr', 'logo' => 'img/providers/fonepay.webp', 'title' => 'Order 1042', 'detail' => 'Fonepay QR, just now', 'amount' => '2,499', 'settled' => false],
-        ['icon' => 'wallet', 'logo' => 'img/providers/esewa.webp', 'title' => 'Invoice 318', 'detail' => 'eSewa, 6 min ago', 'amount' => '8,750', 'settled' => true],
+        ['icon' => 'bank', 'title' => 'Invoice 318', 'detail' => 'Bank transfer, 6 min ago', 'amount' => '8,750', 'settled' => true],
         ['icon' => 'phone', 'logo' => 'img/providers/fonebizz.webp', 'title' => 'Order 1041', 'detail' => 'Fonebizz, 14 min ago', 'amount' => '640', 'settled' => true],
     ];
-    $providers = ['fonepay' => 'Fonepay', 'bank' => 'Banks', 'esewa' => 'eSewa', 'khalti' => 'Khalti'];
+    $providers = ['fonepay' => 'Fonepay', 'dynamic_qr' => 'FonePay Biz', 'bank' => 'Bank Transfer', 'esewa' => 'eSewa', 'khalti' => 'Khalti'];
     $features = [
         ['Unified Payment API', 'Integrate supported payment providers through one API.'],
         ['Centralized Transactions', 'Monitor and manage payments from one dashboard.'],
