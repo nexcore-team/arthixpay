@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pay {{ $business->name }} — Rs {{ $amount }}</title>
+    <title>{{ $paymentLink?->title ?? 'Pay '.$business->name }} — Rs {{ $amount }}</title>
     <meta name="description" content="Secure checkout by ARTHIXPAY. Pay {{ $business->name }} with any Fonepay-enabled app.">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
     <meta name="theme-color" content="#0b1b3f">
@@ -207,7 +207,7 @@
 <body>
     <div class="card" data-status="{{ $tx->status }}" data-poll="{{ route('checkout.status', $tx->reference) }}" data-return="{{ $tx->return_url }}">
         <div class="logo">{{ strtoupper(substr($business->name, 0, 1)) }}</div>
-        <p class="merchant">Pay {{ $business->name }}</p>
+        <p class="merchant">{{ $paymentLink ? $paymentLink->title : 'Pay '.$business->name }}</p>\n        @if ($paymentLink && $paymentLink->description)<p class="order">{{ $paymentLink->description }}</p>@endif
         <p class="amount">Rs {{ $amount }}</p>
         <p class="order">Order {{ $tx->order_id }}@if($tx->mode === 'test') <span class="test-badge">· test mode</span>@endif</p>
         @if ($tx->remarks)<p class="order">Remarks: {{ $tx->remarks }}</p>@endif
