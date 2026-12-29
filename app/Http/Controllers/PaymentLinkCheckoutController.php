@@ -51,6 +51,7 @@ class PaymentLinkCheckoutController extends Controller
                 'mode' => 'live',
                 'return_url' => $link->redirect_url,
                 'remarks' => 'LINK'.strtoupper(substr($link->public_id, -10)),
+                'payment_link_id' => $link->id,
             ]);
         } catch (WalletBlocked $e) {
             return back()->withErrors(['payment' => $e->getMessage()]);
@@ -58,11 +59,6 @@ class PaymentLinkCheckoutController extends Controller
             report($e);
             return back()->withErrors(['payment' => 'Could not start the payment right now. Please try again.']);
         }
-
-        $tx = $link->transactions()->create([
-            'business_id' => $link->business_id,
-            'reference' => $result['reference'],
-        ]);
 
         return redirect()->route('checkout', $result['reference']);
     }
