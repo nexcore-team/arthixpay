@@ -13,14 +13,14 @@ class PaymentLinkCheckoutController extends Controller
 {
     public function show(string $reference): View
     {
-        $link = PaymentLink::query()->with('business')->where('public_id', $reference)->firstOrFail();
+        $link = PaymentLink::query()->with('business')->where('code', $reference)->firstOrFail();
 
         return view('pages.payment-link', ['link' => $link, 'available' => $link->isAvailable()]);
     }
 
     public function start(Request $request, string $reference): RedirectResponse
     {
-        $link = PaymentLink::query()->with('business')->where('public_id', $reference)->firstOrFail();
+        $link = PaymentLink::query()->with('business')->where('code', $reference)->firstOrFail();
         abort_unless($link->isAvailable(), 410, 'This payment link is no longer available.');
 
         $rules = [
