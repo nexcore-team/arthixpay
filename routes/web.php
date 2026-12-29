@@ -39,7 +39,6 @@ Route::post('/contact', [ContactController::class, 'store'])
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 
 // Public hosted payment links use a separate lnk_ reference namespace.
-Route::get('/pay/{reference}', [PaymentLinkCheckoutController::class, 'show'])->where('reference', 'lnk_[A-Za-z0-9]{24}')->name('payment-link.show');
 Route::post('/pay/{reference}/start', [PaymentLinkCheckoutController::class, 'start'])->where('reference', 'lnk_[A-Za-z0-9]{24}')->middleware('throttle:12,1')->name('payment-link.start');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
