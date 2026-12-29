@@ -107,7 +107,7 @@
 @endif
 
 <section class="app-panel app-works" aria-labelledby="works-title">
-    <header><h2 id="works-title">Apps and banks your customers can use</h2><span>{{ count($providers) }} supported</span></header>
+    <header><h2 id="works-title">Fonepay QR and bank apps</h2><span>{{ count($providers) }} supported</span></header>
     <ul>
         @foreach ($providers as $provider)
             <li><img src="{{ asset('img/providers/'.$provider['logo'].'.webp') }}" width="44" height="44" alt="" loading="lazy">{{ $provider['name'] }}</li>
@@ -123,9 +123,11 @@
                 <button class="app-close" type="button" data-close aria-label="Close"><x-icon name="plus" /></button>
                 @include('app.partials.channel', ['channel' => $key])
                 <h2 id="gateway-{{ $key }}-title">{{ $saved ? 'Edit' : 'Connect' }} {{ \App\Support\Format::channel($key) }}</h2>
-                <p>You get these from your merchant account with the provider. We save them encrypted.</p>
                 @if ($channel['verify'] ?? false)
-                    <p class="app-note">Best practice: use a limited FoneBiz sub-user that can view transactions and create QRs, not your owner login. The login is checked with Fonepay and saved only if it works.</p>
+                    <p>FoneBiz login details are sent only to the server and stored encrypted. No merchant code, merchant secret or API key is required.</p>
+                    <p class="app-note">This uses FoneBiz corporate portal endpoints, not the official Dynamic QR HMAC API. Use a limited FoneBiz sub-user where possible. OTP/2FA accounts cannot use automatic login.</p>
+                @else
+                    <p>Provider credentials are stored encrypted. This channel remains available in the payment-method list.</p>
                 @endif
                 <form class="app-form" method="post" action="{{ route('app.gateways.update', $key) }}">
                     @csrf
