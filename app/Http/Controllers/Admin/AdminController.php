@@ -14,6 +14,7 @@ use App\Support\Plans;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -311,7 +312,14 @@ class AdminController extends Controller
             ->latest('updated_at')
             ->get();
 
-        return view('admin.providers', ['gateways' => $gateways]);
+        $walletConfigured = DB::table('platform_settings')->where('key', 'wallet_fonepay_credentials')->exists();
+        $walletEnabled = json_decode((string) DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value'), true) === true;
+
+        return view('admin.providers', [
+            'gateways' => $gateways,
+            'walletConfigured' => $walletConfigured,
+            'walletEnabled' => $walletEnabled,
+        ]);
     }
 
     public function users(Request $request): View
