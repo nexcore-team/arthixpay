@@ -25,6 +25,7 @@
         .error{background:#fff4f2;color:#962f27}
         @media(prefers-reduced-motion:reduce){.btn{transition:none}}
     </style>
+    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}?v={{ filemtime(public_path('css/liquid-glass.css')) }}">
 </head>
 <body>
 <div class="shell">
