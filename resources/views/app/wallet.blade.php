@@ -62,7 +62,43 @@
     <p>Enter the amount you want to add. You will receive a Fonepay Biz QR and your wallet will be credited after automatic payment verification.</p>
     <form class="app-form" method="post" action="{{ route('app.wallet.topup.store') }}">@csrf
         <label for="topup-amount">Amount (NPR)</label><input id="topup-amount" name="amount" type="number" min="10" max="100000" step="0.01" placeholder="1000" required>
-        <button class="app-button is-main" type="submit" @disabled(! $walletFonepayReady)>{{ $walletFonepayReady ? 'Generate Fonepay QR' : 'Fonepay setup required' }}</button>
+        @if ($walletFonepayReady && ! $walletFonepaySessionReady)
+            <p class="adm-hint" id="fonepay-warm-status" role="status" aria-live="polite">Preparing your secure Fonepay connection in the background…</p>
+        @elseif ($walletFonepayReady && $walletFonepaySessionReady)
+            <p class="adm-hint" id="fonepay-warm-status" role="status">Fonepay connection is ready.</p>
+        @endif
+        <button id="wallet-topup-generate" class="app-button is-main" type="submit" @disabled(! $walletFonepayReady || ! $walletFonepaySessionReady)>{{ ! $walletFonepayReady ? 'Fonepay setup required' : (! $walletFonepaySessionReady ? 'Preparing Fonepay…' : 'Generate Fonepay QR') }}</button>
     </form>
 </dialog>
+
+@if ($walletFonepayReady && ! $walletFonepaySessionReady)
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const button = document.getElementById('wallet-topup-generate');
+        const status = document.getElementById('fonepay-warm-status');
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        if (!button || !csrf) return;
+
+        fetch(@json(route('app.wallet.topup.warm')), {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrf
+            },
+            credentials: 'same-origin'
+        }).then(async function (response) {
+            const data = await response.json();
+            if (!response.ok || data.ready !== true) {
+                throw new Error(data.message || 'Fonepay session could not be prepared.');
+            }
+            button.disabled = false;
+            button.textContent = 'Generate Fonepay QR';
+            if (status) status.textContent = 'Fonepay connection ready. Your QR will generate faster now.';
+        }).catch(function () {
+            button.disabled = true;
+            if (status) status.textContent = 'Could not prepare Fonepay. Refresh this page or ask the admin to check the central FoneBiz connection.';
+        });
+    });
+    </script>
+@endif
 @endsection
