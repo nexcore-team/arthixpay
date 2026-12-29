@@ -31,6 +31,8 @@ return new class extends Migration
         Schema::table('transactions', function (Blueprint $table) {
             $table->foreignId('payment_link_id')->nullable()->after('business_id')->constrained('payment_links')->nullOnDelete();
             $table->index(['payment_link_id', 'status']);
+            $table->string('customer_email', 150)->nullable();
+            $table->string('customer_phone', 30)->nullable();
         });
     }
 
