@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Transaction extends Model
 {
     protected $fillable = ['reference', 'order_id', 'remarks', 'customer', 'channel', 'mode', 'amount', 'status',
-        'qr_text', 'return_url', 'idempotency_key', 'fonepay_txn_id', 'fonepay_ref',
+        'qr_text', 'return_url', 'payment_link_id', 'idempotency_key', 'fonepay_txn_id', 'fonepay_ref',
         'last_check_at', 'paid_at', 'webhook_sent_at', 'created_at'];
 
     /** Allowed remarks: letters and numbers only, at most 25. Fonepay rejects spaces and symbols. */
