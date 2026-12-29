@@ -110,7 +110,8 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
             Route::get('/payment-gateway/fonepay/test-status', [GatewayController::class, 'qrStatus'])->name('gateways.qr.status');
             Route::get('/wallet-ledger', [WalletController::class, 'index'])->name('wallet');
             Route::get('/wallet-ledger/export', [WalletController::class, 'export'])->name('wallet.export');
-            Route::post('/wallet-ledger/top-up', [WalletTopUpController::class, 'store'])->name('wallet.topup.store');
+            Route::post('/wallet-ledger/top-up/warm', [WalletTopUpController::class, 'warm'])->middleware('throttle:account')->name('wallet.topup.warm');
+            Route::post('/wallet-ledger/top-up', [WalletTopUpController::class, 'store'])->middleware('throttle:account')->name('wallet.topup.store');
             Route::get('/wallet-ledger/top-up/{reference}', [WalletTopUpController::class, 'show'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.show');
             Route::get('/wallet-ledger/top-up/{reference}/status', [WalletTopUpController::class, 'status'])->where('reference', '[A-Za-z0-9]+')->name('wallet.topup.status');
             Route::get('/payment-links', [PaymentLinkController::class, 'index'])->name('payment-links');
