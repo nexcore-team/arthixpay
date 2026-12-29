@@ -8,25 +8,68 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PaymentLink extends Model
 {
-    protected $fillable = ['public_id', 'title', 'description', 'amount', 'allow_custom_amount', 'minimum_amount', 'maximum_amount', 'status', 'expires_at', 'redirect_url', 'collect_customer', 'max_payments', 'created_by'];
+    protected $fillable = [
+        'business_id', 'code', 'title', 'description', 'amount_type', 'amount',
+        'min_amount', 'max_amount', 'provider', 'max_uses', 'expires_at',
+        'success_url', 'reference_prefix', 'prefill_name', 'prefill_phone',
+        'prefill_email', 'collect_address', 'active',
+    ];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'minimum_amount' => 'integer', 'maximum_amount' => 'integer', 'allow_custom_amount' => 'boolean', 'collect_customer' => 'boolean', 'expires_at' => 'datetime'];
+        return [
+            'amount' => 'integer',
+            'min_amount' => 'integer',
+            'max_amount' => 'integer',
+            'max_uses' => 'integer',
+            'collect_address' => 'boolean',
+            'active' => 'boolean',
+            'expires_at' => 'datetime',
+        ];
     }
 
     public function business(): BelongsTo { return $this->belongsTo(Business::class); }
-    public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
     public function transactions(): HasMany { return $this->hasMany(Transaction::class, 'payment_link_id'); }
 
     public function isAvailable(): bool
     {
-        return $this->status === 'active'
+        return $this->active
             && (! $this->expires_at || $this->expires_at->isFuture())
-            && (! $this->max_payments || $this->transactions()->where(function ($query) {
-                $query->where('status', 'paid')->orWhere(function ($pending) {
-                    $pending->where('status', 'pending')->where('created_at', '>', now()->subMinutes((int) config('arthixpay.fonepay.qr_timeout_minutes', 10)));
-                });
-            })->count() < $this->max_payments);
+            && (! $this->max_uses || $this->transactions()->where('status', 'paid')->count() < $this->max_uses);
+    }
+
+    public function getPublicIdAttribute(): string
+    {
+        return $this->code;
+    }
+
+    public function getAllowCustomAmountAttribute(): bool
+    {
+        return in_array($this->amount_type, ['custom', 'customer', 'open'], true);
+    }
+
+    public function getMinimumAmountAttribute(): ?int
+    {
+        return $this->min_amount;
+    }
+
+    public function getMaximumAmountAttribute(): ?int
+    {
+        return $this->max_amount;
+    }
+
+    public function getRedirectUrlAttribute(): ?string
+    {
+        return $this->success_url;
+    }
+
+    public function getCollectCustomerAttribute(): bool
+    {
+        return true;
+    }
+
+    public function getStatusAttribute(): string
+    {
+        return $this->active ? 'active' : 'disabled';
     }
 }
