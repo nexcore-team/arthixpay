@@ -4,7 +4,22 @@
 @section('lead', 'Merchant FoneBiz portal connections used for Fonepay QR collection.')
 
 @section('content')
-<p><a class="app-button is-main" href="{{ route('admin.fonepay-wallet') }}">Configure central Fonepay Biz for wallet top-ups</a></p>
+<section class="app-panel adm-provider-wallet" aria-labelledby="central-wallet-title">
+    <header>
+        <div>
+            <h2 id="central-wallet-title">Central Fonepay wallet top-ups</h2>
+            <span>Used when ARTHIXPAY businesses add money to their platform wallet.</span>
+        </div>
+        <div class="adm-provider-status">
+            @if ($walletConfigured)<span class="app-state is-paid">Credentials saved</span>@else<span class="app-state is-failed">Not configured</span>@endif
+            @if ($walletEnabled)<span class="app-state is-paid">Active</span>@else<span class="app-state is-pending">Disabled</span>@endif
+        </div>
+    </header>
+    <div class="adm-provider-wallet-body">
+        <p>Central wallet top-ups use a separate Fonepay Biz login. This is independent of each merchant's own Fonepay connection.</p>
+        <a class="app-button is-main" href="{{ route('admin.fonepay-wallet') }}">Manage central Fonepay</a>
+    </div>
+</section>
 @php
     $channels = ['fonepay' => 'Fonepay', 'dynamic_qr' => 'FonePay Biz (Dynamic QR)'];
     $states = ['verified' => ['Connected', 'is-paid'], 'failed' => ['Not connected', 'is-failed'], 'pending' => ['Pending', 'is-pending']];
