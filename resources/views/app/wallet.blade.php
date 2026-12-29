@@ -18,6 +18,10 @@
     </dl>
 </section>
 
+@if (! $walletFonepayReady)
+    <p class="app-flash is-bad" role="status"><x-icon name="alert" /><span>Fonepay wallet top-ups are not configured yet. A platform admin must save and activate the central Fonepay Biz account before a QR can be generated.</span></p>
+@endif
+
 <section class="app-panel" aria-labelledby="ledger-title">
     <header><h2 id="ledger-title">Ledger</h2><a class="app-button" href="{{ route('app.wallet.export') }}" data-export><x-icon name="download" />Download CSV</a></header>
     @if (count($entries) > 0)
@@ -58,7 +62,7 @@
     <p>Enter the amount you want to add. You will receive a Fonepay Biz QR and your wallet will be credited after automatic payment verification.</p>
     <form class="app-form" method="post" action="{{ route('app.wallet.topup.store') }}">@csrf
         <label for="topup-amount">Amount (NPR)</label><input id="topup-amount" name="amount" type="number" min="10" max="100000" step="0.01" placeholder="1000" required>
-        <button class="app-button is-main" type="submit">Generate Fonepay QR</button>
+        <button class="app-button is-main" type="submit" @disabled(! $walletFonepayReady)>{{ $walletFonepayReady ? 'Generate Fonepay QR' : 'Fonepay setup required' }}</button>
     </form>
 </dialog>
 @endsection
