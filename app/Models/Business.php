@@ -127,6 +127,11 @@ class Business extends Model
         return $this->hasMany(Transaction::class);
     }
 
+    public function paymentLinks(): HasMany
+    {
+        return $this->hasMany(PaymentLink::class);
+    }
+
     public function ledger(): HasMany
     {
         return $this->hasMany(LedgerEntry::class);
