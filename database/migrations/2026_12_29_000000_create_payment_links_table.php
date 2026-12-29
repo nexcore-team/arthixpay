@@ -40,6 +40,7 @@ return new class extends Migration
     {
         Schema::table('transactions', function (Blueprint $table) {
             $table->dropConstrainedForeignId('payment_link_id');
+            $table->dropColumn(['customer_email', 'customer_phone']);
         });
         Schema::dropIfExists('payment_links');
     }
