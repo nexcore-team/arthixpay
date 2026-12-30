@@ -7,38 +7,34 @@
  */
 
 :root {
-    color-scheme: dark;
-    --ground: #071321;
-    --navy: #F1F6FF;
-    --charcoal: #071321;
-    --teal: #62D9E8;
-    --teal-soft: rgba(98,217,232,.13);
-    --teal-text: #8BEAF2;
-    --muted: #9AAEC3;
-    --body: #D6E0ED;
-    --line: rgba(205,225,255,.14);
+    color-scheme: light;
+    --ground: #F4F7F2;
+    --navy: #18382B;
+    --charcoal: #153126;
+    --teal: #15966B;
+    --teal-soft: #E7F4EC;
+    --teal-text: #087A52;
+    --muted: #52685A;
+    --body: #30463A;
+    --line: #DCE6DD;
     --white: #FFFFFF;
-    --glass: rgba(255,255,255,.075);
-    --glass-strong: rgba(255,255,255,.11);
-    --glass-edge: rgba(220,237,255,.2);
-    --glow-blue: rgba(74,119,255,.2);
-    --glow-cyan: rgba(53,208,218,.14);
+    --glass: rgba(255,255,255,.94);
+    --glass-strong: #FFFFFF;
+    --glass-edge: #DCE6DD;
+    --glow-blue: transparent;
+    --glow-cyan: rgba(21,150,107,.08);
     --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
     --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 html {
     background: var(--ground);
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
     scroll-padding-top: 104px;
 }
 body {
     min-height: 100vh;
-    background:
-        radial-gradient(ellipse 58rem 38rem at 8% -16%, rgba(64,105,224,.28), transparent 70%),
-        radial-gradient(ellipse 48rem 34rem at 92% 4%, rgba(37,190,210,.15), transparent 72%),
-        radial-gradient(ellipse 56rem 38rem at 50% 110%, rgba(87,83,196,.12), transparent 68%),
-        #071321;
+    background: linear-gradient(180deg,#F8FAF6 0%,#F1F5EF 100%);
     color: var(--body);
     font-family: var(--sans);
 }
@@ -51,16 +47,16 @@ body::before {
     opacity: .12;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.15'/%3E%3C/svg%3E");
 }
-h1, h2, h3, h4 { color: #F4F8FF; }
+h1, h2, h3, h4 { color: #18382B; }
 p { color: inherit; }
-a { color: #9CECF4; }
-a:hover { color: #D3FAFF; }
+a { color: #087A52; }
+a:hover { color: #065F41; }
 :focus-visible {
-    outline: 2px solid #78E5EF;
+    outline: 3px solid #15966B;
     outline-offset: 3px;
 }
-::selection { color: #061421; background: #9CECF4; }
-.skip { background: #DAF9FC; color: #071321; }
+::selection { color: #FFFFFF; background: #15966B; }
+.skip { background: #18382B; color: #FFFFFF; }
 .wrap { width: min(1424px, 100% - 56px); }
 
 /* Shared glass materials */
@@ -1455,18 +1451,16 @@ body:has(.shell) {
    frosted-glass feel. It is visual-only and leaves payment flows untouched.
 ------------------------------------------------------------------------- */
 :root {
-    --ground: #081522;
-    --body: #D8E3ED;
-    --muted: #9EAFBF;
-    --line: #263B4E;
-    --teal: #76D6CE;
-    --teal-text: #8FE0D8;
-    --glass-edge: rgba(181,207,226,.17);
+    --ground: #F4F7F2;
+    --body: #30463A;
+    --muted: #52685A;
+    --line: #DCE6DD;
+    --teal: #15966B;
+    --teal-text: #087A52;
+    --glass-edge: #DCE6DD;
 }
 body {
-    background:
-        radial-gradient(ellipse 42rem 24rem at 50% -22%, rgba(62,120,145,.12), transparent 72%),
-        #081522;
+    background: linear-gradient(180deg,#F8FAF6 0%,#F1F5EF 100%);
 }
 body::before { display: none !important; }
 .hero::before, .hero::after { display: none !important; }
