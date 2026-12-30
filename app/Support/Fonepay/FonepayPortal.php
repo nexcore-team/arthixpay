@@ -278,9 +278,46 @@ class FonepayPortal
             'emailOrUsername' => $this->username,
             'clientCode' => $this->clientCode,
         ]);
-        $corpCode = $lookup['body']['corporateOptions'][0]['corporateCode'] ?? null;
+
+        if ($lookup['status'] >= 400) {
+            throw new RuntimeException("FoneBiz username lookup failed (HTTP {$lookup['status']}).");
+        }
+
+        $lookupBody = $lookup['body'];
+        if (($lookupBody['isSuccess'] ?? null) === false) {
+            $message = trim((string) ($lookupBody['message'] ?? ''));
+            throw new RuntimeException('FoneBiz username lookup was rejected'.($message !== '' ? ': '.$message : '.'));
+        }
+
+        // FoneBiz has returned this endpoint in more than one JSON envelope.
+        // Accept corporateOptions at the root or inside data/result/response,
+        // and tolerate either a list or a single option object.
+        $options = $this->findNamedValue($lookupBody, ['corporateOptions', 'corporate_options']);
+        if (is_array($options) && isset($options['corporateCode'])) {
+            $options = [$options];
+        }
+        $corpCode = null;
+        if (is_array($options)) {
+            foreach ($options as $option) {
+                if (! is_array($option)) {
+                    continue;
+                }
+                $candidate = $this->findNamedValue($option, ['corporateCode', 'corporate_code', 'corpCode', 'corp_code']);
+                if (is_scalar($candidate) && trim((string) $candidate) !== '') {
+                    $corpCode = trim((string) $candidate);
+                    break;
+                }
+            }
+        }
+        // Some portal versions return the corporate code without the options wrapper.
         if (! $corpCode) {
-            throw new RuntimeException('Login failed: no FoneBiz account found for that username.');
+            $candidate = $this->findNamedValue($lookupBody, ['corporateCode', 'corporate_code', 'corpCode', 'corp_code']);
+            if (is_scalar($candidate) && trim((string) $candidate) !== '') {
+                $corpCode = trim((string) $candidate);
+            }
+        }
+        if (! $corpCode) {
+            throw new RuntimeException('FoneBiz username lookup returned no corporate account. The portal response format or account lookup may have changed; verify the username in FoneBiz.');
         }
 
         $login = $this->http('POST', '/auth/authentication/corporate-login', [
@@ -289,21 +326,53 @@ class FonepayPortal
             'clientCode' => $this->clientCode,
             'corporateCode' => $corpCode,
         ]);
+        if ($login['status'] >= 400) {
+            throw new RuntimeException("FoneBiz login failed (HTTP {$login['status']}).");
+        }
         $b = $login['body'];
+        $token = $this->findNamedValue($b, ['accessToken', 'access_token']);
+        $requires2FA = $this->findNamedValue($b, ['requires2FA', 'requires2fa', 'otpEnabled', 'otp_enabled']);
 
-        if (! empty($b['requires2FA']) || (! empty($b['otpEnabled']) && empty($b['accessToken']))) {
+        if (! empty($requires2FA) && empty($token)) {
             throw new RuntimeException('This account uses OTP/2FA, so automatic login is not possible.');
         }
-        if (empty($b['accessToken'])) {
-            throw new RuntimeException('Login failed. Check the username and password.');
+        if (! is_string($token) || trim($token) === '') {
+            $message = trim((string) ($b['message'] ?? ''));
+            throw new RuntimeException('FoneBiz login did not return an access token'.($message !== '' ? ': '.$message : '.').' Check the username/password or contact FoneBiz support.');
         }
 
         // The portal calls this right after login; do the same so later calls work.
-        $this->http('POST', '/api/user/corporate-user-detail', [], $b['accessToken']);
+        $this->http('POST', '/api/user/corporate-user-detail', [], $token);
 
-        $this->saveToken($b['accessToken'], $b['expireTime'] ?? null);
+        $expireTime = $this->findNamedValue($b, ['expireTime', 'expire_time', 'expiresIn', 'expires_in']);
+        $this->saveToken($token, $expireTime);
 
-        return $b['accessToken'];
+        return $token;
+    }
+
+    /**
+     * Find a named value in a nested JSON response without logging or exposing it.
+     *
+     * @param array<string,mixed> $data
+     * @param array<int,string> $keys
+     */
+    private function findNamedValue(array $data, array $keys): mixed
+    {
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $data) && $data[$key] !== null && $data[$key] !== '') {
+                return $data[$key];
+            }
+        }
+        foreach ($data as $value) {
+            if (is_array($value)) {
+                $found = $this->findNamedValue($value, $keys);
+                if ($found !== null && $found !== '') {
+                    return $found;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function token(bool $forceNew = false): string
