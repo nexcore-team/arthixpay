@@ -2241,7 +2241,7 @@ a:hover { color:var(--ui-accent-hover); }
     background:var(--ui-surface-subtle) !important; color:var(--ui-accent-contrast) !important;
 }
 .app-side nav a:hover .side-ico,.app-side form button:hover .side-ico {
-    background:#E4F2E7 !important; color:var(--ui-accent-contrast) !important;
+    background:#DDF0E4 !important; color:#0F6B4A !important;
 }
 .app-side nav a[aria-current] {
     border-color:var(--ui-border-strong) !important;
@@ -3199,7 +3199,7 @@ html[data-dashboard-theme="dark"] .app-top-icon-button[data-theme-toggle] .icon-
     border:1px solid #CBE3D0; border-radius:12px; background:#EFF8F0;
 }
 .dashboard-mode-strip.is-test { border-color:#E8D9B0; background:#FBF6E9; }
-.dashboard-mode-icon { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:9px; background:#DCEFE0; color:#167448; }
+.dashboard-mode-icon { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:9px; background:#DDF0E4; color:#0F6B4A; }
 .dashboard-mode-icon .icon { width:17px; height:17px; }
 .dashboard-mode-strip.is-test .dashboard-mode-icon { background:#F3E8C9; color:#805E1D; }
 .dashboard-mode-copy { display:grid; gap:2px; flex:1; min-width:0; }
