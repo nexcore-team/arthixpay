@@ -3721,6 +3721,7 @@ html[data-dashboard-theme="dark"] .app { background:transparent !important; colo
 html[data-dashboard-theme="dark"] .app-side,html[data-dashboard-theme="dark"] .app-bar {
     border-color:var(--ui-border) !important; background:#13231A !important; color:var(--ui-text) !important;
 }
+html[data-dashboard-theme="dark"] .app-side .app-logo { color:var(--ui-text) !important; }
 html[data-dashboard-theme="dark"] .app-side nav a,
 html[data-dashboard-theme="dark"] .app-side form button { color:var(--ui-text-muted) !important; }
 html[data-dashboard-theme="dark"] .app-side nav a[aria-current],
