@@ -96,10 +96,11 @@
             <button class="app-button is-main" id="fp-make" type="button" data-qr-url="{{ route('app.gateways.qr') }}" data-status-url="{{ route('app.gateways.qr.status') }}">Create QR</button>
         </div>
         <div class="fp-test-out" id="fp-out" hidden>
-            <div class="fp-qr" id="fp-qr"></div>
-            <div>
+            <div class="fp-qr-wrap"><div class="fp-qr" id="fp-qr"></div><span class="fp-qr-caption">Scan with a Fonepay-linked bank app</span></div>
+            <div class="fp-test-result">
                 <div class="fp-status" id="fp-status" role="status">Waiting for payment…</div>
                 <p class="fp-meta" id="fp-meta" hidden></p>
+                <button class="app-button fp-check-button" id="fp-check" type="button"><x-icon name="refresh-cw" /> Check payment now</button>
             </div>
         </div>
     </section>
