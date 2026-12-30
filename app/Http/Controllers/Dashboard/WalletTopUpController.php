@@ -39,9 +39,7 @@ class WalletTopUpController extends DashboardController
         $storageDir = storage_path('app/private/fonepay-wallet');
         try {
             FonepayWalletState::restore($storageDir);
-            if (FonepayWalletState::isReady($storageDir)) {
-                return response()->json(['ready' => true, 'cached' => true]);
-            }
+            $wasReady = FonepayWalletState::isReady($storageDir);
 
             $encrypted = json_decode((string) $setting, true, 512, JSON_THROW_ON_ERROR);
             $credentials = json_decode(Crypt::decryptString($encrypted), true, 512, JSON_THROW_ON_ERROR);
@@ -51,6 +49,8 @@ class WalletTopUpController extends DashboardController
                 $credentials['merchant_id'] ?? null,
                 $storageDir
             );
+            // Refresh a session before it gets close to expiry. A warm session
+            // means QR creation only needs the single dynamic-QR provider request.
             $portal->warm();
             FonepayWalletState::persist($storageDir);
 
@@ -58,7 +58,7 @@ class WalletTopUpController extends DashboardController
                 return response()->json(['ready' => false, 'message' => 'Fonepay session is not ready yet.'], 503);
             }
 
-            return response()->json(['ready' => true, 'cached' => false]);
+            return response()->json(['ready' => true, 'cached' => $wasReady]);
         } catch (Throwable $e) {
             report($e);
 
