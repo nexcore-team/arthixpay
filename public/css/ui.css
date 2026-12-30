@@ -234,21 +234,21 @@ body { text-rendering: optimizeLegibility; }
    Removes decorative gradients and motion-heavy hover effects while keeping
    the existing page structure and all interactions intact. */
 :root {
-    --ground: #F4F7F4;
-    --navy: #17291F;
-    --charcoal: #14251D;
-    --teal: #19734F;
-    --teal-soft: #E8F2EC;
-    --teal-text: #176344;
-    --muted: #718078;
-    --body: #35443B;
-    --line: #E1E8E2;
+    --ground: #EAF0EC;
+    --navy: #10291E;
+    --charcoal: #10291E;
+    --teal: #0B6B47;
+    --teal-soft: #DDF0E4;
+    --teal-text: #0F6B4A;
+    --muted: #4A5F53;
+    --body: #4A5F53;
+    --line: #CFDDD3;
     --white: #FFFFFF;
-    --shadow: 0 8px 26px -22px rgb(22 45 32 / .28);
+    --shadow: 0 10px 28px -24px rgb(16 41 30 / .16);
 }
 body { background: var(--ground); color: var(--body); }
 a { text-underline-offset: 4px; }
-:focus-visible { outline-color: #23835B; }
+:focus-visible { outline-color: #0B6B47; }
 .site-header {
     background: #FFFFFF;
     border-bottom: 1px solid var(--line);
@@ -256,7 +256,8 @@ a { text-underline-offset: 4px; }
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
-.logo b { color: var(--teal-text); }
+.logo b { color: var(--navy); }
+.logo b em { color: var(--teal-text); font-style:normal; }
 .site-nav a[aria-current]:not(.button) { color: var(--teal-text); box-shadow: inset 0 -2px var(--teal); }
 .hero { background: var(--ground); }
 .hero h1 {
@@ -271,7 +272,7 @@ a { text-underline-offset: 4px; }
     box-shadow: none;
 }
 .button-primary:hover, .demo-test button:first-child:hover {
-    background: #12583C;
+    background: #085638;
     box-shadow: none;
     transform: none;
 }
@@ -289,12 +290,12 @@ a { text-underline-offset: 4px; }
     border-color: #BDCEC2;
     box-shadow: 0 8px 22px -20px rgb(22 45 32 / .3);
 }
-.icon-tile { background: var(--teal-soft); color: var(--teal-text); }
+.icon-tile { background:#DDF0E4; color:#0F6B4A; border-color:#C5E2CF; }
 .section-white { background: #FFFFFF; border-color: var(--line); }
-.section-dark { background: #172B21; }
-.section-dark h2 { color: #FFFFFF; }
-#developers .label { color: #C7D7CD; }
-.ticks .icon { color: #8BC5A2; }
+.section-dark { background:var(--ground); color:var(--body); }
+.section-dark h2 { color:var(--navy); }
+#developers .label { color:var(--muted); }
+.ticks .icon { color:var(--teal-text); }
 .plan-featured { border-color: #AFC9B8; background: #F1F7F2; }
 .plan-featured .label { color: var(--teal-text); }
 .faq summary::before, .faq summary::after { background: var(--teal); }
