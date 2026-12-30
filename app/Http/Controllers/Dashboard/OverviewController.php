@@ -22,6 +22,7 @@ class OverviewController extends DashboardController
             ),
             'recent' => $business->transactions()->latest('created_at')->latest('id')->limit(6)->get(),
             'balance' => $business->balance(),
+            'apiKeyCount' => $business->apiKeys()->count(),
             'setup' => [
                 ['Verify your business', 'Needed before you can take live payments', 'app.verification', $business->verification === 'approved'],
                 ['Connect a payment gateway', 'Choose how your customers pay', 'app.gateways', $business->gateways()->where('enabled', true)->exists()],
