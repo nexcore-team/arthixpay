@@ -1,104 +1,268 @@
 @extends('layouts.dashboard')
 
 @section('title', 'Wallet Ledger')
-@section('lead', 'Your wallet pays your ARTHIXPAY fees. Every change is listed here.')
+@section('lead', 'Add funds and track every wallet movement in one place.')
 
 @section('content')
-@php $types = ['top_up' => ['Wallet top-up', 'plus'], 'fee' => ['Payment fees', 'tag'], 'plan' => ['Plan', 'receipt'], 'adjustment' => ['Correction', 'equal']]; @endphp
-<section class="app-wallet" aria-labelledby="wallet-title">
-    @include('app.partials.rosette')
-    <div>
-        <h2 id="wallet-title">Balance</h2>
-        <strong>{{ \App\Support\Format::rupees($balance) }}</strong>
-        <button class="app-button is-light" type="button" data-open="add-money"><x-icon name="plus" />Add money</button>
-    </div>
-    <dl>
-        <div><dt>Money in, 30 days</dt><dd>{{ \App\Support\Format::rupees($in) }}</dd></div>
-        <div><dt>Lifetime wallet top-up</dt><dd>{{ \App\Support\Format::rupees($lifetime) }}</dd></div>
-    </dl>
-</section>
+@php
+    $types = ['top_up' => ['Wallet top-up', 'plus'], 'fee' => ['Payment fees', 'tag'], 'plan' => ['Plan', 'receipt'], 'adjustment' => ['Correction', 'equal']];
+@endphp
 
-@if (! $walletFonepayReady)
-    <p class="app-flash is-bad" role="status"><x-icon name="alert" /><span>Fonepay wallet top-ups are not configured yet. A platform admin must save and activate the central Fonepay Biz account before a QR can be generated.</span></p>
-@endif
+<div class="wallet-page">
+    <section class="wallet-hero" aria-labelledby="wallet-title">
+        <div class="wallet-hero-copy">
+            <span class="wallet-eyebrow"><x-icon name="shield-check" /> ARTHIXPAY WALLET</span>
+            <h2 id="wallet-title">Available balance</h2>
+            <strong>{{ \App\Support\Format::rupees($balance) }}</strong>
+            <p>Funds are used for your ARTHIXPAY payment fees and plan charges.</p>
+        </div>
+        <div class="wallet-hero-mark" aria-hidden="true"><x-icon name="wallet" /></div>
+    </section>
 
-<section class="app-panel" aria-labelledby="ledger-title">
-    <header><h2 id="ledger-title">Ledger</h2><a class="app-button" href="{{ route('app.wallet.export') }}" data-export><x-icon name="download" />Download CSV</a></header>
-    @if (count($entries) > 0)
-        <table class="app-table app-ledger">
-            <thead><tr><th>Description</th><th class="m-hide">Method</th><th class="m-hide">Date</th><th class="m-hide">Status</th><th class="is-number">Amount</th><th class="is-number m-hide">Balance</th></tr></thead>
-            <tbody>
-                @foreach ($entries as $entry)
-                    @php $added = $entry->amount > 0 && $entry->status === 'completed'; @endphp
-                    <tr>
-                        <td><span class="app-channel"><i class="app-tile {{ $added ? 'is-in' : '' }}" aria-hidden="true"><x-icon :name="$types[$entry->type][1] ?? 'equal'" /></i><span><b>{{ $types[$entry->type][0] ?? 'Entry' }}</b><small>{{ $entry->description }}</small><small class="m-only">{{ $methods[$entry->method] ?? $entry->method }}, {{ \App\Support\Format::date($entry->created_at, 'j M, g:i a') }}</small></span></span></td>
-                        <td class="m-hide">
-                            <span class="app-channel">
-                                @if ($entry->method === 'wallet')
-                                    <i class="app-tile" aria-hidden="true"><x-icon name="wallet" /></i>
-                                @else
-                                    @include('app.partials.channel', ['channel' => $entry->method])
-                                @endif
-                                <span>{{ $methods[$entry->method] ?? $entry->method }}</span>
-                            </span>
-                        </td>
-                        <td class="m-hide">{{ \App\Support\Format::date($entry->created_at, 'j M Y, g:i a') }}</td>
-                        <td class="m-hide">@include('app.partials.state', ['status' => $entry->status])</td>
-                        <td class="is-number {{ $added ? 'is-in' : '' }}"><b>{{ $added ? '+' : '' }}{{ \App\Support\Format::rupees($entry->amount) }}</b><span class="m-only">@include('app.partials.state', ['status' => $entry->status])</span></td>
-                        <td class="is-number m-hide">{{ \App\Support\Format::rupees($entry->balance_after) }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-        @include('app.partials.pager', ['list' => $entries])
-    @else
-        <div class="app-empty"><x-icon name="wallet" /><h3>Nothing here yet</h3><p>Fees and money you add will be listed here.</p></div>
+    <section class="wallet-stat-grid" aria-label="Wallet summary">
+        <article class="wallet-stat">
+            <span><x-icon name="trending-up" /> Added in 30 days</span>
+            <strong>{{ \App\Support\Format::rupees($in) }}</strong>
+        </article>
+        <article class="wallet-stat">
+            <span><x-icon name="wallet" /> Lifetime top-ups</span>
+            <strong>{{ \App\Support\Format::rupees($lifetime) }}</strong>
+        </article>
+        <article class="wallet-stat">
+            <span><x-icon name="receipt" /> Ledger entries</span>
+            <strong>{{ $entries->total() }}</strong>
+        </article>
+    </section>
+
+    @if (! $walletFonepayReady)
+        <p class="app-flash is-bad" role="status"><x-icon name="alert" /><span>Wallet loading is temporarily unavailable. A platform admin must configure and activate the central Fonepay Biz account.</span></p>
     @endif
-</section>
 
-<dialog class="app-dialog" id="add-money" aria-labelledby="add-money-title">
-    <button class="app-close" type="button" data-close aria-label="Close"><x-icon name="plus" /></button>
-    <h2 id="add-money-title">Add money to your wallet</h2>
-    <p>Enter the amount you want to add. You will receive a Fonepay Biz QR and your wallet will be credited after automatic payment verification.</p>
-    <form class="app-form" method="post" action="{{ route('app.wallet.topup.store') }}">@csrf
-        <label for="topup-amount">Amount (NPR)</label><input id="topup-amount" name="amount" type="number" min="10" max="100000" step="0.01" placeholder="1000" required>
-        @if ($walletFonepayReady && ! $walletFonepaySessionReady)
-            <p class="adm-hint" id="fonepay-warm-status" role="status" aria-live="polite">Preparing your secure Fonepay connection in the background…</p>
-        @elseif ($walletFonepayReady && $walletFonepaySessionReady)
-            <p class="adm-hint" id="fonepay-warm-status" role="status">Fonepay connection is ready.</p>
+    <section class="app-panel wallet-add-panel" aria-labelledby="wallet-add-title">
+        <header class="wallet-panel-head">
+            <div>
+                <span class="wallet-eyebrow">ADD FUNDS</span>
+                <h2 id="wallet-add-title">Top up your wallet</h2>
+                <p>Pay securely with a Fonepay QR. Your balance updates after payment verification.</p>
+            </div>
+            <span class="wallet-secure-tag"><x-icon name="lock" /> Secure Fonepay</span>
+        </header>
+        <form class="wallet-topup-form" id="wallet-topup-form" method="post" action="{{ route('app.wallet.topup.store') }}">
+            @csrf
+            <label for="topup-amount">Amount (NPR)</label>
+            <div class="wallet-amount-control"><span>Rs</span><input id="topup-amount" name="amount" type="number" min="10" max="100000" step="0.01" placeholder="500" value="500" inputmode="decimal" required></div>
+            <div class="wallet-quick-amounts" aria-label="Quick amounts">
+                @foreach ([200, 500, 1000, 5000] as $quick)
+                    <button type="button" data-wallet-amount="{{ $quick }}">Rs {{ number_format($quick) }}</button>
+                @endforeach
+            </div>
+            @if ($walletFonepayReady && ! $walletFonepaySessionReady)
+                <p class="wallet-warm-status" id="fonepay-warm-status" role="status" aria-live="polite"><span class="wallet-loader"></span> Preparing your secure Fonepay connection…</p>
+            @elseif ($walletFonepayReady && $walletFonepaySessionReady)
+                <p class="wallet-warm-status is-ready" id="fonepay-warm-status" role="status"><x-icon name="check-circle" /> Fonepay connection is ready.</p>
+            @endif
+            <button id="wallet-topup-generate" class="app-button is-main wallet-continue" type="submit" @disabled(! $walletFonepayReady || ! $walletFonepaySessionReady)>
+                <x-icon name="qr-code" /> <span>{{ ! $walletFonepayReady ? 'Fonepay setup required' : (! $walletFonepaySessionReady ? 'Preparing Fonepay…' : 'Continue with Fonepay QR') }}</span>
+            </button>
+            <p class="wallet-security-note"><x-icon name="shield-check" /> Never share your payment confirmation or bank PIN with anyone.</p>
+        </form>
+    </section>
+
+    <section class="app-panel wallet-history-panel" aria-labelledby="ledger-title">
+        <header>
+            <div><h2 id="ledger-title">Wallet activity</h2><p>Your top-ups, fees and balance adjustments.</p></div>
+            <a class="app-button" href="{{ route('app.wallet.export') }}" data-export><x-icon name="download" /> Download CSV</a>
+        </header>
+        @if ($entries->count() > 0)
+            <div class="wallet-table-scroll">
+                <table class="app-table app-ledger wallet-ledger-table">
+                    <thead><tr><th>Description</th><th>Method</th><th>Date</th><th>Status</th><th class="is-number">Amount</th><th class="is-number">Balance</th></tr></thead>
+                    <tbody>
+                        @foreach ($entries as $entry)
+                            @php $added = $entry->amount > 0 && $entry->status === 'completed'; @endphp
+                            <tr>
+                                <td><span class="app-channel"><i class="app-tile {{ $added ? 'is-in' : '' }}" aria-hidden="true"><x-icon :name="$types[$entry->type][1] ?? 'equal'" /></i><span><b>{{ $types[$entry->type][0] ?? 'Entry' }}</b><small>{{ $entry->description }}</small></span></span></td>
+                                <td><span class="wallet-method">{{ $methods[$entry->method] ?? $entry->method }}</span></td>
+                                <td>{{ \App\Support\Format::date($entry->created_at, 'j M Y, g:i a') }}</td>
+                                <td>@include('app.partials.state', ['status' => $entry->status])</td>
+                                <td class="is-number {{ $added ? 'is-in' : '' }}"><b>{{ $added ? '+' : '' }}{{ \App\Support\Format::rupees($entry->amount) }}</b></td>
+                                <td class="is-number">{{ \App\Support\Format::rupees($entry->balance_after) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @include('app.partials.pager', ['list' => $entries])
+        @else
+            <div class="app-empty"><x-icon name="wallet" /><h3>No wallet activity yet</h3><p>Your first top-up and future fees will appear here.</p></div>
         @endif
-        <button id="wallet-topup-generate" class="app-button is-main" type="submit" @disabled(! $walletFonepayReady || ! $walletFonepaySessionReady)>{{ ! $walletFonepayReady ? 'Fonepay setup required' : (! $walletFonepaySessionReady ? 'Preparing Fonepay…' : 'Generate Fonepay QR') }}</button>
-    </form>
+    </section>
+</div>
+
+<dialog class="app-dialog wallet-qr-dialog" id="wallet-qr-dialog" aria-labelledby="wallet-qr-title">
+    <button class="app-close" type="button" data-wallet-close aria-label="Close"><x-icon name="plus" /></button>
+    <div class="wallet-qr-content">
+        <span class="wallet-eyebrow">FONEPAY SECURE CHECKOUT</span>
+        <h2 id="wallet-qr-title">Scan to pay</h2>
+        <p class="wallet-qr-subtitle">Open your bank app or Fonepay app and scan this QR.</p>
+        <div class="wallet-qr-frame"><div id="wallet-qr-target" aria-label="Fonepay payment QR code"></div></div>
+        <strong class="wallet-qr-amount" id="wallet-qr-amount"></strong>
+        <p class="wallet-qr-reference" id="wallet-qr-reference"></p>
+        <p class="wallet-qr-expiry" id="wallet-qr-expiry">QR valid for 10:00</p>
+        <div class="wallet-qr-state" id="wallet-qr-state" role="status" aria-live="polite"><span class="wallet-loader"></span> Waiting for payment…</div>
+        <button class="app-button is-main wallet-check-button" id="wallet-qr-check" type="button"><x-icon name="refresh-cw" /> Check payment now</button>
+        <p class="wallet-qr-footnote">Your wallet is credited only after Fonepay confirms the matching amount and reference.</p>
+    </div>
 </dialog>
 
-@if ($walletFonepayReady && ! $walletFonepaySessionReady)
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const button = document.getElementById('wallet-topup-generate');
-        const status = document.getElementById('fonepay-warm-status');
-        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
-        if (!button || !csrf) return;
+<script src="{{ asset('js/qrcode.min.js') }}" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const amount = document.getElementById('topup-amount');
+    const form = document.getElementById('wallet-topup-form');
+    const generate = document.getElementById('wallet-topup-generate');
+    const warmStatus = document.getElementById('fonepay-warm-status');
+    const dialog = document.getElementById('wallet-qr-dialog');
+    const qrTarget = document.getElementById('wallet-qr-target');
+    const qrAmount = document.getElementById('wallet-qr-amount');
+    const qrReference = document.getElementById('wallet-qr-reference');
+    const qrExpiry = document.getElementById('wallet-qr-expiry');
+    const qrState = document.getElementById('wallet-qr-state');
+    const checkButton = document.getElementById('wallet-qr-check');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    let statusUrl = '';
+    let pollTimer = null;
+    let busy = false;
+    let paid = false;
+    let expiresAt = 0;
 
-        fetch(@json(route('app.wallet.topup.warm')), {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrf
-            },
-            credentials: 'same-origin'
-        }).then(async function (response) {
-            const data = await response.json();
-            if (!response.ok || data.ready !== true) {
-                throw new Error(data.message || 'Fonepay session could not be prepared.');
-            }
-            button.disabled = false;
-            button.textContent = 'Generate Fonepay QR';
-            if (status) status.textContent = 'Fonepay connection ready. Your QR will generate faster now.';
-        }).catch(function () {
-            button.disabled = true;
-            if (status) status.textContent = 'Could not prepare Fonepay. Refresh this page or ask the admin to check the central FoneBiz connection.';
+    document.querySelectorAll('[data-wallet-amount]').forEach((button) => {
+        button.addEventListener('click', () => {
+            amount.value = button.dataset.walletAmount;
+            amount.dispatchEvent(new Event('input', { bubbles: true }));
         });
     });
-    </script>
-@endif
+
+    const setQrState = (text, state) => {
+        qrState.textContent = text;
+        qrState.dataset.state = state || 'pending';
+    };
+    const schedulePoll = (delay = 2200) => {
+        clearTimeout(pollTimer);
+        if (!paid && statusUrl) pollTimer = setTimeout(() => checkPayment(false), delay);
+    };
+    const checkPayment = async (manual) => {
+        if (!statusUrl || busy || paid) return;
+        busy = true;
+        checkButton.disabled = true;
+        if (manual) setQrState('Checking with Fonepay…', 'checking');
+        try {
+            const response = await fetch(statusUrl, { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' });
+            const result = await response.json();
+            if (result.status === 'paid') {
+                paid = true;
+                clearTimeout(pollTimer);
+                setQrState('Payment verified. Your wallet has been credited.', 'paid');
+                checkButton.hidden = true;
+                setTimeout(() => window.location.reload(), 1600);
+                return;
+            }
+            if (result.status === 'expired') {
+                clearTimeout(pollTimer);
+                setQrState('This QR has expired. Close this window and create a new one.', 'expired');
+                checkButton.hidden = true;
+                return;
+            }
+            setQrState('Waiting for payment confirmation…', 'pending');
+            schedulePoll(Math.max(1600, Number(result.retry_after || 2) * 1000));
+        } catch (error) {
+            setQrState('Could not check right now. Try again or keep this window open.', 'pending');
+            schedulePoll(3000);
+        } finally {
+            busy = false;
+            checkButton.disabled = false;
+        }
+    };
+
+    checkButton.addEventListener('click', () => checkPayment(true));
+    document.querySelector('[data-wallet-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => clearTimeout(pollTimer));
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (generate.disabled || busy) return;
+        const value = Number(amount.value);
+        if (!Number.isFinite(value) || value < 10 || value > 100000) {
+            amount.reportValidity();
+            return;
+        }
+        generate.disabled = true;
+        generate.querySelector('span').textContent = 'Generating secure QR…';
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, Accept: 'application/json' },
+                body: JSON.stringify({ amount: value }),
+                credentials: 'same-origin'
+            });
+            const result = await response.json();
+            if (!response.ok || !result.qr || !result.status_url) {
+                throw new Error(result.message || 'Fonepay could not create the QR. Please try again.');
+            }
+            if (!window.QRCode) throw new Error('QR renderer did not load. Refresh the page and try again.');
+            clearTimeout(pollTimer);
+            paid = false;
+            statusUrl = result.status_url;
+            expiresAt = new Date(result.expires_at).getTime();
+            qrTarget.replaceChildren();
+            new QRCode(qrTarget, { text: result.qr, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.H });
+            qrAmount.textContent = 'Rs ' + Number(result.amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            qrReference.textContent = 'Reference: ' + result.reference;
+            const updateExpiry = () => {
+                const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+                qrExpiry.textContent = left ? 'QR expires in ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'QR expired';
+            };
+            updateExpiry();
+            const expiryTimer = setInterval(() => {
+                if (!dialog.open || paid || Date.now() >= expiresAt) { clearInterval(expiryTimer); updateExpiry(); return; }
+                updateExpiry();
+            }, 1000);
+            setQrState('Waiting for payment confirmation…', 'pending');
+            checkButton.hidden = false;
+            dialog.showModal();
+            schedulePoll(450);
+        } catch (error) {
+            if (warmStatus) {
+                warmStatus.textContent = error.message || 'Could not create the QR.';
+                warmStatus.classList.add('is-error');
+            } else {
+                window.ARTHIXPAYDashboard?.toast(error.message || 'Could not create the QR.');
+            }
+        } finally {
+            generate.disabled = false;
+            generate.querySelector('span').textContent = 'Continue with Fonepay QR';
+        }
+    });
+
+    @if ($walletFonepayReady && ! $walletFonepaySessionReady)
+    if (generate && csrf) {
+        fetch(@json(route('app.wallet.topup.warm')), {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+            credentials: 'same-origin'
+        }).then(async (response) => {
+            const result = await response.json();
+            if (!response.ok || result.ready !== true) throw new Error(result.message || 'Fonepay is not ready yet.');
+            generate.disabled = false;
+            if (warmStatus) { warmStatus.textContent = 'Fonepay connection ready.'; warmStatus.classList.add('is-ready'); }
+        }).catch(() => {
+            if (warmStatus) warmStatus.textContent = 'Fonepay setup could not be prepared. Refresh or contact the platform admin.';
+        });
+    }
+    @endif
+});
+</script>
 @endsection
