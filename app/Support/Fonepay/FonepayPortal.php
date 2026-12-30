@@ -331,9 +331,10 @@ class FonepayPortal
         }
         $b = $login['body'];
         $token = $this->findNamedValue($b, ['accessToken', 'access_token']);
-        $requires2FA = $this->findNamedValue($b, ['requires2FA', 'requires2fa', 'otpEnabled', 'otp_enabled']);
+        $requires2FA = $this->findNamedValue($b, ['requires2FA', 'requires2fa']);
+        $otpEnabled = $this->findNamedValue($b, ['otpEnabled', 'otp_enabled']);
 
-        if (! empty($requires2FA) && empty($token)) {
+        if (! empty($requires2FA) || (! empty($otpEnabled) && empty($token))) {
             throw new RuntimeException('This account uses OTP/2FA, so automatic login is not possible.');
         }
         if (! is_string($token) || trim($token) === '') {
