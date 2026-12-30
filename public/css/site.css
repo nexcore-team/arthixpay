@@ -112,7 +112,7 @@ h2 { font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.1; }
 /* White on teal needs large, bold text to stay readable, so small buttons only lose padding. */
 .button-small { min-height: 50px; padding: 10px 24px; }
 .button-primary { background: var(--teal); color: var(--white); }
-.button-primary:hover { background: #1b45d9; }
+.button-primary:hover { background:#085638; }
 .button-outline { background: var(--white); border-color: #CFD8E3; color: var(--navy); }
 .button-outline:hover { border-color: var(--navy); }
 .button-dark { background: var(--navy); color: var(--white); }
@@ -743,7 +743,7 @@ h2 { font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.1; }
 .demo-test button { min-height: 48px; padding: 8px 20px; border: 1px solid #DCCBA3; border-radius: 99px; background: var(--white); color: var(--navy); font-weight: 600; }
 .demo-test button:hover { border-color: var(--navy); }
 .demo-test button:first-child { border-color: transparent; background: var(--teal); color: var(--white); font-size: 1.1875rem; font-weight: 700; }
-.demo-test button:first-child:hover { background: #1b45d9; }
+.demo-test button:first-child:hover { background:#085638; }
 .demo-test button:disabled { opacity: .5; cursor: progress; }
 
 .demo-result { display: grid; align-content: center; justify-items: center; text-align: center; animation: demo-in .3s ease-out; }
