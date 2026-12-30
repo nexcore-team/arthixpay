@@ -15,6 +15,10 @@ class PaymentStats
 
     public int $total = 0;
 
+    public int $gross = 0;
+
+    public int $attempted = 0;
+
     public int $before = 0;
 
     public int $paid = 0;
@@ -45,6 +49,11 @@ class PaymentStats
             $time = Format::local($payment->created_at);
             $day = $time->format('Y-m-d');
             $recent = isset($this->days[$day]);
+
+            if ($recent) {
+                $this->gross += $payment->amount;
+                $this->attempted++;
+            }
 
             if ($payment->status === 'review') {
                 $this->review++;
