@@ -1,15 +1,15 @@
 @php
-    $standalone = [
-        ['dashboard', 'Dashboard', 'grid'],
-    ];
+    $dashboardMode = (string) request()->query('mode', 'live');
+    if (! in_array($dashboardMode, ['live', 'test'], true)) {
+        $dashboardMode = 'live';
+    }
+    $nextDashboardMode = $dashboardMode === 'test' ? 'live' : 'test';
     $menu = [
         'Payments' => [
             'icon' => 'swap',
             'items' => [
                 ['app.payment-links', 'Payment Links', 'link'],
                 ['app.transactions', 'Transactions', 'swap'],
-                ['app.gateways', 'Payment Gateway', 'bank'],
-                ['app.wallet', 'Wallet Ledger', 'wallet'],
             ],
         ],
         'Developers' => [
@@ -82,11 +82,26 @@
 
         <nav class="side-groups" aria-label="Dashboard navigation">
             <p class="side-section-heading">WORKSPACE</p>
-            @foreach ($standalone as $item)
-                <a class="side-direct" href="{{ route($item[0]) }}" @if (request()->routeIs($item[0])) aria-current="page" @endif>
-                    <i class="side-ico"><x-icon :name="$item[2]" /></i><span>{{ $item[1] }}</span>
-                </a>
-            @endforeach
+            <form class="side-mode-form" method="get" action="{{ route('dashboard') }}">
+                @if (request()->filled('range'))<input type="hidden" name="range" value="{{ request()->query('range') }}">@endif
+                @if (request()->filled('from'))<input type="hidden" name="from" value="{{ request()->query('from') }}">@endif
+                @if (request()->filled('to'))<input type="hidden" name="to" value="{{ request()->query('to') }}">@endif
+                <input type="hidden" name="mode" value="{{ $nextDashboardMode }}">
+                <button class="side-mode-toggle" type="submit" role="switch" aria-checked="{{ $dashboardMode === 'test' ? 'true' : 'false' }}" aria-label="Test mode {{ $dashboardMode === 'test' ? 'on' : 'off' }}" title="Switch to {{ $nextDashboardMode }} mode">
+                    <i class="side-ico"><x-icon name="flask" /></i>
+                    <span class="side-mode-label">Test mode</span>
+                    <span class="side-switch-track" aria-hidden="true"><span></span></span>
+                </button>
+            </form>
+            <a class="side-direct" href="{{ route('dashboard', ['mode' => $dashboardMode]) }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+                <i class="side-ico"><x-icon name="grid" /></i><span>Overview</span>
+            </a>
+            <a class="side-direct" href="{{ route('app.wallet') }}" @if (request()->routeIs('app.wallet*')) aria-current="page" @endif>
+                <i class="side-ico"><x-icon name="wallet" /></i><span>Wallet</span>
+            </a>
+            <a class="side-direct" href="{{ route('app.gateways') }}" @if (request()->routeIs('app.gateways*')) aria-current="page" @endif>
+                <i class="side-ico"><x-icon name="bank" /></i><span>Providers</span>
+            </a>
 
             <p class="side-section-heading">OPERATIONS</p>
             @foreach ($menu as $group => $config)
