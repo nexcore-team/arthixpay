@@ -477,7 +477,7 @@ button {
 .app-side-foot form button { color:var(--ui-danger,#A63F3A); }
 .app-side-foot form button .side-ico { background:var(--ui-danger-soft,#FFF0EE); color:var(--ui-danger,#A63F3A); }
 .app-side :focus-visible { outline-color:var(--ui-accent,#0B6B47); }
-.app-page { max-width: 1540px; padding: 34px clamp(20px, 3.3vw, 52px) 110px; }
+.app-page { max-width: 1540px; padding: 34px clamp(20px, 3.3vw, 52px) 44px; }
 .app-top { margin-bottom: 28px; }
 .app-top h1 { color:var(--ui-text,#10291E); font-size:clamp(1.8rem,2.4vw,2.3rem); }
 .app-top p { color:var(--ui-text-muted,#4A5F53); }
