@@ -56,7 +56,6 @@
     </script>
     <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/site.css') }}">
     <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/app.css') }}">
-    <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/tabbar.css') }}">
     <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/ui.css') }}">
     <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/liquid-glass.css') }}">
     <script src="{{ \App\Support\Assets::url('js/site.js') }}" defer></script>
@@ -65,6 +64,12 @@
 <body>
 <div class="app">
     <a class="skip" href="#main">Skip to content</a>
+
+    <div class="app-mobile-mode {{ $dashboardMode === 'test' ? 'is-test' : 'is-live' }}" aria-label="Payment mode">
+        <span class="app-mobile-mode-badge">{{ $dashboardMode === 'live' ? 'LIVE' : 'TEST' }}</span>
+        <span class="app-mobile-mode-copy"><strong>{{ $dashboardMode === 'live' ? 'Live mode' : 'Test mode' }}</strong><small>{{ $dashboardMode === 'live' ? 'Real payment activity' : 'Simulated payments only' }}</small></span>
+        <a class="app-mobile-mode-action" href="{{ route('dashboard', ['mode' => $nextDashboardMode]) }}">{{ $dashboardMode === 'live' ? 'Go test' : 'Go live' }}</a>
+    </div>
 
     <div class="app-bar">
         <a class="app-logo" href="{{ route('dashboard') }}" aria-label="ARTHIXPAY dashboard"><img src="{{ asset('img/logo.svg') }}" width="34" height="34" alt=""><b>ARTHIX<em>PAY</em></b></a>
@@ -79,6 +84,11 @@
             <span class="app-project-copy"><small>CURRENT PROJECT</small><b>{{ $business->name }}</b><em>{{ $business->code }}</em></span>
             <x-icon name="arrow" />
         </a>
+
+        <div class="app-drawer-actions">
+            <a class="app-drawer-new-link" href="{{ route('app.payment-links') }}#pl-create"><x-icon name="plus" />New payment link</a>
+            <a class="app-drawer-wallet" href="{{ route('app.wallet') }}"><x-icon name="wallet" /><span><small>Wallet balance</small><b>{{ \App\Support\Format::rupees($business->balance(), false) }}</b></span><x-icon name="arrow" /></a>
+        </div>
 
         <nav class="side-groups" aria-label="Dashboard navigation">
             <p class="side-section-heading">WORKSPACE</p>
@@ -100,7 +110,7 @@
                 <i class="side-ico"><x-icon name="wallet" /></i><span>Wallet</span>
             </a>
             <a class="side-direct" href="{{ route('app.gateways', ['mode' => $dashboardMode]) }}" @if (request()->routeIs('app.gateways*')) aria-current="page" @endif>
-                <i class="side-ico"><x-icon name="bank" /></i><span>Providers</span>
+                <i class="side-ico"><x-icon name="bank" /></i><span>Gateway</span>
             </a>
 
             <p class="side-section-heading">OPERATIONS</p>
@@ -142,37 +152,35 @@
             </form>
         </div>
     </aside>
+    <button class="app-drawer-backdrop" type="button" data-menu-close aria-label="Close navigation"></button>
 
     <div class="app-page">
         <header class="app-top">
-            <div class="app-top-heading">
-                <h1>@yield('title')</h1>
-                <p>@yield('lead')</p>
-            </div>
+            <div class="app-top-heading"><h1>@yield('title')</h1><p>@yield('lead')</p></div>
             <div class="app-top-tools">
-                <form class="app-top-search" method="get" action="{{ route('app.transactions') }}" role="search">
-                    <label class="app-top-search-trigger" for="app-global-search"><x-icon name="search" /></label>
-                    <input id="app-global-search" type="search" name="q" placeholder="Search payments..." aria-label="Search payments">
-                    <kbd>Ctrl K</kbd>
-                </form>
-                <a class="app-top-new-link" href="{{ route('app.payment-links') }}#pl-create"><x-icon name="plus" /><span>New payment link</span></a>
-                <button class="app-top-icon-button" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch theme"><x-icon name="moon" /><x-icon name="sun" /></button>
-                <a class="app-top-icon-button" href="{{ route('app.docs') }}" aria-label="Help and documentation" title="Help"><x-icon name="book" /></a>
-                <a class="app-top-icon-button app-notification-button" href="{{ route('app.transactions', ['status' => 'review']) }}" aria-label="{{ $notificationCount }} payments need review" title="Payments needing review">
-                    <x-icon name="bell" />
-                    @if ($notificationCount > 0)<span>{{ $notificationCount > 99 ? '99+' : $notificationCount }}</span>@endif
-                </a>
-                <a class="app-wallet-chip" href="{{ route('app.wallet') }}" title="Wallet balance"><x-icon name="wallet" /><span>Wallet</span><b>{{ \App\Support\Format::rupees($business->balance(), false) }}</b></a>
-                <details class="app-top-dropdown app-avatar-dropdown">
-                    <summary aria-label="Open account menu for {{ auth()->user()->name }}">
-                        <i>{{ \App\Support\Format::initials(auth()->user()->name) }}</i>
-                    </summary>
-                    <div class="app-top-dropdown-panel">
-                        <a href="{{ route('app.profile') }}"><x-icon name="user" />Profile settings</a>
-                        <a href="{{ route('app.wallet') }}"><x-icon name="wallet" />Wallet ledger</a>
-                        <form method="post" action="{{ route('logout') }}" data-signout>@csrf<button type="submit"><x-icon name="logout" />Sign out</button></form>
-                    </div>
-                </details>
+                <div class="app-top-left">
+                    <button class="app-mobile-menu-button" type="button" data-menu aria-expanded="false" aria-label="Open navigation" title="Open navigation"><x-icon name="menu" /></button>
+                    <form class="app-top-search" method="get" action="{{ route('app.transactions') }}" role="search">
+                        <label class="app-top-search-trigger" for="app-global-search"><x-icon name="search" /></label>
+                        <input id="app-global-search" type="search" name="q" placeholder="Search payments..." aria-label="Search payments"><kbd>Ctrl K</kbd>
+                    </form>
+                </div>
+                <div class="app-top-right">
+                    <a class="app-top-new-link" href="{{ route('app.payment-links') }}#pl-create"><x-icon name="plus" /><span>New payment link</span></a>
+                    <button class="app-top-icon-button" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch theme"><x-icon name="moon" /><x-icon name="sun" /></button>
+                    <a class="app-top-icon-button" href="{{ route('app.docs') }}" aria-label="Help and documentation" title="Help"><x-icon name="book" /></a>
+                    <a class="app-top-icon-button app-notification-button" href="{{ route('app.transactions', ['status' => 'review']) }}" aria-label="{{ $notificationCount }} payments need review" title="Payments needing review"><x-icon name="bell" />@if ($notificationCount > 0)<span>{{ $notificationCount > 99 ? '99+' : $notificationCount }}</span>@endif</a>
+                    <a class="app-top-icon-button app-settings-button" href="{{ route('app.profile') }}" aria-label="Settings" title="Settings"><x-icon name="settings" /></a>
+                    <a class="app-wallet-chip" href="{{ route('app.wallet') }}" title="Wallet balance"><x-icon name="wallet" /><span>Wallet</span><b>{{ \App\Support\Format::rupees($business->balance(), false) }}</b></a>
+                    <details class="app-top-dropdown app-avatar-dropdown">
+                        <summary aria-label="Open account menu for {{ auth()->user()->name }}"><i>{{ \App\Support\Format::initials(auth()->user()->name) }}</i></summary>
+                        <div class="app-top-dropdown-panel">
+                            <a href="{{ route('app.profile') }}"><x-icon name="user" />Profile settings</a>
+                            <a href="{{ route('app.wallet') }}"><x-icon name="wallet" />Wallet ledger</a>
+                            <form method="post" action="{{ route('logout') }}" data-signout>@csrf<button type="submit"><x-icon name="logout" />Sign out</button></form>
+                        </div>
+                    </details>
+                </div>
             </div>
         </header>
 
@@ -190,7 +198,6 @@
         </main>
     </div>
 </div>
-@include('app.partials.tabbar')
 @include('partials.whatsapp')
 </body>
 </html>
