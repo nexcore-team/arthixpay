@@ -24,7 +24,7 @@
 
     <section class="dashboard-metric-grid dashboard-metric-grid-main" aria-label="Payment performance">
         <article class="dashboard-metric-card">
-            <div class="dashboard-metric-heading"><span>Gross volume</span><i><x-icon name="activity" /></i></div>
+            <div class="dashboard-metric-heading"><span>Gross volume</span><i><x-icon name="swap" /></i></div>
             <strong>{{ \App\Support\Format::rupees($stats->gross, false) }}</strong>
             <small>Payment attempts · Last 30 days</small>
             @if ($change !== null)
@@ -38,7 +38,7 @@
             <span class="dashboard-metric-foot">{{ number_format($stats->paid) }} successful payments</span>
         </article>
         <article class="dashboard-metric-card">
-            <div class="dashboard-metric-heading"><span>Success rate</span><i><x-icon name="percent" /></i></div>
+            <div class="dashboard-metric-heading"><span>Success rate</span><i><x-icon name="receipt" /></i></div>
             <strong>{{ number_format($successRate ?? 0, 1) }}<small class="dashboard-unit">%</small></strong>
             <small>{{ $stats->finished }} completed or failed attempts</small>
             <span class="dashboard-metric-foot">Last 30 days</span>
@@ -47,7 +47,7 @@
 
     <section class="dashboard-metric-grid dashboard-metric-grid-small" aria-label="Account summary">
         <article class="dashboard-compact-metric">
-            <div><i><x-icon name="credit-card" /></i><span>Payments</span></div>
+            <div><i><x-icon name="bank" /></i><span>Payments</span></div>
             <strong>{{ number_format($stats->attempted) }}</strong>
             <small>{{ number_format($stats->paid) }} succeeded · Last 30 days</small>
         </article>
