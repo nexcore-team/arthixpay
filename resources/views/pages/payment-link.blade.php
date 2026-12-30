@@ -25,7 +25,7 @@
         .error{background:#fff4f2;color:#962f27}
         @media(prefers-reduced-motion:reduce){.btn{transition:none}}
     </style>
-    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}?v={{ filemtime(public_path('css/liquid-glass.css')) }}">
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/liquid-glass.css') }}">
 </head>
 <body class="payment-link-page">
 <div class="shell">
@@ -51,6 +51,22 @@
                     @if ($errors->any())<p class="error">{{ $errors->first() }}</p>@endif
                     <button class="btn" type="submit">Continue to payment <span aria-hidden="true">→</span></button>
                 </form>
+                <script>
+                    (function () {
+                        var form = document.currentScript.previousElementSibling;
+                        var started = false;
+                        function warm() {
+                            if (started) return;
+                            started = true;
+                            fetch(@json(route('payment-link.warm', $link->public_id)), {
+                                method: 'POST',
+                                headers: { 'X-CSRF-TOKEN': form.querySelector('[name="_token"]').value, 'Accept': 'application/json' }
+                            }).catch(function () {});
+                        }
+                        form.addEventListener('focusin', warm, { once: true });
+                        form.addEventListener('pointerdown', warm, { once: true });
+                    })();
+                </script>
             @else
                 <div class="closed">This payment link is no longer available. Please contact the merchant for a new link.</div>
             @endif

@@ -19,7 +19,7 @@
         body { margin: 0; font-family: Figtree, system-ui, sans-serif; }
         .checkout-card .order { color: #A8BCD1; }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}?v={{ filemtime(public_path('css/liquid-glass.css')) }}">
+    <link rel="stylesheet" href="{{ \App\Support\Assets::url('css/liquid-glass.css') }}">
 </head>
 <body>
     <div class="checkout-page">
@@ -153,20 +153,34 @@
                     renderQr();
                 }
 
+                var pollTimer;
+                var polling = false;
+                var finished = false;
+                function schedule(delay) {
+                    clearTimeout(pollTimer);
+                    if (!finished) pollTimer = setTimeout(poll, delay);
+                }
                 function poll() {
+                    if (polling || finished) return;
+                    polling = true;
                     fetch(pollUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' })
                         .then(function (r) { return r.json(); })
                         .then(function (d) {
                             if (d.status === 'paid') {
+                                finished = true;
                                 if (d.return_url) { location.href = d.return_url; } else { location.reload(); }
                                 return;
                             }
-                            if (d.status === 'expired') { location.reload(); return; }
-                            setTimeout(poll, 4000);
+                            if (d.status === 'expired' || d.status === 'failed') { finished = true; location.reload(); return; }
+                            schedule(4000);
                         })
-                        .catch(function () { setTimeout(poll, 5000); });
+                        .catch(function () { schedule(5000); })
+                        .finally(function () { polling = false; });
                 }
-                setTimeout(poll, 4000);
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden && !polling && !finished) { clearTimeout(pollTimer); poll(); }
+                });
+                schedule(700);
             })();
         </script>
     @elseif ($tx->status === 'paid' && $tx->return_url)
