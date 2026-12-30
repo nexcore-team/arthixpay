@@ -141,7 +141,7 @@
                     <kbd>Ctrl K</kbd>
                 </form>
                 <a class="app-top-new-link" href="{{ route('app.payment-links') }}#pl-create"><x-icon name="plus" /><span>New payment link</span></a>
-                <button class="app-top-icon-button" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch theme"><x-icon name="moon" /></button>
+                <button class="app-top-icon-button" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch theme"><x-icon name="moon" /><x-icon name="sun" /></button>
                 <details class="app-top-dropdown app-grid-dropdown">
                     <summary aria-label="Open app shortcuts" title="Quick links"><x-icon name="grid" /></summary>
                     <div class="app-top-dropdown-panel">
