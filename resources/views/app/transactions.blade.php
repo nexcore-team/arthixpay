@@ -25,6 +25,13 @@
                 @endforeach
             </select>
         </label>
+        <label><span>Mode</span>
+            <select name="mode" data-auto>
+                <option value="">Live and test</option>
+                <option value="live" @selected($filters['mode'] === 'live')>Live</option>
+                <option value="test" @selected($filters['mode'] === 'test')>Test</option>
+            </select>
+        </label>
         <button class="app-button" type="submit">Search</button>
         <a class="app-button" href="{{ route('app.transactions.export', array_filter($filters)) }}" data-export><x-icon name="download" />Download CSV</a>
         <fieldset class="app-dates">
