@@ -57,18 +57,24 @@
     });
 
     /* Menu on small screens ------------------------------------------------ */
+    const menuApps = new Set();
     all('[data-menu]').forEach((button) => {
         const app = button.closest('.app');
+        if (!app || menuApps.has(app)) return;
+        menuApps.add(app);
+        const menuButtons = all('[data-menu]', app);
         const set = (open) => {
             app.classList.toggle('is-open', open);
-            button.setAttribute('aria-expanded', String(open));
-            button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-            button.title = open ? 'Close navigation' : 'Open navigation';
+            menuButtons.forEach((item) => {
+                item.setAttribute('aria-expanded', String(open));
+                item.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+                item.title = open ? 'Close navigation' : 'Open navigation';
+            });
         };
-        button.addEventListener('click', () => set(!app.classList.contains('is-open')));
+        menuButtons.forEach((item) => item.addEventListener('click', () => set(!app.classList.contains('is-open'))));
         app.querySelector('.app-side').addEventListener('click', (event) => { if (event.target.closest('a')) set(false); });
         all('[data-menu-close]', app).forEach((closeButton) => closeButton.addEventListener('click', () => set(false)));
-        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && app.classList.contains('is-open')) { set(false); button.focus(); } });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && app.classList.contains('is-open')) { set(false); menuButtons[0]?.focus(); } });
     });
 
     /* Sidebar accordion: exclusive open state with accessible animated panels. */
