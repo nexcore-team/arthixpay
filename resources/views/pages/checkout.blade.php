@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $paymentLink?->title ?? 'Pay '.$business->name }} — Rs {{ $amount }}</title>
     <meta name="description" content="Secure checkout by ARTHIXPAY. Pay {{ $business->name }} with any Fonepay-enabled app.">
-    <meta name="theme-color" content="#071321">
+    <meta name="theme-color" content="#EAF0EC">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
     <link rel="preload" href="{{ asset('fonts/figtree.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ asset('fonts/bricolage.woff2') }}" as="font" type="font/woff2" crossorigin>
