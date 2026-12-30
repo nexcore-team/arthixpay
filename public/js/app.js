@@ -27,6 +27,35 @@
         }
     };
 
+    /* Dashboard theme: light is the default; dark is a complete token-based alternative. */
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+    const setDashboardTheme = (theme) => {
+        const dark = theme === 'dark';
+        document.documentElement.dataset.dashboardTheme = dark ? 'dark' : 'light';
+        if (themeToggle) {
+            themeToggle.setAttribute('aria-pressed', String(dark));
+            themeToggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+            themeToggle.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+        }
+        try { localStorage.setItem('arthixpay-dashboard-theme', dark ? 'dark' : 'light'); } catch (_) {}
+    };
+    setDashboardTheme(document.documentElement.dataset.dashboardTheme === 'dark' ? 'dark' : 'light');
+    themeToggle?.addEventListener('click', () => {
+        const isDark = document.documentElement.dataset.dashboardTheme === 'dark';
+        setDashboardTheme(isDark ? 'light' : 'dark');
+    });
+
+    /* Ctrl/Cmd + K focuses the global transaction search. */
+    document.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            const search = document.getElementById('app-global-search');
+            if (!search) return;
+            event.preventDefault();
+            search.focus();
+            search.select();
+        }
+    });
+
     /* Menu on small screens ------------------------------------------------ */
     all('[data-menu]').forEach((button) => {
         const app = button.closest('.app');
