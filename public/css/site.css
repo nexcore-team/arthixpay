@@ -384,15 +384,16 @@ h2 { font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.1; }
     50% { transform: translateY(-6px); }
 }
 
-/* The logo behind the navy areas, at 25% opacity. */
+/* Current brand mark behind dark panels; sample code remains in the foreground. */
 .section-dark, .sample-code { position: relative; isolation: isolate; overflow: hidden; }
 .section-dark::before { display: none; }
 .section-dark::before, .sample-code::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
-    background: url("../img/logo-on-dark.svg") center / contain no-repeat; opacity: .25;
+    background: url("../img/logo.svg") center / contain no-repeat; opacity: .25;
 }
 .section-dark::before { width: min(720px, 90%); aspect-ratio: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.sample-code::before { width: 144px; height: 144px; right: 32px; top: 50%; transform: translateY(-50%); }
+.sample-code::before { width: 144px; height: 144px; right: 32px; top: 50%; opacity: .055; transform: translateY(-50%); }
+.sample-code > * { position: relative; z-index: 1; }
 
 /* Channels -------------------------------------------------------------- */
 
