@@ -181,16 +181,29 @@
       if ((status === 'failed') && typeof opts.onExpired === 'function') opts.onExpired(info);
     }
 
+    var pollTimer;
+    var polling = false;
+    function schedulePoll(delay) {
+      clearTimeout(pollTimer);
+      if (!state.done) pollTimer = setTimeout(poll, delay);
+    }
     function poll() {
+      if (polling || state.done) return;
+      polling = true;
       fetch(base + '/pay/' + ref + '/status', { headers: { Accept: 'application/json' }, cache: 'no-store' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d.status === 'paid') { refresh(); finish('paid', d); return; }
           if (d.status === 'expired' || d.status === 'failed') { refresh(); finish(d.status, d); return; }
-          setTimeout(poll, 4000);
+          schedulePoll(4000);
         })
-        .catch(function () { setTimeout(poll, 5000); });
+        .catch(function () { schedulePoll(5000); })
+        .finally(function () { polling = false; });
     }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && !polling && !state.done) { clearTimeout(pollTimer); poll(); }
+    });
 
     function refresh() {
       fetch(base + '/pay/' + ref + '/info', { headers: { Accept: 'application/json' }, cache: 'no-store' })
@@ -205,7 +218,7 @@
         render(info);
         if (state.blocked) return;
         if (info.status === 'paid') finish('paid', info);
-        else if (info.status === 'pending') setTimeout(poll, 4000);
+        else if (info.status === 'pending') schedulePoll(700);
       })
       .catch(function (e) {
         node.innerHTML = '';

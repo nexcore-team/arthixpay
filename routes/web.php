@@ -40,6 +40,7 @@ Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 
 // Public hosted payment links use a separate lnk_ reference namespace.
 Route::post('/pay/{reference}/start', [PaymentLinkCheckoutController::class, 'start'])->where('reference', 'lnk_[A-Za-z0-9]{20}')->middleware('throttle:12,1')->name('payment-link.start');
+Route::post('/pay/{reference}/warm', [PaymentLinkCheckoutController::class, 'warm'])->where('reference', 'lnk_[A-Za-z0-9]{20}')->middleware('throttle:12,1')->name('payment-link.warm');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
 // Hosted checkout — the page a customer is sent to by checkout_url.

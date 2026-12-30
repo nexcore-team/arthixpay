@@ -7,6 +7,7 @@ use App\Support\Fonepay\FonepayPayments;
 use App\Support\WalletBlocked;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
 
 class PaymentLinkCheckoutController extends Controller
@@ -16,6 +17,23 @@ class PaymentLinkCheckoutController extends Controller
         $link = PaymentLink::query()->with('business')->where('code', $reference)->firstOrFail();
 
         return view('pages.payment-link', ['link' => $link, 'available' => $link->isAvailable()]);
+    }
+
+    public function warm(string $reference): JsonResponse
+    {
+        $link = PaymentLink::query()->with('business')->where('code', $reference)->firstOrFail();
+        abort_unless($link->isAvailable(), 410);
+
+        try {
+            $pay = FonepayPayments::for($link->business);
+            if ($pay) {
+                $pay->warm();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json(['ok' => true]);
     }
 
     public function start(Request $request, string $reference): RedirectResponse
@@ -50,7 +68,6 @@ class PaymentLinkCheckoutController extends Controller
             $result = $pay->start($order, $amount, $customer !== '' ? $customer : null, [
                 'mode' => 'live',
                 'return_url' => $link->redirect_url,
-                'remarks' => 'LINK'.strtoupper(substr($link->public_id, -10)),
                 'payment_link_id' => $link->id,
                 'customer_email' => $data['customer_email'] ?? null,
                 'customer_phone' => $data['customer_phone'] ?? null,
