@@ -72,7 +72,7 @@ class WalletTopUpController extends DashboardController
         }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): JsonResponse|RedirectResponse
     {
         $business = $this->business($request);
         $data = $request->validate(['amount' => ['required', 'numeric', 'min:10', 'max:100000']]);
@@ -80,9 +80,10 @@ class WalletTopUpController extends DashboardController
         $enabledValue = DB::table('platform_settings')->where('key', 'wallet_fonepay_enabled')->value('value');
         $enabled = $enabledValue !== null && json_decode((string) $enabledValue, true) === true;
         if (! $setting || ! $enabled) {
-            return back()->withErrors([
-                'amount' => 'Instant wallet loading is not ready yet. A platform admin must configure and activate the central Fonepay Biz account first.',
-            ]);
+            $message = 'Instant wallet loading is not ready yet. A platform admin must configure and activate the central Fonepay Biz account first.';
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 409)
+                : back()->withErrors(['amount' => $message]);
         }
 
         $storageDir = storage_path('app/private/fonepay-wallet');
@@ -103,8 +104,11 @@ class WalletTopUpController extends DashboardController
             ]);
         } catch (Throwable $e) {
             report($e);
+            $message = 'Fonepay QR could not be created. Please try again or contact support.';
 
-            return back()->withErrors(['amount' => 'Fonepay QR could not be created. Please try again or contact support.']);
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 502)
+                : back()->withErrors(['amount' => $message]);
         } finally {
             // The session is encrypted in Neon so a different Vercel instance can
             // reuse the sign-in instead of making the customer wait for login again.
@@ -113,6 +117,17 @@ class WalletTopUpController extends DashboardController
             } catch (Throwable $stateError) {
                 report($stateError);
             }
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => 'pending',
+                'reference' => $topup->reference,
+                'amount' => $topup->amount / 100,
+                'qr' => $topup->qr_payload,
+                'expires_at' => $topup->expires_at->toIso8601String(),
+                'status_url' => route('app.wallet.topup.status', $topup->reference),
+            ], 201);
         }
 
         return redirect()->route('app.wallet.topup.show', $topup->reference);
