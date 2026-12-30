@@ -189,7 +189,6 @@ document.addEventListener('DOMContentLoaded', function () {
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) dialog.close();
     });
-    dialog.addEventListener('close', () => clearTimeout(pollTimer));
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
