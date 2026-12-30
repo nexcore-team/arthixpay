@@ -1,27 +1,44 @@
 @php
-    // Grouped so the long list is easy to scan: [route, label, icon]
+    $standalone = [
+        ['dashboard', 'Dashboard', 'grid'],
+        ['app.wallet', 'Wallet Ledger', 'wallet'],
+    ];
     $menu = [
-        'Overview' => [
-            ['dashboard', 'Dashboard', 'grid'],
-        ],
         'Payments' => [
-            ['app.payment-links', 'Payment Links', 'link'],
-            ['app.transactions', 'Transactions', 'swap'],
-            ['app.gateways', 'Payment Gateway', 'bank'],
-            ['app.wallet', 'Wallet Ledger', 'wallet'],
+            'icon' => 'swap',
+            'items' => [
+                ['app.payment-links', 'Payment Links', 'link'],
+                ['app.transactions', 'Transactions', 'swap'],
+                ['app.gateways', 'Payment Gateway', 'bank'],
+            ],
         ],
         'Developers' => [
-            ['app.keys', 'API Credentials', 'key'],
-            ['app.webhook.logs', 'Webhook Log', 'webhook'],
-            ['app.docs', 'Developer Documentation', 'book'],
+            'icon' => 'key',
+            'items' => [
+                ['app.keys', 'API Credentials', 'key'],
+                ['app.webhook.logs', 'Webhook Log', 'webhook'],
+                ['app.docs', 'Developer Documentation', 'book'],
+            ],
         ],
-        'Business' => [
-            ['app.subscription', 'Subscription and Fees', 'receipt'],
-            ['app.team', 'Team Management', 'users'],
-            ['app.verification', 'Business Verification', 'shield'],
-            ['app.services', 'Explore Services', 'compass'],
+        'Services' => [
+            'icon' => 'receipt',
+            'items' => [
+                ['app.subscription', 'Subscription and Fees', 'receipt'],
+                ['app.team', 'Team Management', 'users'],
+                ['app.verification', 'Business Verification', 'shield'],
+                ['app.services', 'Explore Services', 'compass'],
+            ],
+        ],
+        'Account' => [
+            'icon' => 'user',
+            'items' => [
+                ['app.profile', 'Profile Settings', 'user'],
+            ],
         ],
     ];
+    if (auth()->user()?->isPlatformAdmin()) {
+        $menu['Account']['items'][] = ['admin.overview', 'Admin panel', 'shield'];
+    }
     $states = ['none' => 'Not verified', 'review' => 'In review', 'approved' => 'Verified', 'rejected' => 'Needs a change'];
 @endphp
 <!DOCTYPE html>
@@ -55,23 +72,34 @@
 
     <aside class="app-side">
         <a class="app-logo" href="{{ route('dashboard') }}" aria-label="ARTHIXPAY dashboard"><img src="{{ asset('img/logo.svg') }}" width="34" height="34" alt=""><b>ARTHIX<em>PAY</em></b></a>
-        <nav class="side-groups" aria-label="Dashboard">
-            @foreach ($menu as $group => $items)
-                <div class="side-group">
-                    <p class="side-label">{{ $group }}</p>
-                    @foreach ($items as $item)
-                        <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0])) aria-current="page" @endif><i class="side-ico"><x-icon :name="$item[2]" /></i><span>{{ $item[1] }}</span></a>
-                    @endforeach
-                </div>
+        <nav class="side-groups" aria-label="Dashboard navigation">
+            @foreach ($standalone as $item)
+                <a class="side-direct" href="{{ route($item[0]) }}" @if (request()->routeIs($item[0])) aria-current="page" @endif>
+                    <i class="side-ico"><x-icon :name="$item[2]" /></i><span>{{ $item[1] }}</span>
+                </a>
+            @endforeach
+            @foreach ($menu as $group => $config)
+                @php
+                    $groupId = 'side-group-'.\Illuminate\Support\Str::slug($group);
+                    $groupActive = collect($config['items'])->contains(fn ($item) => request()->routeIs($item[0].'*'));
+                @endphp
+                <section class="side-accordion">
+                    <button type="button" class="side-group-toggle" data-side-accordion data-panel="{{ $groupId }}" aria-expanded="{{ $groupActive ? 'true' : 'false' }}">
+                        <i class="side-ico"><x-icon :name="$config['icon']" /></i>
+                        <span>{{ $group }}</span>
+                        <x-icon name="chevron-down" />
+                    </button>
+                    <div class="side-submenu" id="{{ $groupId }}" @if (! $groupActive) hidden @endif>
+                        @foreach ($config['items'] as $item)
+                            <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0].'*')) aria-current="page" @endif>
+                                <i class="side-sub-dot"></i><span>{{ $item[1] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
             @endforeach
         </nav>
         <div class="app-side-foot">
-            <nav aria-label="Account">
-                <a href="{{ route('app.profile') }}" @if (request()->routeIs('app.profile')) aria-current="page" @endif><i class="side-ico"><x-icon name="user" /></i><span>Profile Settings</span></a>
-                @if (auth()->user()?->isPlatformAdmin())
-                    <a href="{{ route('admin.overview') }}"><i class="side-ico"><x-icon name="shield" /></i><span>Admin panel</span></a>
-                @endif
-            </nav>
             <form method="post" action="{{ route('logout') }}" data-signout>
                 @csrf
                 <button type="submit"><i class="side-ico"><x-icon name="logout" /></i><span>Sign Out</span></button>
