@@ -83,13 +83,13 @@
                     $groupId = 'side-group-'.\Illuminate\Support\Str::slug($group);
                     $groupActive = collect($config['items'])->contains(fn ($item) => request()->routeIs($item[0].'*'));
                 @endphp
-                <section class="side-accordion">
+                <section class="side-accordion {{ $groupActive ? 'is-open' : '' }}">
                     <button type="button" class="side-group-toggle" data-side-accordion data-panel="{{ $groupId }}" aria-expanded="{{ $groupActive ? 'true' : 'false' }}">
                         <i class="side-ico"><x-icon :name="$config['icon']" /></i>
                         <span>{{ $group }}</span>
                         <span class="side-chevron"><x-icon name="arrow" /></span>
                     </button>
-                    <div class="side-submenu" id="{{ $groupId }}" @if (! $groupActive) hidden @endif>
+                    <div class="side-submenu" id="{{ $groupId }}" aria-hidden="{{ $groupActive ? 'false' : 'true' }}" @if (! $groupActive) inert @endif>
                         @foreach ($config['items'] as $item)
                             <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0].'*')) aria-current="page" @endif>
                                 <i class="side-sub-dot"></i><span>{{ $item[1] }}</span>
