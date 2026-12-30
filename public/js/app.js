@@ -403,7 +403,7 @@
         area.addEventListener('input', () => { note.textContent = `${area.maxLength - area.value.length} characters left`; });
     });
 
-    // Live Fonepay payment test: create a real QR, then poll until it is paid.
+    // Live Fonepay payment test: render only the metadata returned by the QR/status endpoints.
     const fpMake = document.getElementById('fp-make');
     const fpRemarks = document.getElementById('fp-remarks');
     if (fpRemarks) fpRemarks.addEventListener('input', () => { fpRemarks.value = fpRemarks.value.replace(/[^A-Za-z0-9]/g, ''); });
@@ -413,15 +413,49 @@
         const qrBox = document.getElementById('fp-qr');
         const statusBox = document.getElementById('fp-status');
         const fpCheck = document.getElementById('fp-check');
-        let qr = null;
+        const amountValue = document.getElementById('fp-amount-value');
+        const orderValue = document.getElementById('fp-order-value');
+        const remarksValue = document.getElementById('fp-remarks-value');
+        const expiryValue = document.getElementById('fp-expiry');
         let timer = null;
+        let expiryTimer = null;
+        let expiresAt = 0;
         let activeStatusUrl = '';
         let activeReference = '';
         let checking = false;
 
-        const setStatus = (text, state) => {
-            statusBox.textContent = text;
-            statusBox.dataset.state = state || '';
+        const setStatus = (message, state) => {
+            statusBox.textContent = message;
+            statusBox.dataset.state = state || 'waiting';
+        };
+
+        const formatAmount = (value) => {
+            const amount = Number(value);
+            if (!Number.isFinite(amount)) return '—';
+            return 'Rs ' + amount.toLocaleString('en-NP', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        const formatCountdown = (seconds) => {
+            const minutes = Math.floor(seconds / 60);
+            const remainder = seconds % 60;
+            return String(minutes).padStart(2, '0') + ':' + String(remainder).padStart(2, '0');
+        };
+
+        const stopExpiry = () => {
+            if (expiryTimer) clearTimeout(expiryTimer);
+            expiryTimer = null;
+            expiresAt = 0;
+        };
+
+        const updateExpiry = () => {
+            if (!expiryValue || !expiresAt) return;
+            const remaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+            expiryValue.textContent = formatCountdown(remaining);
+            if (remaining > 0) {
+                expiryTimer = setTimeout(updateExpiry, 1000);
+            } else {
+                expiryValue.textContent = '00:00 · checking';
+            }
         };
 
         const poll = async (statusUrl, reference) => {
@@ -429,24 +463,37 @@
             checking = true;
             if (timer) clearTimeout(timer);
             try {
-                const response = await fetch(`${statusUrl}?reference=${encodeURIComponent(reference)}`, {
+                const response = await fetch(statusUrl + '?reference=' + encodeURIComponent(reference), {
                     headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin'
                 });
-                const d = await response.json();
-                if (d.status === 'paid') {
-                    setStatus(`Payment verified. Fonepay txn ${d.fonepay_txn_id || ''}`.trim(), 'paid');
+                const data = await response.json();
+                if (data.order_id && orderValue) orderValue.textContent = String(data.order_id);
+
+                if (data.status === 'paid') {
+                    stopExpiry();
+                    if (expiryValue) expiryValue.textContent = 'Stopped · paid';
+                    setStatus('Paid · payment verified by Fonepay', 'paid');
                     if (fpCheck) fpCheck.hidden = true;
                     return;
                 }
-                if (d.status === 'expired') {
-                    setStatus('QR expired. Create a new one.', 'off');
+                if (data.status === 'expired') {
+                    stopExpiry();
+                    if (expiryValue) expiryValue.textContent = '00:00';
+                    setStatus('Expired · create a new QR', 'expired');
                     if (fpCheck) fpCheck.hidden = true;
                     return;
                 }
-                setStatus('Waiting for payment…', '');
+                if (data.status === 'not_found') {
+                    stopExpiry();
+                    setStatus('Payment reference not found', 'error');
+                    if (fpCheck) fpCheck.hidden = true;
+                    return;
+                }
+
+                setStatus('Waiting for payment…', 'waiting');
                 timer = setTimeout(() => poll(statusUrl, reference), 2200);
             } catch (error) {
-                setStatus('Could not check right now. Retrying…', '');
+                setStatus('Could not check right now. Retrying…', 'waiting');
                 timer = setTimeout(() => poll(statusUrl, reference), 3000);
             } finally {
                 checking = false;
@@ -454,7 +501,7 @@
         };
 
         if (fpCheck) fpCheck.addEventListener('click', () => {
-            setStatus('Checking with Fonepay…', '');
+            setStatus('Checking payment with Fonepay…', 'waiting');
             poll(activeStatusUrl, activeReference);
         });
 
@@ -464,11 +511,19 @@
             const remarks = document.getElementById('fp-remarks').value.trim();
             if (remarks && !/^[A-Za-z0-9]{1,25}$/.test(remarks)) { toast('Remarks: letters and numbers only, up to 25'); return; }
             if (!(amount >= 1)) { toast('Enter an amount of at least Rs 1'); return; }
+
             if (timer) clearTimeout(timer);
+            stopExpiry();
             activeStatusUrl = '';
             activeReference = '';
+            if (amountValue) amountValue.textContent = '—';
+            if (orderValue) orderValue.textContent = '—';
+            if (remarksValue) remarksValue.textContent = '—';
+            if (expiryValue) expiryValue.textContent = '—';
+            if (fpCheck) fpCheck.hidden = true;
+            qrBox.innerHTML = '';
             fpMake.disabled = true;
-            setStatus('Creating QR…', '');
+            setStatus('Creating QR…', 'waiting');
             out.hidden = false;
 
             fetch(fpMake.dataset.qrUrl, {
@@ -476,26 +531,41 @@
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, Accept: 'application/json' },
                 body: JSON.stringify({ amount, order_id: orderId || null, remarks: remarks || null }),
             })
-                .then(async (r) => ({ ok: r.ok, body: await r.json() }))
+                .then(async (response) => ({ ok: response.ok, body: await response.json() }))
                 .then(({ ok, body }) => {
                     fpMake.disabled = false;
-                    if (!ok || !body.qr) { setStatus(body.error || body.message || 'Could not create the QR.', 'off'); return; }
-                    const meta = document.getElementById('fp-meta');
-                    meta.textContent = `Order ${orderId || 'live-test'} · Remarks in QR: ${body.remarks}`;
-                    meta.hidden = false;
+                    if (!ok || !body.qr) {
+                        setStatus(body.error || body.message || 'Could not create the QR.', 'error');
+                        return;
+                    }
+
+                    if (amountValue && body.amount !== undefined && body.amount !== null) amountValue.textContent = formatAmount(body.amount);
+                    if (orderValue && body.order_id) orderValue.textContent = String(body.order_id);
+                    if (remarksValue && body.remarks) remarksValue.textContent = String(body.remarks);
+
                     qrBox.innerHTML = '';
                     if (window.QRCode) {
-                        qr = new window.QRCode(qrBox, { text: body.qr, width: 220, height: 220, correctLevel: window.QRCode.CorrectLevel.M });
+                        new window.QRCode(qrBox, { text: body.qr, width: 220, height: 220, correctLevel: window.QRCode.CorrectLevel.M });
                     } else {
                         qrBox.textContent = body.qr;
                     }
-                    setStatus('Scan with any Fonepay app and pay. Waiting for payment…', '');
+
+                    const lifetime = Number(body.expires_in);
+                    if (Number.isFinite(lifetime) && lifetime > 0) {
+                        expiresAt = Date.now() + lifetime * 1000;
+                        updateExpiry();
+                    }
+
+                    setStatus('Waiting for payment…', 'waiting');
                     activeStatusUrl = fpMake.dataset.statusUrl;
                     activeReference = body.reference;
                     if (fpCheck) fpCheck.hidden = false;
                     poll(activeStatusUrl, activeReference);
                 })
-                .catch(() => { fpMake.disabled = false; setStatus('Network error. Try again.', 'off'); });
+                .catch(() => {
+                    fpMake.disabled = false;
+                    setStatus('Network error. Try again.', 'error');
+                });
         });
     }
 

@@ -87,19 +87,45 @@
 @endphp
 @if ($fonepayLive && $may)
     <section class="app-panel fp-test" aria-labelledby="fptest-title">
-        <header><h2 id="fptest-title">Test a live payment</h2><span>Real Fonepay</span></header>
-        <p class="fp-test-lead">Create a real Fonepay QR for a small amount and pay it from any bank app. Add your own order ID and the remarks the customer will see in their bank app (letters and numbers only, up to 25; Fonepay does not accept spaces or symbols). When Fonepay confirms it, this marks it paid automatically — the same flow your customers will use.</p>
+        <header>
+            <h2 id="fptest-title">Test a live payment</h2>
+            <span class="fp-live-badge">Real Fonepay</span>
+        </header>
+        <p class="fp-test-lead">Create a small live test payment and scan the QR with any Fonepay-linked bank app to verify your connection.</p>
         <div class="fp-test-row">
-            <label class="fp-amt">Rs <input type="number" id="fp-amount" min="1" max="100000" step="1" value="10" inputmode="decimal"></label>
-            <label class="fp-field"><span>Order ID</span><input type="text" id="fp-order" maxlength="64" placeholder="e.g. INV-1042" autocomplete="off"></label>
-            <label class="fp-field"><span>Remarks in QR</span><input type="text" id="fp-remarks" maxlength="25" placeholder="e.g. ORDER1042" autocomplete="off" pattern="[A-Za-z0-9]*"></label>
+            <label class="fp-field fp-amount-field">
+                <span class="fp-label">Amount</span>
+                <span class="fp-amount-control">
+                    <span aria-hidden="true">Rs</span>
+                    <input type="number" id="fp-amount" min="1" max="100000" step="1" value="10" inputmode="decimal">
+                </span>
+                <span class="fp-field-hint" aria-hidden="true"></span>
+            </label>
+            <label class="fp-field">
+                <span class="fp-label">Order ID</span>
+                <input type="text" id="fp-order" maxlength="64" placeholder="e.g. INV-1042" autocomplete="off">
+                <span class="fp-field-hint" aria-hidden="true"></span>
+            </label>
+            <label class="fp-field">
+                <span class="fp-label">Remarks</span>
+                <input type="text" id="fp-remarks" maxlength="25" placeholder="e.g. ORDER1042" autocomplete="off" pattern="[A-Za-z0-9]*">
+                <small class="fp-field-hint">25 letters and numbers only</small>
+            </label>
             <button class="app-button is-main" id="fp-make" type="button" data-qr-url="{{ route('app.gateways.qr') }}" data-status-url="{{ route('app.gateways.qr.status') }}">Create QR</button>
         </div>
         <div class="fp-test-out" id="fp-out" hidden>
-            <div class="fp-qr-wrap"><div class="fp-qr" id="fp-qr"></div><span class="fp-qr-caption">Scan with a Fonepay-linked bank app</span></div>
+            <div class="fp-qr-wrap">
+                <div class="fp-qr" id="fp-qr"></div>
+                <span class="fp-qr-caption">Scan with a Fonepay-linked bank app</span>
+            </div>
             <div class="fp-test-result">
-                <div class="fp-status" id="fp-status" role="status">Waiting for payment…</div>
-                <p class="fp-meta" id="fp-meta" hidden></p>
+                <div class="fp-status" id="fp-status" data-state="waiting" role="status">Waiting for payment…</div>
+                <dl class="fp-details" aria-label="Payment details">
+                    <div><dt>Amount</dt><dd id="fp-amount-value">—</dd></div>
+                    <div><dt>Order ID</dt><dd id="fp-order-value">—</dd></div>
+                    <div><dt>Remarks</dt><dd id="fp-remarks-value">—</dd></div>
+                    <div><dt>Expires in</dt><dd id="fp-expiry">—</dd></div>
+                </dl>
                 <button class="app-button fp-check-button" id="fp-check" type="button"><x-icon name="refresh" /> Check payment now</button>
             </div>
         </div>

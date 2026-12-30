@@ -103,7 +103,15 @@ class GatewayController extends DashboardController
             return response()->json(['error' => 'Could not create the QR. '.$e->getMessage()], 422);
         }
 
-        return response()->json(['reference' => $result['reference'], 'qr' => $result['qr'], 'remarks' => $remarks ?? $result['reference'], 'ms' => (int) round((hrtime(true) - $started) / 1e6)]);
+        return response()->json([
+            'reference' => $result['reference'],
+            'qr' => $result['qr'],
+            'amount' => round($result['amount'] / 100, 2),
+            'order_id' => $orderId,
+            'remarks' => $remarks ?? $result['reference'],
+            'expires_in' => max(1, (int) config('arthixpay.fonepay.qr_timeout_minutes', 10)) * 60,
+            'ms' => (int) round((hrtime(true) - $started) / 1e6),
+        ]);
     }
 
     /** Sign in to Fonepay in the background while the merchant looks at the page, so the QR is fast. */
