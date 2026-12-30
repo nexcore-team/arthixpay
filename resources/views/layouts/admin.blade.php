@@ -65,7 +65,7 @@
                 <h1>@yield('title')</h1>
                 <p>@yield('lead')</p>
             </div>
-            <div class="adm-who" aria-label="Verified ARTHIXPAY platform administrator">
+            <div class="adm-identity" aria-label="Verified ARTHIXPAY platform administrator">
                 <x-icon name="shield" />
                 <span class="adm-who-copy">
                     <b>Verified platform admin</b>
