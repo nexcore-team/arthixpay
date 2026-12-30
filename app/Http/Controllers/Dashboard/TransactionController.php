@@ -25,6 +25,7 @@ class TransactionController extends DashboardController
                 'q' => (string) $request->string('q'),
                 'status' => (string) $request->string('status'),
                 'channel' => (string) $request->string('channel'),
+                'mode' => in_array((string) $request->string('mode'), ['live', 'test'], true) ? (string) $request->string('mode') : '',
                 'from' => $from?->format('Y-m-d') ?? '',
                 'to' => $to?->format('Y-m-d') ?? '',
             ],
@@ -71,6 +72,7 @@ class TransactionController extends DashboardController
         $text = trim((string) $request->string('q'));
         $status = (string) $request->string('status');
         $channel = (string) $request->string('channel');
+        $mode = (string) $request->string('mode');
         $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_substr($text, 0, 100)).'%';
 
         return $this->business($request)->transactions()
@@ -81,6 +83,7 @@ class TransactionController extends DashboardController
             ->when($from, fn ($query) => $query->where('created_at', '>=', $stored($from)))
             ->when($to, fn ($query) => $query->where('created_at', '<', $stored($to->modify('+1 day'))))
             ->when(in_array($status, Transaction::STATUSES, true), fn ($query) => $query->where('status', $status))
-            ->when(array_key_exists($channel, config('arthixpay.channels')), fn ($query) => $query->where('channel', $channel));
+            ->when(array_key_exists($channel, config('arthixpay.channels')), fn ($query) => $query->where('channel', $channel))
+            ->when(in_array($mode, ['live', 'test'], true), fn ($query) => $query->where('mode', $mode));
     }
 }
