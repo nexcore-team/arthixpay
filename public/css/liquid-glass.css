@@ -3308,3 +3308,6 @@ body.is-admin { background:#F4F7F2 !important; color:#30463A !important; }
         transition:none !important;
     }
 }
+
+/* The right-pointing arrow rotates down when closed and up when expanded. */
+.app-side .side-group-toggle[aria-expanded="true"] .side-chevron { transform:rotate(180deg); }
