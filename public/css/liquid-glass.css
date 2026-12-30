@@ -1979,6 +1979,8 @@ body.is-admin { background:var(--ui-page) !important; }
     .fp-test-result { justify-items:stretch; }
     .fp-test-result .fp-status { justify-self:start; }
     .fp-check-button { width:100%; }
+    .wallet-add-panel > .wallet-panel-head { padding:18px 16px 10px !important; }
+    .wallet-add-panel > .wallet-topup-form { padding:10px 16px 20px; }
 }
 
 /* Restore strong, readable contrast in the API docs and live demo code samples. */
