@@ -3854,3 +3854,60 @@ html[data-dashboard-theme="dark"] .dashboard-recent-panel > header p { color:var
 @media (prefers-reduced-motion:reduce) {
     .app-top-icon-button,.app-top-new-link,.dashboard-date-filter > a { transition:none !important; }
 }
+
+
+/* WCAG AA text contrast: shared secondary text uses >=4.5:1 on white/light surfaces. */
+:root {
+    --ui-text-subtle:#52685A;
+    --muted:#52685A;
+}
+body .app small,
+body .app .app-muted,
+body .app .app-small,
+body .app-top-heading p,
+body .app-top-search,
+body .app-top-dropdown-panel > b,
+body .app-project-copy small,
+body .app-project-copy em,
+body .app-sidebar-user small,
+body .app-avatar-dropdown > summary small,
+body .dashboard-welcome p,
+body .dashboard-metric-heading,
+body .dashboard-metric-card > small,
+body .dashboard-compact-metric > div,
+body .dashboard-compact-metric > small,
+body .dashboard-metric-change em,
+body .dashboard-panel-header p,
+body .dashboard-growth small,
+body .dashboard-chart-legend,
+body .dashboard-chart .chart-grid span,
+body .dashboard-chart .chart-bars li span,
+body .dashboard-setup-list small,
+body .dashboard-chart-empty span,
+body .dashboard-recent-panel > header p,
+body .dashboard-date-filter > a,
+body .dashboard-custom > summary,
+body .dashboard-mode-copy span,
+body .dashboard-period-label,
+body .pl-form .pl-fields > label > span small,
+body .pl-form .pl-choice > span small,
+body .demo-help,
+body .demo dl dt,
+body .demo-head p,
+body .docs-nav a,
+body .prose p,
+body .prose li,
+body .prose td,
+body .field label span,
+body .field label small,
+body .form-card label small {
+    color:var(--ui-text-subtle) !important;
+}
+body .app :is(input,select,textarea)::placeholder,
+body .pl-form :is(input,textarea)::placeholder,
+body .field :is(input,select,textarea)::placeholder,
+body .form-card :is(input,select,textarea)::placeholder {
+    color:var(--ui-text-subtle) !important;
+    -webkit-text-fill-color:var(--ui-text-subtle) !important;
+    opacity:1 !important;
+}
