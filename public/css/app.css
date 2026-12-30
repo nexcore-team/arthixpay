@@ -37,7 +37,7 @@
 }
 .app-side .icon { width: 21px; height: 21px; }
 .app-side nav a:hover, .app-side form button:hover { background: var(--ui-accent-soft, #E7F4EC); color: var(--navy); }
-.app-side nav a[aria-current] { background: var(--white); color: var(--navy); font-weight: 600; }
+.app-side nav a[aria-current] { background: var(--ui-accent-soft, #E7F4EC); color: var(--navy); font-weight: 650; }
 .app-side nav a[aria-current] .icon { color: var(--teal); }
 .app-side-foot { display: grid; gap: 3px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
 .app-side .app-side-foot nav { margin: 0; }
