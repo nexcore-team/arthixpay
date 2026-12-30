@@ -4,7 +4,7 @@
 @section('lead', 'Create shareable checkout links and collect payments without code.')
 
 @section('content')
-<section class="app-panel pl-create">
+<section class="app-panel pl-create" id="pl-create">
     <header class="pl-section-head">
         <div>
             <span class="pl-kicker">PAYMENT TOOLS</span>
