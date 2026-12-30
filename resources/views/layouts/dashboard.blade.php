@@ -87,7 +87,7 @@
                     <button type="button" class="side-group-toggle" data-side-accordion data-panel="{{ $groupId }}" aria-expanded="{{ $groupActive ? 'true' : 'false' }}">
                         <i class="side-ico"><x-icon :name="$config['icon']" /></i>
                         <span>{{ $group }}</span>
-                        <x-icon name="chevron-down" />
+                        <span class="side-chevron"><x-icon name="arrow" /></span>
                     </button>
                     <div class="side-submenu" id="{{ $groupId }}" @if (! $groupActive) hidden @endif>
                         @foreach ($config['items'] as $item)
