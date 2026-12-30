@@ -100,7 +100,7 @@
             <div class="fp-test-result">
                 <div class="fp-status" id="fp-status" role="status">Waiting for payment…</div>
                 <p class="fp-meta" id="fp-meta" hidden></p>
-                <button class="app-button fp-check-button" id="fp-check" type="button"><x-icon name="refresh-cw" /> Check payment now</button>
+                <button class="app-button fp-check-button" id="fp-check" type="button"><x-icon name="refresh" /> Check payment now</button>
             </div>
         </div>
     </section>
