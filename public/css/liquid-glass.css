@@ -2349,7 +2349,7 @@ a:hover { color:var(--ui-accent-hover); }
 .app-filters label { color:var(--ui-text-muted) !important; }
 .app-panel h2,.app-panel h3,.app-panel b,.app-setup h2,.app-setup b { color:var(--ui-text) !important; }
 .app-panel a:not(.app-button),.app-link { color:var(--ui-accent-contrast) !important; }
-.app :is(input,select,textarea) {
+.app :is(input,select,textarea):not(#fp-amount):not(#topup-amount) {
     border:1px solid var(--ui-border-strong) !important;
     background:var(--ui-surface) !important;
     color:var(--ui-text) !important;
@@ -2357,7 +2357,7 @@ a:hover { color:var(--ui-accent-hover); }
     box-shadow:none !important;
 }
 .app :is(input,select,textarea)::placeholder { color:var(--ui-text-subtle) !important; opacity:1; }
-.app :is(input,select,textarea):focus { border-color:var(--ui-accent) !important; outline:2px solid var(--ui-focus-ring) !important; }
+.app :is(input,select,textarea):not(#fp-amount):not(#topup-amount):focus { border-color:var(--ui-accent) !important; outline:2px solid var(--ui-focus-ring) !important; }
 .app select option { background:var(--ui-surface) !important; color:var(--ui-text) !important; }
 .app input[type="checkbox"],.app input[type="radio"] { accent-color:var(--ui-accent) !important; }
 .app .app-button:not(.is-main):not(.is-still) {
