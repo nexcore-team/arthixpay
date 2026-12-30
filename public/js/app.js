@@ -349,28 +349,51 @@
         const out = document.getElementById('fp-out');
         const qrBox = document.getElementById('fp-qr');
         const statusBox = document.getElementById('fp-status');
+        const fpCheck = document.getElementById('fp-check');
         let qr = null;
         let timer = null;
+        let activeStatusUrl = '';
+        let activeReference = '';
+        let checking = false;
 
         const setStatus = (text, state) => {
             statusBox.textContent = text;
             statusBox.dataset.state = state || '';
         };
 
-        const poll = (statusUrl, reference) => {
-            fetch(`${statusUrl}?reference=${encodeURIComponent(reference)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' })
-                .then((r) => r.json())
-                .then((d) => {
-                    if (d.status === 'paid') {
-                        setStatus(`Payment verified. Fonepay txn ${d.fonepay_txn_id || ''}`.trim(), 'paid');
-                        return;
-                    }
-                    if (d.status === 'expired') { setStatus('QR expired. Create a new one.', 'off'); return; }
-                    setStatus('Waiting for payment…', '');
-                    timer = setTimeout(() => poll(statusUrl, reference), 5000);
-                })
-                .catch(() => { timer = setTimeout(() => poll(statusUrl, reference), 5000); });
+        const poll = async (statusUrl, reference) => {
+            if (checking || !statusUrl || !reference) return;
+            checking = true;
+            if (timer) clearTimeout(timer);
+            try {
+                const response = await fetch(`${statusUrl}?reference=${encodeURIComponent(reference)}`, {
+                    headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin'
+                });
+                const d = await response.json();
+                if (d.status === 'paid') {
+                    setStatus(`Payment verified. Fonepay txn ${d.fonepay_txn_id || ''}`.trim(), 'paid');
+                    if (fpCheck) fpCheck.hidden = true;
+                    return;
+                }
+                if (d.status === 'expired') {
+                    setStatus('QR expired. Create a new one.', 'off');
+                    if (fpCheck) fpCheck.hidden = true;
+                    return;
+                }
+                setStatus('Waiting for payment…', '');
+                timer = setTimeout(() => poll(statusUrl, reference), 2200);
+            } catch (error) {
+                setStatus('Could not check right now. Retrying…', '');
+                timer = setTimeout(() => poll(statusUrl, reference), 3000);
+            } finally {
+                checking = false;
+            }
         };
+
+        if (fpCheck) fpCheck.addEventListener('click', () => {
+            setStatus('Checking with Fonepay…', '');
+            poll(activeStatusUrl, activeReference);
+        });
 
         fpMake.addEventListener('click', () => {
             const amount = parseFloat(document.getElementById('fp-amount').value);
@@ -379,6 +402,8 @@
             if (remarks && !/^[A-Za-z0-9]{1,25}$/.test(remarks)) { toast('Remarks: letters and numbers only, up to 25'); return; }
             if (!(amount >= 1)) { toast('Enter an amount of at least Rs 1'); return; }
             if (timer) clearTimeout(timer);
+            activeStatusUrl = '';
+            activeReference = '';
             fpMake.disabled = true;
             setStatus('Creating QR…', '');
             out.hidden = false;
@@ -402,7 +427,10 @@
                         qrBox.textContent = body.qr;
                     }
                     setStatus('Scan with any Fonepay app and pay. Waiting for payment…', '');
-                    poll(fpMake.dataset.statusUrl, body.reference);
+                    activeStatusUrl = fpMake.dataset.statusUrl;
+                    activeReference = body.reference;
+                    if (fpCheck) fpCheck.hidden = false;
+                    poll(activeStatusUrl, activeReference);
                 })
                 .catch(() => { fpMake.disabled = false; setStatus('Network error. Try again.', 'off'); });
         });
