@@ -40,23 +40,36 @@
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && app.classList.contains('is-open')) { set(false); button.focus(); } });
     });
 
-    /* Sidebar accordion: allow only one navigation group to stay open. */
-    all('[data-side-accordion]').forEach((button) => {
+    /* Sidebar accordion: exclusive open state with accessible animated panels. */
+    const accordionButtons = all('[data-side-accordion]');
+    accordionButtons.forEach((button) => {
         const panel = document.getElementById(button.dataset.panel);
-        if (!panel) return;
+        const group = button.closest('.side-accordion');
+        if (!panel || !group) return;
+
+        const initiallyOpen = button.getAttribute('aria-expanded') === 'true';
+        panel.inert = !initiallyOpen;
+        panel.setAttribute('aria-hidden', String(!initiallyOpen));
 
         button.addEventListener('click', () => {
             const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
 
-            all('[data-side-accordion]').forEach((other) => {
+            accordionButtons.forEach((other) => {
                 const otherPanel = document.getElementById(other.dataset.panel);
+                const otherGroup = other.closest('.side-accordion');
                 other.setAttribute('aria-expanded', 'false');
-                if (otherPanel) otherPanel.hidden = true;
+                otherGroup?.classList.remove('is-open');
+                if (otherPanel) {
+                    otherPanel.inert = true;
+                    otherPanel.setAttribute('aria-hidden', 'true');
+                }
             });
 
             if (shouldOpen) {
                 button.setAttribute('aria-expanded', 'true');
-                panel.hidden = false;
+                group.classList.add('is-open');
+                panel.inert = false;
+                panel.setAttribute('aria-hidden', 'false');
             }
         });
     });
