@@ -187,7 +187,7 @@
 .show-features i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: rgb(0 159 139 / .24); color: var(--mint); }
 .show-features i .icon { width: 13px; height: 13px; stroke-width: 3; }
 .show-features b, .show-features span { display: block; }
-.show-features b { color: var(--white); }
+.show-features b { color: #18382B; }
 
 /* Screens ----------------------------------------------------------------- */
 
