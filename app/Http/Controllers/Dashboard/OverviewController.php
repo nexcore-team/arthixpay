@@ -47,6 +47,10 @@ class OverviewController extends DashboardController
                 if ($to > $today) {
                     $to = $today;
                 }
+                // A future-only date range becomes the latest valid day.
+                if ($from > $to) {
+                    $from = $to;
+                }
                 // Keep custom dashboard queries bounded to one year.
                 if ($from < $to->modify('-365 days')) {
                     $from = $to->modify('-365 days');
