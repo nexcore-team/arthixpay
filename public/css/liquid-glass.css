@@ -3911,3 +3911,15 @@ body .form-card :is(input,select,textarea)::placeholder {
     -webkit-text-fill-color:var(--ui-text-subtle) !important;
     opacity:1 !important;
 }
+
+/* White foreground on primary actions must retain >=4.5:1 contrast. */
+.app-top-new-link {
+    border-color:var(--ui-accent-contrast) !important;
+    background:var(--ui-accent-contrast) !important;
+    color:#FFFFFF !important;
+}
+.app-top-new-link:hover {
+    border-color:var(--ui-accent-hover) !important;
+    background:var(--ui-accent-hover) !important;
+    color:#FFFFFF !important;
+}
