@@ -11,7 +11,7 @@
 <div class="wallet-page">
     <section class="wallet-hero" aria-labelledby="wallet-title">
         <div class="wallet-hero-copy">
-            <span class="wallet-eyebrow"><x-icon name="shield-check" /> ARTHIXPAY WALLET</span>
+            <span class="wallet-eyebrow"><x-icon name="shield" /> ARTHIXPAY WALLET</span>
             <h2 id="wallet-title">Available balance</h2>
             <strong>{{ \App\Support\Format::rupees($balance) }}</strong>
             <p>Funds are used for your ARTHIXPAY payment fees and plan charges.</p>
@@ -21,7 +21,7 @@
 
     <section class="wallet-stat-grid" aria-label="Wallet summary">
         <article class="wallet-stat">
-            <span><x-icon name="trending-up" /> Added in 30 days</span>
+            <span><x-icon name="arrow" /> Added in 30 days</span>
             <strong>{{ \App\Support\Format::rupees($in) }}</strong>
         </article>
         <article class="wallet-stat">
@@ -45,7 +45,7 @@
                 <h2 id="wallet-add-title">Top up your wallet</h2>
                 <p>Pay securely with a Fonepay QR. Your balance updates after payment verification.</p>
             </div>
-            <span class="wallet-secure-tag"><x-icon name="lock" /> Secure Fonepay</span>
+            <span class="wallet-secure-tag"><x-icon name="shield" /> Secure Fonepay</span>
         </header>
         <form class="wallet-topup-form" id="wallet-topup-form" method="post" action="{{ route('app.wallet.topup.store') }}">
             @csrf
@@ -59,12 +59,12 @@
             @if ($walletFonepayReady && ! $walletFonepaySessionReady)
                 <p class="wallet-warm-status" id="fonepay-warm-status" role="status" aria-live="polite"><span class="wallet-loader"></span> Preparing your secure Fonepay connection…</p>
             @elseif ($walletFonepayReady && $walletFonepaySessionReady)
-                <p class="wallet-warm-status is-ready" id="fonepay-warm-status" role="status"><x-icon name="check-circle" /> Fonepay connection is ready.</p>
+                <p class="wallet-warm-status is-ready" id="fonepay-warm-status" role="status"><x-icon name="check" /> Fonepay connection is ready.</p>
             @endif
             <button id="wallet-topup-generate" class="app-button is-main wallet-continue" type="submit" @disabled(! $walletFonepayReady || ! $walletFonepaySessionReady)>
-                <x-icon name="qr-code" /> <span>{{ ! $walletFonepayReady ? 'Fonepay setup required' : (! $walletFonepaySessionReady ? 'Preparing Fonepay…' : 'Continue with Fonepay QR') }}</span>
+                <x-icon name="qr" /> <span>{{ ! $walletFonepayReady ? 'Fonepay setup required' : (! $walletFonepaySessionReady ? 'Preparing Fonepay…' : 'Continue with Fonepay QR') }}</span>
             </button>
-            <p class="wallet-security-note"><x-icon name="shield-check" /> Never share your payment confirmation or bank PIN with anyone.</p>
+            <p class="wallet-security-note"><x-icon name="shield" /> Never share your payment confirmation or bank PIN with anyone.</p>
         </form>
     </section>
 
@@ -110,7 +110,7 @@
         <p class="wallet-qr-reference" id="wallet-qr-reference"></p>
         <p class="wallet-qr-expiry" id="wallet-qr-expiry">QR valid for 10:00</p>
         <div class="wallet-qr-state" id="wallet-qr-state" role="status" aria-live="polite"><span class="wallet-loader"></span> Waiting for payment…</div>
-        <button class="app-button is-main wallet-check-button" id="wallet-qr-check" type="button"><x-icon name="refresh-cw" /> Check payment now</button>
+        <button class="app-button is-main wallet-check-button" id="wallet-qr-check" type="button"><x-icon name="refresh" /> Check payment now</button>
         <p class="wallet-qr-footnote">Your wallet is credited only after Fonepay confirms the matching amount and reference.</p>
     </div>
 </dialog>
