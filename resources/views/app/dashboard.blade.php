@@ -132,7 +132,7 @@
                             <span>{{ \App\Support\Format::rupees(intdiv($stats->ceiling(), 2), false) }}</span>
                             <span>Rs 0</span>
                         </div>
-                        <ul class="chart-bars">
+                        <ul class="chart-bars" data-bucket="{{ $bucket }}">
                             @foreach (array_values($stats->days) as $day)
                                 @php
                                     $tip = $day['label'].': '.\App\Support\Format::rupees($day['total'], false).' paid, '.\App\Support\Format::rupees($day['failed'], false).' failed';
@@ -140,8 +140,8 @@
                                 <li tabindex="0" data-tip="{{ $tip }}" aria-label="{{ $tip }}">
                                     <i class="is-failed" style="height:{{ round($day['failed'] / $stats->ceiling() * 100, 2) }}%"></i>
                                     <i style="height:{{ round($day['total'] / $stats->ceiling() * 100, 2) }}%"></i>
-                                    @if ($bucketLabel = $day['label'])
-                                        <span aria-hidden="true">{{ $bucketLabel }}</span>
+                                    @if ($bucket === 'hour' ? $loop->iteration % 4 === 0 : ($bucket === 'day' ? $loop->iteration % 7 === 0 : true))
+                                        <span aria-hidden="true">{{ $day['label'] }}</span>
                                     @endif
                                 </li>
                             @endforeach
