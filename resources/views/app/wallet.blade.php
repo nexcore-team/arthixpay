@@ -247,8 +247,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    @if ($walletFonepayReady && ! $walletFonepaySessionReady)
+    @if ($walletFonepayReady)
     if (generate && csrf) {
+        const sessionWasReady = @json($walletFonepaySessionReady);
+        // Keep the click path warm even when an existing token is close to expiry.
+        generate.disabled = true;
+        if (warmStatus) warmStatus.textContent = 'Preparing your secure Fonepay connection…';
         fetch(@json(route('app.wallet.topup.warm')), {
             method: 'POST',
             headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
@@ -259,7 +263,12 @@ document.addEventListener('DOMContentLoaded', function () {
             generate.disabled = false;
             if (warmStatus) { warmStatus.textContent = 'Fonepay connection ready.'; warmStatus.classList.add('is-ready'); }
         }).catch(() => {
-            if (warmStatus) warmStatus.textContent = 'Fonepay setup could not be prepared. Refresh or contact the platform admin.';
+            generate.disabled = sessionWasReady;
+            if (warmStatus) {
+                warmStatus.textContent = sessionWasReady
+                    ? 'Connection refresh failed. You can still try creating a QR.'
+                    : 'Fonepay setup could not be prepared. Refresh or contact the platform admin.';
+            }
         });
     }
     @endif
