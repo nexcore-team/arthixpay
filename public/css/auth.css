@@ -1,8 +1,8 @@
 /* Sign-in, registration and password pages. Colours and fonts come from site.css. */
 
 .auth {
-    --night: #0b1737;
-    --mint: #8bb4ff; /* teal, lightened for small text on the dark panel */
+    --night: #F0F6F0;
+    --mint: #087A52;
     --edge: #D5DDE7;
     --corner: 12px;
     display: grid; grid-template-columns: 48fr 52fr; min-height: 100vh; min-height: 100dvh;
@@ -113,15 +113,15 @@
 .auth-resend button:hover:enabled, .auth-resend a:hover { text-decoration: underline; }
 .auth-resend button:disabled { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; cursor: default; }
 
-/* Dark side -------------------------------------------------------------- */
+/* Product preview side: light sage surface; embedded code examples stay dark. */
 
 .show {
-    display: grid; min-width: 0; padding: 48px clamp(32px, 4vw, 72px); color: #A9B5C8;
-    background: radial-gradient(ellipse 62% 48% at 12% 0, rgb(0 159 139 / .3), transparent 72%), var(--night);
+    display: grid; min-width: 0; padding: 48px clamp(32px, 4vw, 72px); color: #52685A;
+    background: radial-gradient(ellipse 62% 48% at 12% 0, rgb(21 150 107 / .09), transparent 72%), var(--night);
 }
 .show-inner { width: 100%; max-width: 600px; margin: auto; }
-.show-eyebrow { color: var(--mint); font-size: .8125rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-.show h2 { margin: 12px 0 14px; color: var(--white); font-size: clamp(1.875rem, 2.4vw, 2.375rem); font-weight: 650; line-height: 1.14; letter-spacing: -.032em; }
+.show-eyebrow { color: var(--mint); font-size: .8125rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.show h2 { margin: 12px 0 14px; color: #18382B; font-size: clamp(1.875rem, 2.4vw, 2.375rem); font-weight: 650; line-height: 1.14; letter-spacing: -.032em; }
 .show h2 span { display: inline-block; }
 .show-lead { max-width: 52ch; }
 
