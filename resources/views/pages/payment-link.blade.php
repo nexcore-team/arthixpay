@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f4f7f4">
+    <meta name="theme-color" content="#EAF0EC">
     <title>{{ $link->title }} · {{ $link->business->name }} | ARTHIXPAY</title>
     <meta name="description" content="{{ $link->description ?: 'Secure payment to '.$link->business->name }}">
     <link rel="icon" href="{{ asset('img/favicon.svg') }}" type="image/svg+xml">
