@@ -107,6 +107,7 @@ class OverviewController extends DashboardController
             'apiKeyCount' => $business->apiKeys()->count(),
             'notificationCount' => $business->transactions()->where('status', 'review')->count(),
             'mode' => $mode,
+            'bucket' => $bucket,
             'filters' => $filters,
             'periodLabel' => $range === 'today'
                 ? 'Today'
