@@ -96,10 +96,10 @@
             <a class="side-direct" href="{{ route('dashboard', ['mode' => $dashboardMode]) }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                 <i class="side-ico"><x-icon name="grid" /></i><span>Overview</span>
             </a>
-            <a class="side-direct" href="{{ route('app.wallet') }}" @if (request()->routeIs('app.wallet*')) aria-current="page" @endif>
+            <a class="side-direct" href="{{ route('app.wallet', ['mode' => $dashboardMode]) }}" @if (request()->routeIs('app.wallet*')) aria-current="page" @endif>
                 <i class="side-ico"><x-icon name="wallet" /></i><span>Wallet</span>
             </a>
-            <a class="side-direct" href="{{ route('app.gateways') }}" @if (request()->routeIs('app.gateways*')) aria-current="page" @endif>
+            <a class="side-direct" href="{{ route('app.gateways', ['mode' => $dashboardMode]) }}" @if (request()->routeIs('app.gateways*')) aria-current="page" @endif>
                 <i class="side-ico"><x-icon name="bank" /></i><span>Providers</span>
             </a>
 
@@ -117,7 +117,7 @@
                     </button>
                     <div class="side-submenu" id="{{ $groupId }}" aria-hidden="{{ $groupActive ? 'false' : 'true' }}" @if (! $groupActive) inert @endif>
                         @foreach ($config['items'] as $item)
-                            <a href="{{ route($item[0]) }}" @if (request()->routeIs($item[0].'*')) aria-current="page" @endif>
+                            <a href="{{ route($item[0], ['mode' => $dashboardMode]) }}" @if (request()->routeIs($item[0].'*')) aria-current="page" @endif>
                                 <i class="side-sub-dot"></i><span>{{ $item[1] }}</span>
                             </a>
                         @endforeach
