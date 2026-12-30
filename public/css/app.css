@@ -45,7 +45,7 @@
 
 /* Page --------------------------------------------------------------------- */
 
-.app-page { width: 100%; min-width: 0; max-width: 1360px; margin-inline: auto; padding: 28px clamp(20px, 3vw, 44px) 110px; }
+.app-page { width: 100%; min-width: 0; max-width: 1360px; margin-inline: auto; padding: 28px clamp(20px, 3vw, 44px) 44px; }
 .app-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
 .app-top h1 { font-size: 1.625rem; letter-spacing: -.022em; }
 .app-top p { color: var(--muted); }
@@ -556,13 +556,15 @@
     .app-bar .app-logo span { width: 38px; height: 38px; }
     .app-side { position: fixed; inset: 64px 0 0; z-index: 19; display: none; height: auto; padding-top: 14px; }
     .app.is-open .app-side { display: flex; }
-    .app-side .app-logo { display: none; }
+    .app-side .app-logo { display: flex; }
     .app-side nav { margin-top: 0; }
     .app-side nav a, .app-side form button { min-height: 49px; font-size: 1rem; }
 }
 @media (max-width: 700px) {
-    .app-page { padding: 22px 16px 96px; }
-    .app-top { flex-direction: column-reverse; align-items: stretch; gap: 16px; margin-bottom: 20px; }
+    .app-bar { display: none; }
+    .app-side { inset: 56px auto 0 0; width: min(340px, calc(100vw - 44px)); }
+    .app-page { padding: 0 16px 32px; }
+    .app-top { flex-direction: row; align-items: center; gap: 0; margin-bottom: 16px; }
     .app-who { align-self: flex-start; }
     .app main { gap: 16px; }
     .app .m-hide { display: none; }
