@@ -136,34 +136,21 @@
             </div>
             <div class="app-top-tools">
                 <form class="app-top-search" method="get" action="{{ route('app.transactions') }}" role="search">
-                    <x-icon name="search" />
+                    <label class="app-top-search-trigger" for="app-global-search"><x-icon name="search" /></label>
                     <input id="app-global-search" type="search" name="q" placeholder="Search payments..." aria-label="Search payments">
                     <kbd>Ctrl K</kbd>
                 </form>
                 <a class="app-top-new-link" href="{{ route('app.payment-links') }}#pl-create"><x-icon name="plus" /><span>New payment link</span></a>
                 <button class="app-top-icon-button" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" title="Switch theme"><x-icon name="moon" /><x-icon name="sun" /></button>
-                <details class="app-top-dropdown app-grid-dropdown">
-                    <summary aria-label="Open app shortcuts" title="Quick links"><x-icon name="grid" /></summary>
-                    <div class="app-top-dropdown-panel">
-                        <b>Quick links</b>
-                        <a href="{{ route('app.payment-links') }}"><x-icon name="link" />Payment links</a>
-                        <a href="{{ route('app.transactions') }}"><x-icon name="swap" />Transactions</a>
-                        <a href="{{ route('app.gateways') }}"><x-icon name="bank" />Payment gateway</a>
-                        <a href="{{ route('app.keys') }}"><x-icon name="key" />API credentials</a>
-                    </div>
-                </details>
                 <a class="app-top-icon-button" href="{{ route('app.docs') }}" aria-label="Help and documentation" title="Help"><x-icon name="book" /></a>
                 <a class="app-top-icon-button app-notification-button" href="{{ route('app.transactions', ['status' => 'review']) }}" aria-label="{{ $notificationCount }} payments need review" title="Payments needing review">
                     <x-icon name="bell" />
                     @if ($notificationCount > 0)<span>{{ $notificationCount > 99 ? '99+' : $notificationCount }}</span>@endif
                 </a>
-                <a class="app-top-icon-button" href="{{ route('app.profile') }}" aria-label="Settings" title="Settings"><x-icon name="settings" /></a>
                 <a class="app-wallet-chip" href="{{ route('app.wallet') }}" title="Wallet balance"><x-icon name="wallet" /><span>Wallet</span><b>{{ \App\Support\Format::rupees($business->balance(), false) }}</b></a>
                 <details class="app-top-dropdown app-avatar-dropdown">
-                    <summary aria-label="Open account menu">
+                    <summary aria-label="Open account menu for {{ auth()->user()->name }}">
                         <i>{{ \App\Support\Format::initials(auth()->user()->name) }}</i>
-                        <span><b>{{ auth()->user()->name }}</b><small>{{ $business->name }}</small></span>
-                        <x-icon name="arrow" />
                     </summary>
                     <div class="app-top-dropdown-panel">
                         <a href="{{ route('app.profile') }}"><x-icon name="user" />Profile settings</a>
