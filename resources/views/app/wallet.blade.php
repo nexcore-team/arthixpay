@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', function () {
             statusUrl = result.status_url;
             expiresAt = new Date(result.expires_at).getTime();
             qrTarget.replaceChildren();
-            new QRCode(qrTarget, { text: result.qr, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.H });
+            new QRCode(qrTarget, { text: result.qr, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
             qrAmount.textContent = 'Rs ' + Number(result.amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             qrReference.textContent = 'Reference: ' + result.reference;
             const updateExpiry = () => {
