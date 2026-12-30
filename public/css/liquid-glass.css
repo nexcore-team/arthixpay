@@ -2468,3 +2468,7 @@ body .demo .demo-hook pre .c-comment { color:#91AABD !important; }
 @media (prefers-reduced-motion:reduce) {
     .wallet-loader { animation:none !important; }
 }
+
+/* Preserve native hidden state for elements that otherwise have an explicit layout. */
+.fp-test-out[hidden], .fp-check-button[hidden],
+.wallet-check-button[hidden] { display:none !important; }
