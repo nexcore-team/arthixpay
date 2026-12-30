@@ -40,6 +40,27 @@
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && app.classList.contains('is-open')) { set(false); button.focus(); } });
     });
 
+    /* Sidebar accordion: allow only one navigation group to stay open. */
+    all('[data-side-accordion]').forEach((button) => {
+        const panel = document.getElementById(button.dataset.panel);
+        if (!panel) return;
+
+        button.addEventListener('click', () => {
+            const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
+
+            all('[data-side-accordion]').forEach((other) => {
+                const otherPanel = document.getElementById(other.dataset.panel);
+                other.setAttribute('aria-expanded', 'false');
+                if (otherPanel) otherPanel.hidden = true;
+            });
+
+            if (shouldOpen) {
+                button.setAttribute('aria-expanded', 'true');
+                panel.hidden = false;
+            }
+        });
+    });
+
     /* Dialogs --------------------------------------------------------------- */
     document.addEventListener('click', (event) => {
         const opener = event.target.closest('[data-open]');
