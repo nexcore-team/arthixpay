@@ -1,9 +1,9 @@
 /* Sign-in, registration and password pages. Colours and fonts come from site.css. */
 
 .auth {
-    --night: #F0F6F0;
-    --mint: #087A52;
-    --edge: #D5DDE7;
+    --night:#F7FAF8;
+    --mint:#0F6B4A;
+    --edge:#CFDDD3;
     --corner: 12px;
     display: grid; grid-template-columns: 48fr 52fr; min-height: 100vh; min-height: 100dvh;
     background: var(--white); font-size: 1rem; line-height: 1.6;
@@ -69,8 +69,8 @@
     font-size: 1.1875rem; font-weight: 700; text-decoration: none; cursor: pointer;
     box-shadow: 0 1px 2px rgb(16 23 42 / .12), 0 8px 18px -10px rgb(0 159 139 / .7); transition: background-color .15s, border-color .15s;
 }
-.auth-button:hover { background: #1b45d9; }
-.auth-button[aria-busy] { background: #1b45d9; cursor: progress; }
+.auth-button:hover { background:#085638; }
+.auth-button[aria-busy] { background:#085638; cursor:progress; }
 .auth-button[aria-busy]::before {
     content: ""; width: 18px; height: 18px; border: 2px solid rgb(255 255 255 / .4); border-top-color: var(--white);
     border-radius: 50%; animation: auth-spin .8s linear infinite;
@@ -89,7 +89,7 @@
 
 .auth-alert { display: flex; gap: 11px; margin-bottom: 22px; padding: 13px 15px; border: 1px solid; border-radius: var(--corner); font-size: .9375rem; line-height: 1.5; }
 .auth-alert .icon { width: 20px; height: 20px; margin-top: 1px; }
-.auth-alert-good { border-color: #c3d3ff; background: #f1f5ff; color: #1b45d9; }
+.auth-alert-good { border-color:#C5E2CF; background:#DDF0E4; color:#0F6B4A; }
 .auth-alert-bad { border-color: #F0C9C9; background: #FDF4F4; color: #962323; }
 
 /* Verification code */
@@ -184,7 +184,7 @@
 
 .show-features { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; font-size: .9375rem; line-height: 1.5; }
 .show-features li { display: flex; gap: 12px; }
-.show-features i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: rgb(0 159 139 / .24); color: var(--mint); }
+.show-features i { display:grid; place-items:center; flex:none; width:22px; height:22px; border-radius:50%; background:#DDF0E4; color:#0F6B4A; }
 .show-features i .icon { width: 13px; height: 13px; stroke-width: 3; }
 .show-features b, .show-features span { display: block; }
 .show-features b { color: #18382B; }
