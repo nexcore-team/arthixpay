@@ -2475,24 +2475,47 @@ body .demo .demo-hook pre .c-comment { color:#91AABD !important; }
 
 
 /* -------------------------------------------------------------------------
-   ARTHIXPAY fresh light theme — warm white + emerald green.
-   A full visual theme change only; payment behavior and data are untouched.
+   ARTHIXPAY design tokens — one light palette for every shared component.
+   Shared inputs/cards/nav inherit these tokens; component exceptions are
+   explicit and documented below rather than relying on dark-theme leftovers.
 ------------------------------------------------------------------------- */
 :root {
     color-scheme: light;
-    --ground: #F4F7F2;
-    --navy: #18382B;
+
+    --ui-page: #F4F7F2;
+    --ui-surface: #FFFFFF;
+    --ui-surface-subtle: #F8FAF7;
+    --ui-surface-selected: #EAF5EC;
+    --ui-text: #18382B;
+    --ui-text-strong: #173528;
+    --ui-text-muted: #52685A;
+    --ui-text-subtle: #687D70;
+    --ui-border: #DCE6DD;
+    --ui-border-strong: #C8D8CB;
+    --ui-accent: #15966B;
+    --ui-accent-hover: #0C704D;
+    --ui-accent-contrast: #087A52;
+    --ui-accent-soft: #E7F4EC;
+    --ui-focus-ring: rgba(21,150,107,.16);
+    --ui-danger: #A63F3A;
+    --ui-danger-soft: #FFF0EE;
+    --ui-warning: #805E1D;
+    --ui-warning-soft: #FBF5E6;
+
+    /* Backwards-compatible variables used by the existing Blade components. */
+    --ground: var(--ui-page);
+    --navy: var(--ui-text);
     --charcoal: #153126;
-    --teal: #15966B;
-    --teal-soft: #E7F4EC;
-    --teal-text: #087A52;
-    --muted: #657A6D;
+    --teal: var(--ui-accent);
+    --teal-soft: var(--ui-accent-soft);
+    --teal-text: var(--ui-accent-contrast);
+    --muted: var(--ui-text-subtle);
     --body: #30463A;
-    --line: #DCE6DD;
-    --white: #FFFFFF;
+    --line: var(--ui-border);
+    --white: var(--ui-surface);
     --glass: rgba(255,255,255,.94);
-    --glass-strong: #FFFFFF;
-    --glass-edge: #DCE6DD;
+    --glass-strong: var(--ui-surface);
+    --glass-edge: var(--ui-border);
     --glow-blue: transparent;
     --glow-cyan: rgba(21,150,107,.08);
 }
@@ -3311,3 +3334,164 @@ body.is-admin { background:#F4F7F2 !important; color:#30463A !important; }
 
 /* The right-pointing arrow rotates down when closed and up when expanded. */
 .app-side .side-group-toggle[aria-expanded="true"] .side-chevron { transform:rotate(180deg); }
+
+
+/* -------------------------------------------------------------------------
+   Shared light form/card layer (Part 1 contrast fix).
+   This intentionally beats legacy high-specificity dark rules above.
+------------------------------------------------------------------------- */
+:is(.field, .form-card) :is(label, legend),
+:is(.app .app-field, .app .app-form, .pl-form) label,
+:is(.app .app-field, .app .app-form, .pl-form) legend {
+    color:var(--ui-text) !important;
+}
+:is(.field, .form-card) label span,
+:is(.field, .form-card) label small,
+:is(.app .app-field, .app .app-form, .pl-form) label small,
+:is(.app .app-field, .app .app-form, .pl-form) label .hint {
+    color:var(--ui-text-muted) !important;
+}
+.field :is(input,select,textarea),
+.form-card :is(input,select,textarea),
+.app :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+.pl-form input:not([type="checkbox"]):not([type="radio"]),
+.pl-form textarea {
+    border:1px solid var(--ui-border-strong) !important;
+    border-radius:11px !important;
+    background:var(--ui-surface) !important;
+    color:var(--ui-text) !important;
+    caret-color:var(--ui-accent) !important;
+    box-shadow:none !important;
+    -webkit-text-fill-color:var(--ui-text);
+}
+:is(.field, .form-card, .app, .pl-form) :is(input,select,textarea)::placeholder {
+    color:var(--ui-text-subtle) !important;
+    opacity:1 !important;
+    -webkit-text-fill-color:var(--ui-text-subtle);
+}
+.field :is(input,select,textarea):focus-visible,
+.form-card :is(input,select,textarea):focus-visible,
+.app :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):focus-visible,
+.pl-form :is(input,textarea):focus-visible {
+    border-color:var(--ui-accent) !important;
+    outline:0 !important;
+    box-shadow:0 0 0 3px var(--ui-focus-ring) !important;
+}
+:is(.field, .form-card, .app, .pl-form) select option {
+    background:var(--ui-surface) !important;
+    color:var(--ui-text) !important;
+}
+:is(.field, .form-card, .app, .pl-form) :is(input,select,textarea):disabled {
+    border-color:var(--ui-border) !important;
+    background:var(--ui-surface-subtle) !important;
+    color:var(--ui-text-muted) !important;
+    -webkit-text-fill-color:var(--ui-text-muted);
+}
+.app input[type="checkbox"],.app input[type="radio"],
+.pl-form input[type="checkbox"],.pl-form input[type="radio"] {
+    accent-color:var(--ui-accent) !important;
+}
+
+/* Payment-link labels and amount choices used a legacy dark-only selector. */
+.pl-create,.pl-list-panel {
+    border-color:var(--ui-border) !important;
+    background:var(--ui-surface) !important;
+    color:var(--ui-text) !important;
+}
+.pl-create > header,.pl-list-panel > header {
+    border-bottom:1px solid var(--ui-border) !important;
+    color:var(--ui-text) !important;
+}
+.pl-create > header h2,.pl-list-panel > header h2,
+.pl-group-title b,.pl-item-titleline h3 {
+    color:var(--ui-text) !important;
+}
+.pl-create > header p,.pl-list-panel > header p,
+.pl-group-title small,.pl-item-main p {
+    color:var(--ui-text-muted) !important;
+}
+.pl-form { color:var(--ui-text) !important; }
+.pl-form .pl-group-title {
+    display:flex; align-items:center; gap:12px;
+    padding-bottom:11px;
+    border-bottom:1px solid var(--ui-border) !important;
+}
+.pl-form .pl-group-title > span {
+    display:grid; place-items:center; width:30px; height:30px; flex:none;
+    border:1px solid #CFE3D3; border-radius:9px;
+    background:var(--ui-accent-soft); color:var(--ui-accent-contrast) !important;
+    font-size:.75rem; font-weight:750;
+}
+.pl-form .pl-group-title > div { display:grid; gap:2px; }
+.pl-form .pl-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 16px; margin-top:14px; }
+.pl-form .pl-fields > label {
+    display:grid; align-content:start; gap:7px; min-width:0;
+    color:var(--ui-text) !important;
+}
+.pl-form .pl-fields > label > span {
+    display:flex; flex-wrap:wrap; align-items:center; gap:5px;
+    color:var(--ui-text) !important; font-size:.86rem; font-weight:650;
+}
+.pl-form .pl-fields > label > span b { color:var(--ui-accent-contrast) !important; }
+.pl-form .pl-fields > label > span small { color:var(--ui-text-muted) !important; font-size:.76rem; font-weight:450; }
+.pl-form .pl-fields :is(input,textarea,select) {
+    width:100%; min-width:0; min-height:44px; padding:10px 12px;
+    border:1px solid var(--ui-border-strong) !important;
+    border-radius:11px !important;
+    background:#FFFFFF !important;
+    color:var(--ui-text) !important;
+    font:inherit;
+}
+.pl-form .pl-fields textarea { min-height:82px; resize:vertical; }
+.pl-form .pl-amount-options {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+    min-width:0; margin:14px 0 0; padding:0; border:0;
+}
+.pl-form .pl-amount-options > legend { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.pl-form .pl-choice {
+    display:flex; align-items:flex-start; gap:11px; min-width:0;
+    padding:15px 14px; border:1px solid var(--ui-border) !important;
+    border-radius:12px !important; background:#FFFFFF !important;
+    color:var(--ui-text) !important;
+    box-shadow:none !important;
+    transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease;
+}
+.pl-form .pl-choice:has(input:checked) {
+    border:1px solid var(--ui-accent) !important;
+    background:var(--ui-accent-soft) !important;
+    box-shadow:inset 0 0 0 1px var(--ui-accent) !important;
+}
+.pl-form .pl-choice > span { display:grid; gap:3px; min-width:0; color:var(--ui-text) !important; }
+.pl-form .pl-choice > span b { color:var(--ui-text) !important; font-size:.88rem; font-weight:700; }
+.pl-form .pl-choice > span small { color:var(--ui-text-muted) !important; font-size:.78rem; line-height:1.45; }
+.pl-form .pl-choice input[type="radio"] { width:17px; height:17px; flex:none; margin:2px 0 0; accent-color:var(--ui-accent); }
+.pl-form .pl-check { display:flex !important; align-items:center; gap:9px; color:var(--ui-text) !important; }
+.pl-form .pl-check span { color:var(--ui-text) !important; font-size:.84rem; }
+.pl-form .pl-submit-row {
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin-top:4px; padding-top:18px; border-top:1px solid var(--ui-border) !important;
+}
+.pl-form .pl-submit-row p { display:grid; gap:3px; }
+.pl-form .pl-submit-row p b { color:var(--ui-text) !important; }
+.pl-form .pl-submit-row p span { color:var(--ui-text-muted) !important; font-size:.8rem; }
+.pl-item { border-top-color:var(--ui-border) !important; }
+.pl-copy,.pl-open,.pl-disable,.pl-enable { border-color:var(--ui-border-strong) !important; }
+.pl-total { border:1px solid var(--ui-border); border-radius:11px; background:var(--ui-surface-subtle); color:var(--ui-text); }
+.pl-total b { color:var(--ui-text) !important; }
+.pl-total small { color:var(--ui-text-muted) !important; }
+.pl-errors { border-color:#E8C5C2 !important; background:var(--ui-danger-soft) !important; color:var(--ui-danger) !important; }
+.pl-errors strong,.pl-errors li { color:var(--ui-danger) !important; }
+
+/* Consistent light section dividers and subtle table separators throughout the app. */
+.app-panel > header,.app-panel > header + * { border-color:var(--ui-border); }
+.app .app-row,.app .app-keys li,.app .app-people li,
+.app .app-calls li,.app .app-details div,
+.app .app-wizard,.app .app-accept li + li,
+.prose section + section,.faq,.faq details {
+    border-color:var(--ui-border) !important;
+}
+@media (max-width:760px) {
+    .pl-form .pl-fields,.pl-form .pl-amount-options { grid-template-columns:minmax(0,1fr); }
+    .pl-form .pl-submit-row { align-items:stretch; flex-direction:column; }
+    .pl-form .pl-submit-row .app-button { width:100%; }
+}
