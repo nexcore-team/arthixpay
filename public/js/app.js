@@ -62,10 +62,12 @@
         const set = (open) => {
             app.classList.toggle('is-open', open);
             button.setAttribute('aria-expanded', String(open));
-            button.querySelector('span').textContent = open ? 'Close' : 'Menu';
+            button.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+            button.title = open ? 'Close navigation' : 'Open navigation';
         };
         button.addEventListener('click', () => set(!app.classList.contains('is-open')));
         app.querySelector('.app-side').addEventListener('click', (event) => { if (event.target.closest('a')) set(false); });
+        all('[data-menu-close]', app).forEach((closeButton) => closeButton.addEventListener('click', () => set(false)));
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && app.classList.contains('is-open')) { set(false); button.focus(); } });
     });
 
